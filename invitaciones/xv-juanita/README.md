@@ -1,5 +1,7 @@
 # Invitación digital · Mis XV Juanita
 
+**Link para los invitados: https://xv-de-juanita.netlify.app**
+
 Página interactiva para el celular, en un solo archivo: `dist/index.html` (fotos y música van adentro).
 `XV-Juanita-video.mp4` es la grabación de la invitación funcionando (810×1440, con música).
 
@@ -24,6 +26,12 @@ Todo se edita en `src/index.html`, en el bloque `CONFIG` del principio del `<scr
 ```bash
 python3 tools/build.py                                    # arma dist/index.html
 node tools/grabar.js dist/index.html /tmp/cuadros         # (opcional) graba los cuadros del video
+```
+
+**Publicar cambios** (queda en el mismo link, https://xv-de-juanita.netlify.app):
+
+```bash
+python3 tools/build.py && node tools/portada.js && python3 tools/publicar.py
 ```
 
 `tools/musica_movida.py reggaeton|pop` genera la música movida (la que va en `src/musica.mp3` es la de reggaetón) y `tools/musica_vals.py` el vals. En `opciones-musica/` están las tres para escuchar. Para usar otra canción, reemplazá ese archivo por el MP3 que quieras y volvé a armar.
