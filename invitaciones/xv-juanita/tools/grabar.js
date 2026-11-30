@@ -31,7 +31,7 @@ const fs = require('fs');
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: 810, maxHeight: 1440 });
   await wait(1800);
   await p.click('#openBtn', { force: true });
-  await wait(4200);
+  await wait(5600);
   await glide(await top('.count') - 300, 2200); await wait(1600);
   await glide(await center('.quote'), 1800); await wait(1500);
   for (const i of [0, 1, 2]) { await glide(await center(`.card:nth-of-type(${i + 1})`), 1700); await wait(1700); }

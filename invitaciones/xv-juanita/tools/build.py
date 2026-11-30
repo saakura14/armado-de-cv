@@ -1,6 +1,6 @@
 """Arma la invitación en un solo archivo (fotos y música incluidas).
 
-Uso: python3 tools/build.py   ->  dist/index.html
+Uso: python3 tools/build.py   ->  dist/index.html y dist/generador.html
 """
 import base64
 import pathlib
@@ -25,3 +25,4 @@ html = re.sub(r'(src)="((?:img/[^"]+)|musica\.mp3)"', inline, html)
 OUT.parent.mkdir(exist_ok=True)
 OUT.write_text(html, encoding="utf-8")
 print(f"{OUT}  {OUT.stat().st_size / 1024:.0f} KB")
+(OUT.parent / "generador.html").write_text((SRC / "generador.html").read_text(encoding="utf-8"), encoding="utf-8")
