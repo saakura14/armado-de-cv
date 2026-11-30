@@ -6,7 +6,7 @@ const fs = require('fs');
 (async () => {
   const [file, out] = process.argv.slice(2);
   // la ventana real a 2x hace que el screencast salga en 810x1440 (con emulación de viewport sale a 1x)
-  const b = await chromium.launch({ args: ['--force-device-scale-factor=2', '--window-size=405,720', '--autoplay-policy=no-user-gesture-required'] });
+  const b = await chromium.launch({ args: ['--force-device-scale-factor=2', '--window-size=405,720'] });
   const ctx = await b.newContext({ viewport: null });
   const p = await ctx.newPage();
   fs.mkdirSync(out, { recursive: true });

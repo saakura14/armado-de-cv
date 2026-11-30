@@ -1,4 +1,4 @@
-"""Arma la invitación en un solo archivo (fotos y música incluidas).
+"""Arma la invitación en un solo archivo (fotos incluidas).
 
 Uso: python3 tools/build.py   ->  dist/index.html y dist/generador.html
 """

@@ -2,12 +2,12 @@
 
 **Link para los invitados: https://xv-de-juanita.netlify.app**
 
-Página interactiva para el celular, en un solo archivo: `dist/index.html` (fotos y música van adentro).
-`XV-Juanita-video.mp4` es la grabación de la invitación funcionando (810×1440, con música).
+Página interactiva para el celular, en un solo archivo: `dist/index.html` (las fotos van adentro). **Sin música**, a pedido de la clienta.
+`XV-Juanita-video.mp4` es la grabación de la invitación funcionando (810×1440, sin sonido).
 
 ## Qué tiene
-- Arranca directo con la foto de portada, que pasa de desenfocada a nítida. La música suena sola si el celular lo permite; si no, arranca con el primer toque (el botón late y dice "Tocá para música") (reggaetón original, con botón para pausar).
-- Portada con brillitos, cuenta regresiva al 20/12/2026 21:00 hs.
+- Arranca directo con la foto de portada, que pasa de desenfocada a nítida, con brillitos.
+- cuenta regresiva al 20/12/2026 21:00 hs.
 - Cuándo (botón **Agendar** para Google Calendar y **.ics** para iPhone), dónde (**Cómo llegar** abre Google Maps) y dress code con los colores prohibidos.
 - **Antes & ahora**: una línea que se desliza entre la foto de chiquita y la de hoy.
 - Polaroid que se da vuelta, galería deslizable.
@@ -34,4 +34,4 @@ node tools/grabar.js dist/index.html /tmp/cuadros         # (opcional) graba los
 python3 tools/build.py && node tools/portada.js && python3 tools/publicar.py
 ```
 
-`tools/musica_movida.py reggaeton|pop` genera la música movida (la que va en `src/musica.mp3` es la de reggaetón) y `tools/musica_vals.py` el vals. En `opciones-musica/` están las tres para escuchar. Para usar otra canción, reemplazá ese archivo por el MP3 que quieras y volvé a armar.
+La invitación no lleva música. Quedan guardadas las opciones que se probaron (`opciones-musica/`, generadas con `tools/musica_movida.py` y `tools/musica_vals.py`) por si se quiere volver a usar; habría que agregar de nuevo el reproductor en `src/index.html`.
