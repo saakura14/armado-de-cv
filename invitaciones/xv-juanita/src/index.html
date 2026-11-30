@@ -89,9 +89,9 @@ section{position:relative;padding:72px 28px;text-align:center}
 
 /* ---------- HERO ---------- */
 .hero{position:relative;display:block;text-align:center;height:100svh;min-height:600px;padding:0;overflow:hidden;color:var(--cream)}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;transform:scale(1.15);filter:blur(14px) brightness(.5);transition:transform 9s cubic-bezier(.2,.6,.2,1),filter 2s ease}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;transform:scale(1.15);filter:blur(14px) brightness(.5);transition:transform 9s cubic-bezier(.2,.6,.2,1),filter 2s ease}
 body.started .hero img{transform:scale(1);filter:none}
-.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(46,29,23,.35) 0%,rgba(46,29,23,0) 28%,rgba(46,29,23,.15) 52%,rgba(46,29,23,.92) 86%,var(--cocoa) 100%)}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(46,29,23,.35) 0%,rgba(46,29,23,0) 28%,rgba(46,29,23,.3) 50%,rgba(46,29,23,.94) 84%,var(--cocoa) 100%)}
 #sparkles{position:absolute;inset:0;z-index:2;pointer-events:none}
 .hero-txt{position:absolute;left:0;right:0;bottom:92px;z-index:3;padding:0 12px}
 .hero .xv{font-family:var(--serif);font-size:1.15rem;letter-spacing:.6em;text-indent:.6em;text-transform:uppercase}
@@ -288,7 +288,7 @@ body.started #music{opacity:1}
 
   <!-- Portada -->
   <header class="hero dark">
-    <img src="img/hero.jpg" alt="Juanita">
+    <img src="img/hero.jpg" alt="Juanita sentada en un banco">
     <canvas id="sparkles"></canvas>
     <div class="hero-txt">
       <p class="xv">Mis XV</p>
@@ -385,9 +385,9 @@ body.started #music{opacity:1}
     <p class="eyebrow reveal" style="color:var(--gold-2)">Sesión de fotos</p>
     <h2 class="reveal d1" style="margin-top:8px">Quince</h2>
     <div class="slides" id="slides">
-      <div class="slide"><img src="img/hero.jpg" alt="Juanita con campera de cuero" loading="lazy"></div>
-      <div class="slide"><img src="img/baranda.jpg" alt="Juanita sonriendo" loading="lazy" style="object-position:58% 50%"></div>
-      <div class="slide"><img src="img/ahora.jpg" alt="Juanita mirando a un costado" loading="lazy"></div>
+      <div class="slide"><img src="img/marron.jpg" alt="Juanita con conjunto marrón" loading="lazy" style="object-position:50% 30%"></div>
+      <div class="slide"><img src="img/parada.jpg" alt="Juanita con campera de cuero" loading="lazy"></div>
+      <div class="slide"><img src="img/baranda.jpg" alt="Juanita sonriendo" loading="lazy" style="object-position:56% 50%"></div>
     </div>
     <div class="dots" id="dots"></div>
   </section>
