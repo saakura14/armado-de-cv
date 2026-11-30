@@ -1,6 +1,6 @@
 """Genera la música original de la invitación: un vals de piano con cuerdas.
 
-Uso: python3 musica.py salida.wav
+Uso: python3 musica_vals.py salida.wav
 32 compases en 3/4 (dos vueltas: piano solo y luego con cuerdas), pensado para repetirse sin corte.
 """
 import sys
