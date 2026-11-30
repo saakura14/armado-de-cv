@@ -6,7 +6,7 @@ const fs = require('fs');
 (async () => {
   const [file, out] = process.argv.slice(2);
   // la ventana real a 2x hace que el screencast salga en 810x1440 (con emulación de viewport sale a 1x)
-  const b = await chromium.launch({ args: ['--force-device-scale-factor=2', '--window-size=405,720'] });
+  const b = await chromium.launch({ args: ['--force-device-scale-factor=2', '--window-size=405,720', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await b.newContext({ viewport: null });
   const p = await ctx.newPage();
   fs.mkdirSync(out, { recursive: true });
@@ -17,7 +17,7 @@ const fs = require('fs');
     frames.push([name, f.metadata.timestamp]);
     cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
   });
-  await p.goto('file://' + path.resolve(file) + '?n=Familia%20G%C3%B3mez&l=4');
+  await p.goto('file://' + path.resolve(file));
   const wait = ms => p.waitForTimeout(ms);
   const glide = (y, ms) => p.evaluate(([y, ms]) => new Promise(res => {
     const s = scrollY, d = y - s, t0 = performance.now();
@@ -27,11 +27,8 @@ const fs = require('fs');
   const top = sel => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top + scrollY; }, sel);
   const center = async sel => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return r.top + scrollY + r.height / 2 - innerHeight / 2; }, sel);
 
-  await wait(800);
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: 810, maxHeight: 1440 });
-  await wait(1800);
-  await p.click('#openBtn', { force: true });
-  await wait(5600);
+  await wait(4200);
   await glide(await top('.count') - 300, 2200); await wait(1600);
   await glide(await center('.quote'), 1800); await wait(1500);
   for (const i of [0, 1, 2]) { await glide(await center(`.card:nth-of-type(${i + 1})`), 1700); await wait(1700); }
@@ -43,7 +40,9 @@ const fs = require('fs');
   await p.click('#polaroid'); await wait(2400); await p.click('#polaroid'); await wait(1000);
   await glide(await center('.slides'), 1700); await wait(1000);
   for (const i of [1, 2, 0]) { await p.evaluate(i => { const s = document.querySelector('#slides'); s.scrollTo({ left: s.children[i].offsetLeft - 28, behavior: 'smooth' }); }, i); await wait(1500); }
-  await glide(await center('#ticket') - 40, 1700); await wait(800);
+  await glide(await center('#ticket') - 110, 1700); await wait(600);
+  await p.click('#askInput'); await p.type('#askInput', 'Martina López', { delay: 110 }); await wait(500);
+  await p.click('#askName button'); await wait(1300);
   const t = await (await p.$('#ticket')).boundingBox();
   for (let y = t.y + 18; y < t.y + t.height; y += 26) {
     await p.mouse.move(t.x + 12, y); await p.mouse.down();
