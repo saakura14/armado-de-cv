@@ -7,7 +7,7 @@
 export type SaleProduct = { id: string; name: string; category: string; price: number; whatsappPrice?: number | null; groups: string[] }
 export type SaleExtra = { groupId: string; optionId: string; groupLabel: string; label: string; price: number; isOther: boolean }
 /** `price`: what she charged for the product itself (without add-ons), when it isn't the usual one. */
-export type SaleItem = { productId: string | null; price?: number | null; extras: { groupId: string; optionId: string }[] }
+export type SaleItem = { productId: string | null; price?: number | null; extras: { groupId: string; optionId: string }[]; /** What a custom work line was (product "personalizado"). */ detail?: string | null }
 
 export type ParsedSale = {
   raw: string

@@ -185,7 +185,7 @@ Plazo: 4 días hábiles desde el pago (Express 1). Después de las 17 hs o en fi
 | **Packs y precios** | Productos, precios, características, destacados, activo/inactivo, extras y e-books. |
 | **E-books** · **Cursos** · **Sakura** · **Testimonios** · **Datos de pago** | Alta y edición de cada cosa sin tocar código. |
 
-**Venta por WhatsApp.** Se pega la nota ("Nombre / Pack premium + express", una o varias por renglón) y `lib/whatsapp-sale.ts` reconoce cliente, fecha, productos y adicionales. El total sale del catálogo y se puede editar. Las sesiones vendidas así crean la sesión a coordinar.
+**Venta por WhatsApp.** Se pega la nota ("Nombre / Pack premium + express", una o varias por renglón) y `lib/whatsapp-sale.ts` reconoce cliente, fecha, productos y adicionales. El total sale del catálogo y se puede editar. Las sesiones vendidas así crean la sesión a coordinar. **Trabajo personalizado** (desde el 01/12): para lo que no viene en un pack (por ejemplo, cambios en un CV), se elige "Trabajo personalizado" en la venta o en "Modificar venta", se pone lo que se cobró y qué fue; queda en `order_items.detail` y se ve en el pedido con 📝. Nunca aparece en la web.
 
 ### 2.7 Equipo: quien arma los CV en Canva
 
@@ -683,3 +683,4 @@ Revisión del 05/10/2026 con los datos propios (visitas y embudo desde el 28/09)
 | 26/11 | **Modificar venta también en pedidos de la web** (antes solo en las ventas por WhatsApp): sacar el Express, cambiar de pack o corregir el total, el nombre o el teléfono; el cliente ve el nuevo total en su pedido. No se puede si se pagó con tarjeta. Migración `modificar_venta_web`. Primer uso: pedido #184 (Primer Empleo sin Express, $20.000). |
 | 27/11 | **Barra de pedido del CV en las páginas de búsquedas** (celu): reemplaza a la barra de Precios/Cómo comprar en `/empleos` y cada página de empresa, para convertir las visitas de los posts virales (shoppings: 110 mil personas, 200 a 280 visitas por día a /shoppings). |
 | 27/11 | **/shoppings actualizado**: 10 avisos nuevos de Computrabajo (algunos de verano, hasta marzo; Mar del Plata, Rosario, Córdoba, Dot, Abasto, Unicenter), 26 en total; título "Trabajar en un shopping: fiestas y verano" y sin las fechas vencidas del 27/11. |
+| 01/12 | **Trabajo personalizado en las ventas**: producto `personalizado` (categoría propia, nunca se muestra en la web) para cobrar trabajos fuera de los packs, con el monto y el detalle de qué fue (`order_items.detail`); lo piden `admin_record_sale` y `admin_update_whatsapp_sale_items`. Migración `venta_personalizada`. |

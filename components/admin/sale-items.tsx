@@ -57,7 +57,9 @@ export function SaleItemsEditor({ items, onChange, products, extras, onlyOffered
       <ul className="mt-1 space-y-2">
         {items.map((item, index) => {
           const product = products.find((candidate) => candidate.id === item.productId)
-          const available = extras.filter((extra) => !extra.isOther && (!onlyOffered || product?.groups.includes(extra.groupId))
+          // Custom work outside the packs: what she charged and what it was, no add-ons.
+          const custom = product?.category === 'personalizado'
+          const available = custom ? [] : extras.filter((extra) => !extra.isOther && (!onlyOffered || product?.groups.includes(extra.groupId))
             && !item.extras.some((picked) => picked.groupId === extra.groupId && picked.optionId === extra.optionId))
           return (
             <li key={index} className="rounded-xl bg-papel p-3">
@@ -65,8 +67,10 @@ export function SaleItemsEditor({ items, onChange, products, extras, onlyOffered
                 <select value={item.productId ?? ''} aria-label="Producto" className={`${inputClass} min-w-0`}
                   onChange={(event) => change((copy) => {
                     copy[index].productId = event.target.value || null
-                    // A different product starts again from its own price.
+                    // A different product starts again from its own price (and without the custom work note).
                     copy[index].price = null
+                    copy[index].detail = null
+                    if (products.find((candidate) => candidate.id === event.target.value)?.category === 'personalizado') copy[index].extras = []
                     // Add-ons the new product doesn't offer are dropped when only offered ones are allowed.
                     if (onlyOffered) {
                       const next = products.find((candidate) => candidate.id === event.target.value)
@@ -75,7 +79,8 @@ export function SaleItemsEditor({ items, onChange, products, extras, onlyOffered
                     return copy
                   })}>
                   <option value="">Elegí…</option>
-                  {products.map((option) => <option key={option.id} value={option.id}>{option.name} · {formatARS(onlyOffered ? option.price : option.whatsappPrice ?? option.price)}</option>)}
+                  {/* Order links are paid on the web at catalog prices: no custom work there. */}
+                  {products.filter((option) => !onlyOffered || option.category !== 'personalizado').map((option) => <option key={option.id} value={option.id}>{option.category === 'personalizado' ? `${option.name} (vos ponés el monto)` : `${option.name} · ${formatARS(onlyOffered ? option.price : option.whatsappPrice ?? option.price)}`}</option>)}
                 </select>
                 {/* What she charged for it (by WhatsApp it can differ from the web, e.g. a guide sold with a chat). */}
                 {!onlyOffered && product && (
@@ -87,6 +92,12 @@ export function SaleItemsEditor({ items, onChange, products, extras, onlyOffered
                 )}
                 {items.length > 1 && <button type="button" onClick={() => change((copy) => copy.filter((_, position) => position !== index))} className="shrink-0 rounded-full p-1.5 text-piedra hover:bg-white hover:text-rosa-deep" aria-label="Quitar producto"><X className="h-4 w-4" /></button>}
               </div>
+              {custom && (
+                <input value={item.detail ?? ''} onChange={(event) => change((copy) => { copy[index].detail = event.target.value; return copy })} maxLength={300}
+                  aria-label="Qué fue el trabajo personalizado" placeholder="¿Qué fue? Ej.: cambios en el CV del pedido #150, CV en otro formato…"
+                  className={`${inputClass} mt-2 ${!(item.detail ?? '').trim() || !(item.price ?? 0) ? 'border-rosa' : ''}`} />
+              )}
+              {custom && (!(item.detail ?? '').trim() || !(item.price ?? 0)) && <p className="mt-1 text-xs font-semibold text-rosa-deep">Poné cuánto cobraste (al lado del producto) y qué fue.</p>}
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 {item.extras.map((extra, extraIndex) => {
                   const info = extraOf(extra.groupId, extra.optionId)

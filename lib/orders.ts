@@ -10,6 +10,8 @@ export type OrderItem = {
   chosen_ebook_id: string | null
   extras: OrderExtra[]
   line_total: number
+  /** What a "Trabajo personalizado" line was (the custom work Vale charged for). */
+  detail?: string | null
   products?: { delivery: string; category: string } | null
   ebooks?: { title: string } | null
 }
