@@ -52,7 +52,7 @@ export function WhatsappSaleDialog({ initialText = '', onClose, onSaved }: { ini
   }
 
   const totalOf = (row: Row) => (row.totalEdited ? Number(row.total) || 0 : catalogTotal(row.items))
-  const ready = rows.length > 0 && rows.every((row) => row.name.trim() && row.items.length && row.items.every((item) => item.productId) && totalOf(row) > 0 && row.date && row.origin)
+  const ready = rows.length > 0 && rows.every((row) => row.name.trim() && row.items.length && row.items.every((item) => item.productId && (item.productId !== 'personalizado' || (item.detail?.trim() && item.price))) && totalOf(row) > 0 && row.date && row.origin)
 
   async function save() {
     setBusy(true); setError('')
@@ -60,7 +60,7 @@ export function WhatsappSaleDialog({ initialText = '', onClose, onSaved }: { ini
     for (const row of rows) {
       const { data, error: rpcError } = await supabase.rpc('admin_record_sale', {
         p_name: row.name, p_phone: row.phone, p_paid_on: row.date, p_delivered: row.delivered,
-        p_items: row.items.map((item) => ({ product_id: item.productId, price: item.price ?? undefined, extras: item.extras.map((extra) => ({ group_id: extra.groupId, option_id: extra.optionId })) })),
+        p_items: row.items.map((item) => ({ product_id: item.productId, price: item.price ?? undefined, detail: item.detail?.trim() || undefined, extras: item.extras.map((extra) => ({ group_id: extra.groupId, option_id: extra.optionId })) })),
         p_total: row.totalEdited ? Number(row.total) : null,
         p_note: `Venta por WhatsApp: ${row.raw}`,
       })

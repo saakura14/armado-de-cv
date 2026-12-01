@@ -68,7 +68,7 @@ function EditSale({ order, onSaved }: { order: AdminOrder; onSaved: () => void }
   const [phone, setPhone] = useState(order.customer_phone ?? '')
   const [date, setDate] = useState(toDay(order.paid_at))
   // Each line keeps what was charged for it, so adding something later doesn't reprice what was already sold.
-  const initialItems: SaleItem[] = order.order_items.map((item) => ({ productId: item.product_id, price: item.unit_price, extras: item.extras.map((extra) => ({ groupId: extra.group_id, optionId: extra.option_id })) }))
+  const initialItems: SaleItem[] = order.order_items.map((item) => ({ productId: item.product_id, price: item.unit_price, detail: item.detail ?? null, extras: item.extras.map((extra) => ({ groupId: extra.group_id, optionId: extra.option_id })) }))
   const [items, setItems] = useState<SaleItem[]>(initialItems)
   // The amount follows the prices while it isn't typed by hand.
   const [totalTouched, setTotalTouched] = useState(false)
@@ -88,7 +88,7 @@ function EditSale({ order, onSaved }: { order: AdminOrder; onSaved: () => void }
     if (itemsChanged) {
       const { error } = await supabase.rpc('admin_update_whatsapp_sale_items', {
         p_order: order.id,
-        p_items: items.map((item) => ({ product_id: item.productId, price: item.price ?? undefined, extras: item.extras.map((extra) => ({ group_id: extra.groupId, option_id: extra.optionId })) })),
+        p_items: items.map((item) => ({ product_id: item.productId, price: item.price ?? undefined, detail: item.detail?.trim() || undefined, extras: item.extras.map((extra) => ({ group_id: extra.groupId, option_id: extra.optionId })) })),
         p_total: Number(total),
       })
       if (error) { setBusy(false); flash.show('error', errorMessage(error)); return }
@@ -134,7 +134,7 @@ function EditSale({ order, onSaved }: { order: AdminOrder; onSaved: () => void }
       {totalTouched && lines > 0 && lines !== Number(total) && <p className="mt-2 text-xs text-piedra">Según los precios de lo que compró: {formatARS(lines)}. <button type="button" className="font-semibold text-rosa-deep hover:underline" onClick={() => { setTotal(String(lines)); setTotalTouched(false) }}>usar ese</button></p>}
       {itemsChanged && items.some((item) => item.extras.some((extra) => extra.groupId === 'express')) && <p className="mt-2 text-xs font-semibold text-ciruela">Con Express, el plazo pasa a 24 hs hábiles desde la fecha de pago.</p>}
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button busy={busy} disabled={!name.trim() || !(Number(total) > 0) || !items.length || items.some((item) => !item.productId)} onClick={save}>Guardar cambios</Button>
+        <Button busy={busy} disabled={!name.trim() || !(Number(total) > 0) || !items.length || items.some((item) => !item.productId || (item.productId === 'personalizado' && (!item.detail?.trim() || !item.price)))} onClick={save}>Guardar cambios</Button>
         <Button variant="secondary" onClick={() => setOpen(false)}>Cancelar</Button>
       </div>
       {flash.node && <div className="mt-3">{flash.node}</div>}
@@ -388,6 +388,7 @@ function OrderCard({ order, buyer, fresh, reason, onDragStart, onChanged }: { or
         {order.order_items.map((item) => (
           <li key={item.id}>
             <p className="font-semibold text-ink">{item.product_name}{item.ebooks ? ` — ${item.ebooks.title}` : ''} <span className="font-normal text-piedra">({money(item.unit_price)})</span></p>
+            {item.detail && <p className="text-ink">📝 {item.detail}</p>}
             {item.extras.map((extra) => <p key={`${extra.group_id}-${extra.option_id}`} className="text-piedra">+ {extra.label}{extra.detail ? `: ${extra.detail}` : ''}{extra.price ? ` (${money(extra.price)})` : ''}</p>)}
             {item.products?.category === 'regalos' && order.download_token && (
               <p className="mt-1 font-semibold text-rosa-deep">🎁 Código REGALO-{order.number} · <a href={`/regalo/tarjeta?t=${order.download_token}`} target="_blank" rel="noopener noreferrer" className="underline">ver la tarjeta</a> (para mandarla por WhatsApp si no le llegó el mail)</p>
