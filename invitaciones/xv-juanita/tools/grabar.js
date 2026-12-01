@@ -49,7 +49,8 @@ const fs = require('fs');
     await p.mouse.move(t.x + t.width - 12, y + 8, { steps: 6 }); await p.mouse.up();
   }
   await wait(2600);
-  await glide(await center('.gift'), 1600); await wait(1500);
+  await glide(await center('.gift'), 1600); await wait(900);
+  await p.click('#giftBtn'); await wait(400); await glide(await center('#alias'), 900); await wait(2200);
   await glide(await top('#rsvp') - 20, 1800); await wait(500);
   await p.type('[name=nombre]', 'Ana', { delay: 90 }); await p.type('[name=apellido]', 'Gómez', { delay: 90 });
   await p.click('[data-q="1"]'); await wait(300); await p.click('[data-q="1"]');

@@ -182,11 +182,12 @@ body.started .hero .date{opacity:1;transform:none;transition-delay:1.2s}
 #scratch.gone{opacity:0;pointer-events:none}
 
 /* ---------- REGALO ---------- */
-.gift .alias{margin-top:20px;display:none;background:var(--cream-2);border-radius:14px;padding:16px;text-align:left;font-size:.9rem}
+.gift .alias{max-width:340px;margin:20px auto 0;display:none;background:var(--cream-2);border-radius:14px;padding:18px 16px;text-align:center;font-size:.9rem}
 .gift .alias.show{display:block;animation:fade .5s}
-.gift .alias div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(201,160,103,.3)}
+.gift .alias div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-bottom:1px solid rgba(201,160,103,.3)}
+.gift .alias span{font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
 .gift .alias div:last-child{border:none}
-.gift .alias b{font-weight:500;word-break:break-all;text-align:right}
+.gift .alias b{font-weight:500;font-size:1.08rem;letter-spacing:.04em;word-break:break-all;font-variant-numeric:tabular-nums;color:var(--cocoa)}
 @keyframes fade{from{opacity:0;transform:translateY(-6px)}}
 
 /* ---------- RSVP ---------- */
@@ -426,7 +427,7 @@ const CONFIG = {
     ['Azul', 'linear-gradient(135deg,#9dc3f0,#2f62b5 55%,#1b3570)'],
   ],
   whatsapp: '5491169288589',                  // 11 6928-8589
-  regalo: null,                               // ej.: { Titular: 'Nombre Apellido', Alias: 'juanita.xv', CBU: '000...' }
+  regalo: { 'CBU / CVU': '0000003100045077135369' }, // se pueden sumar Titular y Alias
 };
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -444,11 +445,11 @@ if (CONFIG.regalo) {
   $('#gift-alt').textContent = ' o, si preferís, por transferencia';
   $('#gift-btns').hidden = false;
   $('#alias').innerHTML = Object.entries(CONFIG.regalo).map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('') +
-    `<div style="justify-content:center;border:none;padding-top:12px"><button class="btn" type="button" id="copyAlias">Copiar alias</button></div>`;
+    `<div style="justify-content:center;border:none;padding-top:12px"><button class="btn" type="button" id="copyAlias">Copiar ${CONFIG.regalo.Alias ? 'alias' : 'CBU'}</button></div>`;
   $('#giftBtn').onclick = () => $('#alias').classList.toggle('show');
   $('#alias').addEventListener('click', e => {
     if (e.target.id !== 'copyAlias') return;
-    const v = CONFIG.regalo.Alias || CONFIG.regalo.CBU || '';
+    const v = CONFIG.regalo.Alias || Object.values(CONFIG.regalo).find(x => /^\d{22}$/.test(x)) || '';
     navigator.clipboard?.writeText(v).then(() => toast('¡Copiado!'));
   });
 }
