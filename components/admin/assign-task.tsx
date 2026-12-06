@@ -7,7 +7,7 @@ import type { Order, OrderItem } from '@/lib/orders'
 import { formMaterial } from '@/lib/client-form'
 import { SOURCE_ACCEPT, isAudio, sourceLabel, uploadSource, withTranscript } from '@/lib/source-files'
 import { errorMessage, supabase } from '@/lib/supabase'
-import { ATS_ONLY_PACKS, PACKS_WITH_LETTER, TASK_STATUS, TEAM_PACKS, type TaskStatus, type TeamMember, type Translation } from '@/lib/team'
+import { ATS_ONLY_PACKS, CUSTOM_WORK, PACKS_WITH_LETTER, TASK_STATUS, TEAM_PACKS, type TaskStatus, type TeamMember, type Translation } from '@/lib/team'
 import { BuildButton, BuildDialog, type BuildState } from './build-cv'
 import { cleanTranslations, itemLanguages, missingTranslation, TranslationFields, withLanguages } from './translations'
 import { TaskStart } from './task-start'
@@ -194,9 +194,12 @@ function DraftDialog({ order, item, firstName, status, onClose, onSaved, onAppro
         setTranslations(withLanguages(itemLanguages(item), row.translations))
         if (row.status === 'listo') setFeedback('')
       } else {
+        // Custom work: what she wrote in the sale (e.g. "Arreglo cv moderno") is the first thing Claude reads.
+        const custom = item.product_id === CUSTOM_WORK && item.detail ? `Trabajo personalizado: ${item.detail}` : ''
+        if (custom) setTarget(custom)
         const form = await formMaterial(order.id, productIds.split(','))
         if (form) {
-          setSource(form.source); setTarget(form.target); setFiles(form.files); setFromForm(true)
+          setSource(form.source); setTarget([custom, form.target].filter(Boolean).join('\n')); setFiles(form.files); setFromForm(true)
           // She is reading what the customer sent: it leaves "Datos recibidos" in Hoy (a new submission brings it back).
           supabase.from('client_forms').update({ seen_at: new Date().toISOString() }).eq('order_id', order.id).then(() => undefined, () => undefined)
         }
@@ -344,8 +347,8 @@ function DraftDialog({ order, item, firstName, status, onClose, onSaved, onAppro
         </label>
         <p className="mt-1 text-xs text-piedra">Los audios (por ejemplo, notas de voz de WhatsApp) se pasan a texto solos al subirlos: Claude lee la transcripción.</p>
       </div>
-      <Field label="Puesto objetivo y lo que pidió el cliente">
-        <textarea value={target} onChange={(event) => setTarget(event.target.value)} rows={3} placeholder="Ej.: Operario de producción. Quiere destacar el manejo de autoelevador. Zona norte." className={inputClass} />
+      <Field label={item.product_id === CUSTOM_WORK ? 'Qué hay que hacer (armarlo de nuevo, correcciones en una plantilla nueva…)' : 'Puesto objetivo y lo que pidió el cliente'}>
+        <textarea value={target} onChange={(event) => setTarget(event.target.value)} rows={3} placeholder={item.product_id === CUSTOM_WORK ? 'Ej.: corregí la ortografía y el perfil del CV que subí y pasalo a una plantilla nueva; el puesto es Administrativo.' : 'Ej.: Operario de producción. Quiere destacar el manejo de autoelevador. Zona norte.'} className={inputClass} />
       </Field>
       {!atsOnly && <label className="flex items-center gap-2 text-sm font-semibold text-ink"><input type="checkbox" checked={hasLetter} onChange={(event) => setHasLetter(event.target.checked)} className="accent-rosa" />Lleva carta de presentación</label>}
     </>

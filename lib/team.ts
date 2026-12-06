@@ -45,8 +45,10 @@ export type TeamPayment = { id: string; member_id: string; kind: 'pago' | 'adela
 
 export const TASK_SELECT = 'id, member_id, order_id, order_item_id, order_number, client_name, pack_name, cv_modern, cv_ats, has_letter, letter, translations, notes, due_on, urgent, status, rate, assigned_at, started_at, finished_at, design_url, paid_in, progress, progress_at'
 
-/** Only the CV packs are made by the team (LinkedIn, platforms, sessions and corrections stay with Vale). */
-export const TEAM_PACKS = ['cv-primer-empleo', 'cv-simple', 'cv-medium', 'cv-premium']
+/** Custom work outside the packs (e.g. fixing a CV): it gets the same buttons as a CV pack (form, Claude's texts, team, Canva). */
+export const CUSTOM_WORK = 'personalizado'
+/** The CV packs, and custom work, are made by the team (LinkedIn, platforms and sessions stay with Vale). */
+export const TEAM_PACKS = ['cv-primer-empleo', 'cv-simple', 'cv-medium', 'cv-premium', CUSTOM_WORK]
 /** Packs with only the ATS CV (no modern design): the first job pack. */
 export const ATS_ONLY_PACKS = ['cv-primer-empleo']
 /** Packs that come with a cover letter. */
