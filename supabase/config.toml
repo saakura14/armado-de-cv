@@ -50,3 +50,7 @@ verify_jwt = true
 # Push notifications. Checks the session inside; the customer's data form (no session, only the publishable key)
 # calls it with { kind: 'client_form', token }, accepted only for a form sent in the last minutes and once per order.
 verify_jwt = false
+
+[functions.job-alerts]
+# Called only by pg_cron with the private key from Vault (x-cron-key), no session. Secret: RESEND_API_KEY.
+verify_jwt = false

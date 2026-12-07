@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
-import { ArrowRight, FileCheck2, MousePointerClick, Search } from 'lucide-react'
-import { COMPANIES, getOpenings } from '@/lib/empleos'
+import { ArrowRight, BellRing, FileCheck2, MousePointerClick, Search } from 'lucide-react'
+import { COMPANIES, alertTopics, getOpenings } from '@/lib/empleos'
 import { pageMetadata } from '@/lib/seo'
 import { EmpleosOffer } from './[empresa]/empleos-offer'
+import { JobAlerts } from './job-alerts'
 import { JobsBySector, type JobCard, type Sector } from './jobs-by-sector'
 
 export const revalidate = 3600
@@ -58,7 +59,10 @@ export default async function EmpleosHub() {
             {total > 0 && <>Hoy hay <b className="text-ciruela">{total} búsquedas abiertas</b> en sus portales oficiales. </>}
             Elegí tu sector y entrá a cada una: tienen el link directo para postularte y se actualizan solas.
           </p>
-          <a href="#tu-cv" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-rosa px-6 font-display text-sm font-bold text-white shadow-lg shadow-rosa/25 hover:bg-rosa-deep">¿Tu CV pasa el filtro? Pedilo listo para postularte<ArrowRight className="h-4 w-4" /></a>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a href="#tu-cv" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-rosa px-6 font-display text-sm font-bold text-white shadow-lg shadow-rosa/25 hover:bg-rosa-deep">¿Tu CV pasa el filtro? Pedilo listo para postularte<ArrowRight className="h-4 w-4" /></a>
+            <a href="#alertas" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ciruela/25 px-6 font-display text-sm font-bold text-ciruela hover:border-ciruela"><BellRing className="h-4 w-4" />Avisame de búsquedas nuevas</a>
+          </div>
         </div>
       </section>
 
@@ -66,6 +70,8 @@ export default async function EmpleosHub() {
         <JobsBySector sectors={SECTORS} cards={cards} />
         <p className="mx-auto mt-6 max-w-5xl text-sm text-piedra">Cada semana sumamos empresas nuevas. ¿Cuál querés que agreguemos? Contanos por Instagram.</p>
       </section>
+
+      <JobAlerts topics={alertTopics()} source="empleos" />
 
       <section className="bg-petalo-wash/60 px-4 py-10 sm:px-6">
         <ol className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-3">

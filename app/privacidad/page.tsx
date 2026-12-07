@@ -19,6 +19,7 @@ export default function PrivacyPage() {
           <li><b>Pedidos:</b> lo que compraste, tu WhatsApp, las notas que me dejás y el comprobante de transferencia que subís. Si pagás con tarjeta, los datos de la tarjeta los carga y procesa Ualá en su propia página: yo solo recibo si el pago se aprobó.</li>
           <li><b>Para armar tu CV:</b> experiencia laboral, formación, habilidades, datos de contacto y la foto que elijas incluir.</li>
           <li><b>Test ATS gratis:</b> tu CV se analiza en tu propio dispositivo y no se sube ni se guarda. Si pedís ver el resultado completo, guardo tu nombre, tu WhatsApp, tu mail, el área a la que te postulás, el puntaje y qué puntos fallaron, para escribirte sobre tu CV. Una hora después te llega un único mail con tu resultado y los packs; tiene un link para darte de baja. Podés pedirme que borre tus datos cuando quieras.</li>
+          <li><b>Alertas de búsquedas:</b> si te anotás en armadodecv.com/empleos, guardo tu nombre, tu mail, tu WhatsApp si lo dejás, los rubros y la zona que elegís, para mandarte las búsquedas abiertas ese día y después, una vez por semana como máximo, las nuevas, y para escribirte sobre tu CV. Cada mail tiene un link para darte de baja.</li>
           <li><b>Test vocacional y sesiones:</b> tus respuestas y lo que compartas en la sesión. Los trato con estricta confidencialidad.</li>
           <li><b>Cursos:</b> a qué cursos tenés acceso. El avance de las clases vistas queda guardado solo en tu navegador.</li>
         </ul>

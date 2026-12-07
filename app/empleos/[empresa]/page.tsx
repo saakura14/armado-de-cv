@@ -3,8 +3,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Check, ExternalLink, MapPin } from 'lucide-react'
-import { COMPANIES, getOpenings, type Opening } from '@/lib/empleos'
+import { COMPANIES, alertTopics, getOpenings, type Opening } from '@/lib/empleos'
 import { pageMetadata } from '@/lib/seo'
+import { JobAlerts } from '../job-alerts'
 import { EmpleosOffer } from './empleos-offer'
 
 export const revalidate = 3600
@@ -107,6 +108,8 @@ export default async function EmpleosPage({ params }: { params: Promise<{ empres
           <p className="mt-6 text-sm text-piedra">{company.more} <a href={company.portal} target="_blank" rel="noopener noreferrer" className="font-semibold text-rosa-deep underline">Ir al portal oficial</a>.</p>
         </div>
       </section>
+
+      <JobAlerts topics={alertTopics()} initial={[empresa]} source={empresa} />
 
       <section className="bg-petalo-wash/60 px-4 py-10 sm:px-6">
         <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-2">

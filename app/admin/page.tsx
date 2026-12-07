@@ -17,6 +17,7 @@ import { AnalysisAdmin } from '@/components/admin/analysis-admin'
 import { SavingsAdmin } from '@/components/admin/savings-admin'
 import { FinancesAdmin } from '@/components/admin/finances-admin'
 import { AtsAdmin } from '@/components/admin/ats-admin'
+import { AlertsAdmin } from '@/components/admin/alerts-admin'
 import { CoursesAdmin } from '@/components/admin/courses-admin'
 import { DashboardAdmin, type OpenTarget } from '@/components/admin/dashboard-admin'
 import { EbooksAdmin } from '@/components/admin/ebooks-admin'
@@ -42,7 +43,7 @@ const TABS = [
   { id: 'ahorro', label: 'Ahorro', short: 'Ahorro', icon: PiggyBank },
   { id: 'finanzas', label: 'Mis finanzas', short: 'Finanzas', icon: Wallet },
   { id: 'equipo', label: 'Equipo', short: 'Equipo', icon: Users },
-  { id: 'test-ats', label: 'Test ATS', short: 'Test ATS', icon: FileSearch },
+  { id: 'test-ats', label: 'Test ATS y alertas', short: 'Leads', icon: FileSearch },
   { id: 'productos', label: 'Packs y precios', short: 'Precios', icon: Tag },
   { id: 'ebooks', label: 'E-books', short: 'E-books', icon: BookOpen },
   { id: 'cursos', label: 'Cursos', short: 'Cursos', icon: PlayCircle },
@@ -246,7 +247,7 @@ export default function AdminPage() {
           {tab === 'ahorro' && <SavingsAdmin />}
           {tab === 'finanzas' && <FinancesAdmin />}
           {tab === 'equipo' && <TeamAdmin />}
-          {tab === 'test-ats' && <AtsAdmin />}
+          {tab === 'test-ats' && <div className="space-y-8"><AlertsAdmin /><AtsAdmin /></div>}
           {tab === 'productos' && <ProductsAdmin />}
           {tab === 'ebooks' && <EbooksAdmin />}
           {tab === 'cursos' && <CoursesAdmin />}
