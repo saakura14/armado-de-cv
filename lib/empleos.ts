@@ -389,6 +389,30 @@ async function successfactors(host: string, company: string, entry: RegExp | nul
   })
 }
 
+/** The zones people pick for the job alerts (armadodecv.com/empleos#alertas). */
+export const ZONES = ['CABA', 'GBA Norte', 'GBA Oeste', 'GBA Sur', 'Interior'] as const
+export type Zone = (typeof ZONES)[number]
+
+// Places as the portals and the hand-checked lists write them, without accents. Checked in this order: the first match wins.
+const ZONE_WORDS: [Zone, RegExp][] = [
+  ['CABA', /\b(caba|capital federal|ciudad (autonoma )?de buenos aires|aeroparque|palermo|belgrano|nunez|caballito|recoleta|microcentro|san nicolas|balvanera|abasto|villa crespo|saavedra|monserrat|retiro|almagro|floresta|flores|devoto|villa lugano|liniers|barracas|san telmo|puerto madero|colegiales|villa urquiza|once|constitucion|boedo|villa del parque|mataderos|parque patricios)\b/],
+  ['GBA Norte', /\b(gba norte|zona norte|san isidro|vicente lopez|martinez|olivos|tigre|pilar|san fernando|escobar|boulogne|munro|garin|tortuguitas|malvinas argentinas|jose c\.? paz|nordelta|beccar|acassuso|don torcuato|zarate|campana|exaltacion de la cruz|cardales|benavidez|del viso|florida)\b/],
+  ['GBA Oeste', /\b(gba oeste|zona oeste|moron|haedo|ituzaingo|castelar|merlo|moreno|la matanza|san justo|ramos mejia|hurlingham|tres de febrero|caseros|lujan|general rodriguez|padua|ciudadela|laferrere|gonzalez catan|san miguel)\b/],
+  ['GBA Sur', /\b(gba sur|zona sur|avellaneda|lanus|lomas de zamora|quilmes|banfield|adrogue|almirante brown|berazategui|florencio varela|ezeiza|canning|esteban echeverria|monte grande|temperley|burzaco|wilde|bernal)\b/],
+  ['Interior', /\b(interior|cordoba|rosario|santa fe|mendoza|neuquen|salta|tucuman|mar del plata|la plata|bahia blanca|parana|chaco|resistencia|jujuy|bariloche|rio negro|cipolletti|corrientes|misiones|posadas|iguazu|san juan|san luis|santiago del estero|catamarca|la rioja|entre rios|chubut|comodoro|trelew|puerto madryn|ushuaia|tierra del fuego|santa cruz|rio gallegos|el calafate|la pampa|santa rosa|formosa|funes|carlos paz|tandil|rio cuarto|esquel|san rafael|villa mercedes|viedma|rio grande|termas de rio hondo)\b/],
+]
+
+/** The zone of an opening, or null when it doesn't say (several stores, a whole portal): those go to every zone. */
+export function zoneOf(job: Pick<Opening, 'place' | 'detail'>): Zone | null {
+  const text = `${job.place} ${job.detail}`.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  return ZONE_WORDS.find(([, words]) => words.test(text))?.[0] ?? null
+}
+
+/** Short name of each job page, for the alert form and the emails ("Shoppings", "Starbucks"…). */
+export const alertTopics = () => Object.entries(COMPANIES).map(([slug, company]) => ({
+  slug, label: company.heading ? company.name.replace(/^./, (first) => first.toUpperCase()) : company.name,
+}))
+
 /** All open positions, or null when the portal doesn't answer (the page then links to the portal). */
 export async function getOpenings(slug: string): Promise<Opening[] | null> {
   const company = COMPANIES[slug]
