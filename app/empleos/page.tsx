@@ -21,11 +21,11 @@ const SECTORS: Sector[] = [
   { id: 'otras', label: 'Otras empresas' },
 ]
 const SECTOR_OF: Record<string, string> = {
-  shoppings: 'comercio', burgerking: 'gastronomia', starbucks: 'gastronomia', findeano: 'temporada',
+  shoppings: 'comercio', burgerking: 'gastronomia', starbucks: 'gastronomia', heladerias: 'gastronomia', findeano: 'temporada',
   laanonima: 'supermercados', aeropuertos: 'aeropuertos', seguridad: 'seguridad', callcenters: 'callcenters',
 }
 // Inside a sector, these go first (the posts of the week).
-const FIRST = ['shoppings', 'burgerking', 'seguridad', 'aeropuertos']
+const FIRST = ['shoppings', 'heladerias', 'seguridad', 'aeropuertos']
 
 const STEPS = [
   { icon: Search, title: 'Elegí la empresa', text: 'Mirá las búsquedas abiertas hoy, por zona y por puesto.' },
