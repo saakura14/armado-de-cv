@@ -301,6 +301,37 @@ export const COMPANIES: Record<string, Company> = {
     ],
     more: 'Avisos de Computrabajo publicados en los últimos 7 días, revisados el 07/12/2026. Los sueldos son los que figuran en cada aviso.',
   },
+  // Checked by hand on 08/12/2026: parquedelacosta.com.ar/contacto ("Trabajá con nosotros: envíanos un mail con tu
+  // curriculum vitae a empleos@parquedelacosta.com.ar"). The 7 areas are the ones of its summer 2026-2027 call, as
+  // reported by C5N and Quepasa (29/10/2026). It publishes no openings list: each "Postularme" opens a mail to that
+  // address with the area in the subject. Re-check the address before promoting again.
+  parquedelacosta: {
+    name: 'el Parque de la Costa',
+    legalName: 'el Parque de la Costa',
+    logo: '/img/empresas/parquedelacosta.png',
+    logoSize: [600, 400],
+    heading: 'Trabajar en el Parque de la Costa este verano',
+    intro: 'El Parque de la Costa (Tigre, junto a la estación Delta del Tren de la Costa) busca gente para la temporada de verano en 7 áreas. No tiene un portal con avisos: se postula mandando el CV por mail a empleos@parquedelacosta.com.ar, la dirección de "Trabajá con nosotros" de su web oficial.',
+    source: { kind: 'links', checked: '08/12/2026', openings: [
+      ['Atención al visitante', 'Recepción y ayuda al público en el parque'],
+      ['Gastronomía', 'Locales de comida y kioscos del parque'],
+      ['Operación de juegos', 'Manejo y control de las atracciones'],
+      ['Logística', 'Movimiento de mercadería y abastecimiento'],
+      ['Limpieza', 'Orden y limpieza del predio'],
+      ['Mantenimiento', 'Mantenimiento de juegos e instalaciones'],
+      ['Animación', 'Shows, personajes y actividades para las familias'],
+    ].map(([area, detail]) => ({ title: area, place: 'Tigre', detail, posted: '', url: `mailto:empleos@parquedelacosta.com.ar?subject=${encodeURIComponent(`CV - ${area}`)}`, entry: true })) },
+    portal: 'https://www.parquedelacosta.com.ar/contacto/',
+    countText: 'áreas con búsqueda para el verano',
+    group: { by: 'entry', entry: /./, title: 'Las 7 áreas que busca', text: 'Tocá "Postularme" en el área que te interesa: se abre un mail a empleos@parquedelacosta.com.ar con el asunto listo. Adjuntá tu CV en PDF.' },
+    steps: [
+      'Elegí el área que más te guste (podés mandar uno por área, sin repetir el mismo mail).',
+      'Escribí en el asunto "CV - el área - tu nombre y apellido", así lo derivan rápido.',
+      'En el cuerpo, 3 líneas: quién sos, el puesto, tu disponibilidad (fines de semana y feriados suman) y desde dónde viajás.',
+      'Adjuntá tu CV en PDF con tu nombre en el archivo, no una foto: sin CV no hay entrevista.',
+    ],
+    more: 'Dirección de "Trabajá con nosotros" de su web oficial, revisada el 08/12/2026. El parque no publica cantidad de vacantes, requisitos ni sueldos.',
+  },
 }
 
 const ENTITIES: Record<string, string> = { amp: '&', quot: '"', '#39': "'", aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú', ntilde: 'ñ', Aacute: 'Á', Eacute: 'É', Iacute: 'Í', Oacute: 'Ó', Uacute: 'Ú', Ntilde: 'Ñ' }

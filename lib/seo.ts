@@ -16,6 +16,7 @@ export const PUBLIC_PAGES = [
   { path: '/empleos/shoppings', priority: 0.7, changeFrequency: 'weekly' },
   { path: '/empleos/seguridad', priority: 0.7, changeFrequency: 'weekly' },
   { path: '/empleos/heladerias', priority: 0.7, changeFrequency: 'weekly' },
+  { path: '/empleos/parquedelacosta', priority: 0.7, changeFrequency: 'weekly' },
   { path: '/gratis', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/cursos', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/terminos', priority: 0.2, changeFrequency: 'yearly' },
