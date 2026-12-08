@@ -10,6 +10,7 @@ export const metadata: Metadata = pageMetadata({ path: '/links', title: 'Links',
 const LINKS = [
   { href: '/empleos', icon: Briefcase, title: 'Búsquedas abiertas hoy', text: 'Grandes empresas con el link oficial para postularte', tone: 'bg-ciruela text-white', sub: 'text-white/80' },
   { href: '/empleos/shoppings', icon: Briefcase, title: 'Trabajar en un shopping', text: 'Vendedores para las fiestas: avisos por zona', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
+  { href: '/empleos/parquedelacosta', icon: Briefcase, title: 'Trabajar en el Parque de la Costa', text: 'Las 7 áreas que busca para el verano y a dónde mandar el CV', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
   { href: '/empleos/heladerias', icon: Briefcase, title: 'Trabajar en una heladería', text: 'Búsquedas para el verano por zona, con sueldos', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
   { href: '/empleos/seguridad', icon: Briefcase, title: 'Trabajar de vigilador/a', text: 'Requisitos, curso y búsquedas por zona', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
   { href: '/empleos/findeano', icon: Briefcase, title: 'Trabajos para las fiestas', text: 'Depósitos, supermercados y gastronomía: dónde postularte', tone: 'bg-white text-ciruela', sub: 'text-piedra' },

@@ -19,7 +19,7 @@ const PER_EMAIL = 18
 const PAGES: Record<string, string> = {
   starbucks: 'Starbucks', burgerking: 'Burger King', laanonima: 'La Anónima', aeropuertos: 'Aeropuertos Argentina',
   callcenters: 'Call centers', findeano: 'Trabajos para las fiestas', shoppings: 'Shoppings', seguridad: 'Seguridad privada',
-  heladerias: 'Heladerías',
+  heladerias: 'Heladerías', parquedelacosta: 'Parque de la Costa',
 }
 
 type Subscriber = { id: string; name: string; email: string; topics: string[]; zone: string | null; unsubscribe_token: string; last_sent_at: string | null; sent_count: number }

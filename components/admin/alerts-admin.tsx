@@ -12,7 +12,7 @@ type Alert = { id: string; created_at: string; name: string; email: string; phon
 // Same names as the job pages (lib/empleos.ts).
 const TOPICS: Record<string, string> = {
   starbucks: 'Starbucks', burgerking: 'Burger King', laanonima: 'La Anónima', aeropuertos: 'Aeropuertos', callcenters: 'Call centers',
-  findeano: 'Fiestas', shoppings: 'Shoppings', seguridad: 'Seguridad', heladerias: 'Heladerías',
+  findeano: 'Fiestas', shoppings: 'Shoppings', seguridad: 'Seguridad', heladerias: 'Heladerías', parquedelacosta: 'Parque de la Costa',
 }
 const topicNames = (alert: Alert) => alert.topics.map((slug) => TOPICS[slug] ?? slug)
 const day = (value: string) => new Date(value).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })
