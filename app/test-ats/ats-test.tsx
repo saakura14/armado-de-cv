@@ -9,6 +9,7 @@ import { OTHER_AREA, ROLE_AREAS } from '@/lib/ats-roles'
 import { getProducts, whatsappUrl, type Product } from '@/lib/catalog'
 import { ProductGrid } from '@/components/product-grid'
 import { track } from '@/lib/pixel'
+import { YearEndNote } from '@/components/year-end-note'
 import { countStep } from '@/components/visit-tracker'
 import { errorMessage, supabase } from '@/lib/supabase'
 
@@ -292,6 +293,7 @@ export function AtsTest() {
           </div>
         )}
         <p className="mt-2 text-sm text-piedra">Lo pedís acá mismo en 2 minutos, sin crear cuenta, y pagás por transferencia o con tarjeta.</p>
+        <YearEndNote className="mt-4 bg-white" />
         <PackOffer score={result.score} />
         <div className="mt-5 flex flex-wrap gap-3">
           <Link href="/#precios" className="inline-flex min-h-12 items-center rounded-full border-2 border-ciruela px-6 py-3 font-display text-sm font-bold text-ciruela hover:bg-white">Ver todos los packs</Link>
