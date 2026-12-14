@@ -6,6 +6,7 @@ import { ProductGrid } from '@/components/product-grid'
 import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import { trackWhatsapp } from '@/components/visit-tracker'
 import { track } from '@/lib/pixel'
+import { YearEndNote } from '@/components/year-end-note'
 
 const PACKS = ['cv-primer-empleo', 'cv-simple', 'cv-medium', 'cv-premium']
 const GUIDES = ['guia-ats', 'guia-portales']
@@ -30,6 +31,7 @@ export function EmpleosOffer({ company }: { company: string }) {
       <div className="mx-auto max-w-5xl">
         <p className="text-center font-script text-4xl leading-none text-rosa">Tu CV listo para postularte</p>
         <p className="mx-auto mt-3 max-w-2xl text-center text-piedra">Elegí tu pack y pedilo acá en 2 minutos, sin crear cuenta. Pagás por transferencia o con tarjeta.</p>
+        <div className="mt-4 text-center"><YearEndNote /></div>
         {packs && <ProductGrid products={packs} scroll />}
         <div className="mx-auto mt-10 max-w-xl rounded-[28px] bg-white p-6 text-center shadow-[0_22px_44px_-30px_rgba(67,32,44,0.55)]">
           <p className="font-display text-lg font-extrabold text-ciruela">¿Preferís pedirlo por WhatsApp?</p>

@@ -11,6 +11,7 @@ import { PackQuiz } from '@/components/pack-quiz'
 import { getFaqs } from '@/lib/faq'
 import { Testimonials } from '@/components/testimonials'
 import { pageMetadata } from '@/lib/seo'
+import { YearEndNote } from '@/components/year-end-note'
 
 export const metadata: Metadata = pageMetadata({ path: '/', description: 'Armado de CV profesional: CV moderno y optimizado para filtros ATS, perfil de LinkedIn, cartas de presentación y carga en plataformas de empleo. Guías para tu búsqueda laboral.' })
 
@@ -58,6 +59,7 @@ export default async function Home() {
               <a href={whatsappUrl('¡Hola! Quiero consultar por el armado de mi CV.')} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-ciruela/15 px-6 py-3 font-display font-bold text-ciruela hover:border-whatsapp hover:text-whatsapp"><WhatsAppIcon className="h-5 w-5" />Consultar</a>
             </div>
             <p className="mt-6 flex items-center gap-2 text-sm text-piedra"><Clock className="h-4 w-4 text-rosa" />3 a 4 días hábiles · Express en 24 hs hábiles · <a href="#urgente" className="font-semibold text-rosa-deep hover:underline">¿Urgente?</a></p>
+            <YearEndNote className="mt-4" />
             {/* The two free doors: the ATS test and the job openings, side by side. */}
             <div className="mt-5 grid grid-cols-2 gap-3">
               <Link href="/test-ats" className="rounded-2xl bg-papel p-4 transition-colors hover:bg-petalo-wash">
