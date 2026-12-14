@@ -25,12 +25,17 @@ export function VisitTracker() {
     } catch { /* private mode: count the page view only */ }
     supabase.rpc('track_visit', { p_path: pathname, p_new_visit: newVisit }).then(() => undefined, () => undefined)
   }, [pathname])
-  // Every WhatsApp link of the public site (header, bottom bar, hero, Sakura, footer...) counts as the "whatsapp" funnel step.
+  // Every WhatsApp link of the public site (header, bottom bar, hero, Sakura, footer...) counts as the "whatsapp" funnel step;
+  // on the job pages, also "Postularme" (the openings) and the links to the free ATS test.
   useEffect(() => {
     if (pathname.startsWith('/admin') || pathname.startsWith('/equipo')) return
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element | null)?.closest?.('a[href^="https://wa.me/"]')
       if (link) countStep('whatsapp')
+      if (!pathname.startsWith('/empleos')) return
+      const target = event.target as Element | null
+      if (target?.closest?.('a[data-postular]')) countStep('postularme')
+      if (target?.closest?.('a[href^="/test-ats"]')) countStep('test_empleos')
     }
     document.addEventListener('click', onClick, true)
     return () => document.removeEventListener('click', onClick, true)
@@ -39,7 +44,7 @@ export function VisitTracker() {
 }
 
 /** Funnel step for the admin dashboard, counted once per browser session. */
-export function countStep(event: 'lo_quiero' | 'checkout' | 'whatsapp' | 'test_subido' | 'test_puntaje') {
+export function countStep(event: 'lo_quiero' | 'checkout' | 'whatsapp' | 'test_subido' | 'test_puntaje' | 'postularme' | 'test_empleos') {
   try {
     if (sessionStorage.getItem(`acv-step-${event}`)) return
     sessionStorage.setItem(`acv-step-${event}`, '1')

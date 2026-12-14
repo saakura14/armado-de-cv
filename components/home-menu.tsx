@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 
 const ITEMS = [
-  { id: 'busquedas', label: '💼 Búsquedas laborales', href: '/empleos' },
+  { id: 'test', label: '✅ Test ATS gratis', href: '/test-ats' },
+  { id: 'busquedas', label: '💼 Búsquedas', href: '/empleos' },
   { id: 'elegidos', label: 'Más elegidos' },
   { id: 'precios', label: 'Packs y precios' },
   { id: 'antes-despues', label: 'Antes y después' },
   { id: 'que-pack', label: '¿Qué pack necesito?' },
-  { id: 'test', label: 'Test ATS gratis', href: '/test-ats' },
   { id: 'regalo', label: '🎁 Regalá un CV', href: '/regalo' },
   { id: 'etapas', label: 'Guías por etapa' },
   { id: 'guias', label: 'Guías' },

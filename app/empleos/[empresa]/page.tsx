@@ -5,7 +5,9 @@ import { notFound } from 'next/navigation'
 import { Check, ExternalLink, MapPin } from 'lucide-react'
 import { COMPANIES, alertTopics, getOpenings, type Opening } from '@/lib/empleos'
 import { pageMetadata } from '@/lib/seo'
+import { AtsCta } from '@/components/ats-cta'
 import { JobAlerts } from '../job-alerts'
+import { AfterApply } from './after-apply'
 import { EmpleosOffer } from './empleos-offer'
 
 export const revalidate = 3600
@@ -33,7 +35,7 @@ function OpeningList({ items }: { items: Opening[] }) {
     <ul className="mt-4 grid gap-3 sm:grid-cols-2">
       {items.map((job) => (
         <li key={job.url}>
-          <a href={job.url} target="_blank" rel="noopener noreferrer" className="flex h-full flex-col rounded-2xl bg-white p-4 shadow-[0_18px_36px_-30px_rgba(67,32,44,0.55)] transition-transform hover:-translate-y-0.5">
+          <a href={job.url} data-postular target="_blank" rel="noopener noreferrer" className="flex h-full flex-col rounded-2xl bg-white p-4 shadow-[0_18px_36px_-30px_rgba(67,32,44,0.55)] transition-transform hover:-translate-y-0.5">
             <span className="font-display font-bold text-ciruela">{job.title}</span>
             <span className="mt-1 flex items-center gap-1 text-sm text-piedra"><MapPin className="h-4 w-4 shrink-0" />{job.detail || job.place}</span>
             <span className="mt-3 flex items-center justify-between text-xs text-piedra">
@@ -68,7 +70,10 @@ export default async function EmpleosPage({ params }: { params: Promise<{ empres
               {company.intro ? <>{company.intro} </> : openings ? <>Hoy {company.legalName} tiene <b className="text-ciruela">{group.by === 'place' ? openings.filter((job) => job.place !== 'Varias zonas').length : openings.length} {company.countText}</b> en su portal oficial. </> : null}
               Te las junté acá, con el link directo para postularte a cada una.
             </p>
-            <a href="#tu-cv" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-ciruela px-5 py-2.5 font-display text-sm font-bold text-white hover:bg-rosa">¿Tu CV pasa el filtro? Pedilo acá</a>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href="/test-ats" className="inline-flex min-h-11 items-center rounded-full bg-rosa px-5 py-2.5 font-display text-sm font-bold text-white hover:bg-rosa-deep">¿Tu CV pasa el filtro? Test gratis</Link>
+              <a href="#tu-cv" className="inline-flex min-h-11 items-center rounded-full border border-ciruela/25 px-5 py-2.5 font-display text-sm font-bold text-ciruela hover:border-ciruela">Pedir mi CV listo</a>
+            </div>
           </div>
           {/* Always a white card: the brand logo is dark and must stay readable in the dark theme. */}
           <div className="rounded-[28px] bg-[#fff] p-5 shadow-[0_30px_60px_-40px_rgba(67,32,44,0.55)] sm:p-8">
@@ -83,6 +88,7 @@ export default async function EmpleosPage({ params }: { params: Promise<{ empres
             <>
               <p className="font-script text-4xl leading-none text-rosa">{group.title}</p>
               <p className="mt-2 text-sm text-piedra">{group.text}</p>
+              {company.source.kind === 'links' && <p className="mt-1 text-xs text-piedra">Avisos revisados el {company.source.checked}: alguno puede haberse cerrado.</p>}
               {group.by === 'place' ? (
                 byPlace(openings).map(([place, items]) => (
                   <details key={place} open={place === 'Varias zonas' || company.source.kind === 'links'} className="mt-4 rounded-2xl bg-petalo-wash/40 p-4">
@@ -103,9 +109,10 @@ export default async function EmpleosPage({ params }: { params: Promise<{ empres
               )}
             </>
           ) : (
-            <a href={company.portal} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-ciruela px-6 py-3 font-display font-bold text-white hover:bg-rosa">Ver las búsquedas en el portal oficial<ExternalLink className="h-4 w-4" /></a>
+            <a href={company.portal} data-postular target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-ciruela px-6 py-3 font-display font-bold text-white hover:bg-rosa">Ver las búsquedas en el portal oficial<ExternalLink className="h-4 w-4" /></a>
           )}
           <p className="mt-6 text-sm text-piedra">{company.more} <a href={company.portal} target="_blank" rel="noopener noreferrer" className="font-semibold text-rosa-deep underline">Ir al portal oficial</a>.</p>
+          <div className="mt-8"><AtsCta /></div>
         </div>
       </section>
 
@@ -142,6 +149,7 @@ export default async function EmpleosPage({ params }: { params: Promise<{ empres
       </section>
 
       <EmpleosOffer company={company.name} />
+      <AfterApply />
 
       <p className="mx-auto max-w-5xl px-4 pb-10 text-xs text-piedra sm:px-6">{company.source.kind === 'links'
             ? `Información orientativa, tomada de los avisos y portales oficiales el ${company.source.checked}. Armado de CV no forma parte de las empresas ni de sus procesos de selección: cada empresa elige a sus candidatos.`

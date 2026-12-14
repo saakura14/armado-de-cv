@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Camera, ClipboardCheck, Clock, FileSearch, Megaphone, Zap } from 'lucide-react'
+import { ArrowRight, Briefcase, Camera, ClipboardCheck, Clock, FileSearch, Megaphone, Zap } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import { ProductGrid } from '@/components/product-grid'
 import { Faq, HowToBuy, SectionTitle } from '@/components/sections'
@@ -58,7 +58,19 @@ export default async function Home() {
               <a href={whatsappUrl('¡Hola! Quiero consultar por el armado de mi CV.')} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-ciruela/15 px-6 py-3 font-display font-bold text-ciruela hover:border-whatsapp hover:text-whatsapp"><WhatsAppIcon className="h-5 w-5" />Consultar</a>
             </div>
             <p className="mt-6 flex items-center gap-2 text-sm text-piedra"><Clock className="h-4 w-4 text-rosa" />3 a 4 días hábiles · Express en 24 hs hábiles · <a href="#urgente" className="font-semibold text-rosa-deep hover:underline">¿Urgente?</a></p>
-            <Link href="/test-ats" className="mt-4 inline-flex items-center gap-2 rounded-full bg-papel px-4 py-2 font-display text-sm font-bold text-ciruela transition-colors hover:bg-petalo-wash"><FileSearch className="h-4 w-4 text-rosa" />¿Tu CV pasa los filtros? Hacé el test ATS gratis<ArrowRight className="h-4 w-4" /></Link>
+            {/* The two free doors: the ATS test and the job openings, side by side. */}
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <Link href="/test-ats" className="rounded-2xl bg-papel p-4 transition-colors hover:bg-petalo-wash">
+                <FileSearch className="h-5 w-5 text-rosa" />
+                <span className="mt-2 block font-display text-sm font-extrabold leading-tight text-ciruela">Test ATS gratis</span>
+                <span className="mt-1 block text-xs leading-snug text-piedra">Mirá si tu CV pasa los filtros</span>
+              </Link>
+              <Link href="/empleos" className="rounded-2xl bg-papel p-4 transition-colors hover:bg-petalo-wash">
+                <Briefcase className="h-5 w-5 text-rosa" />
+                <span className="mt-2 block font-display text-sm font-extrabold leading-tight text-ciruela">Búsquedas abiertas</span>
+                <span className="mt-1 block text-xs leading-snug text-piedra">Con el link para postularte</span>
+              </Link>
+            </div>
           </div>
           <Image src="/img/hero-banner.jpg" alt="Valeria mostrando un CV y un perfil de LinkedIn en el celular" width={1472} height={704} priority className="h-64 w-full object-cover object-[78%_center] sm:h-80 lg:hidden" />
         </div>

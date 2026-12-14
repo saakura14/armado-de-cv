@@ -13,7 +13,8 @@ import { HomeMenu } from '@/components/home-menu'
 export const SECTIONS = [
   { href: '/', label: 'Armado de CV' },
   { href: '/asesorias', label: 'Asesorías' },
-  { href: '/empleos', label: 'Búsquedas laborales' },
+  { href: '/empleos', label: 'Búsquedas' },
+  { href: '/test-ats', label: 'Test ATS' },
 ] as const
 
 export function isAsesorias(pathname: string) {
@@ -24,6 +25,7 @@ export function isAsesorias(pathname: string) {
 function activeSection(pathname: string) {
   if (isAsesorias(pathname)) return '/asesorias'
   if (pathname.startsWith('/empleos')) return '/empleos'
+  if (pathname.startsWith('/test-ats')) return '/test-ats'
   // Revalidated (ISR) renders of the home page report "/index" instead of "/".
   return pathname === '/' || pathname === '/index' ? '/' : null
 }
@@ -32,7 +34,7 @@ function activeSection(pathname: string) {
 function SectionTabs({ variant }: { variant: 'desktop' | 'mobile' }) {
   const active = activeSection(usePathname())
   return (
-    <nav aria-label="Secciones" className={variant === 'mobile' ? 'grid grid-cols-3' : 'flex h-full gap-8'}>
+    <nav aria-label="Secciones" className={variant === 'mobile' ? 'flex justify-between px-4' : 'flex h-full gap-6 lg:gap-8'}>
       {SECTIONS.map((section) => {
         const current = active === section.href
         return (
@@ -40,10 +42,10 @@ function SectionTabs({ variant }: { variant: 'desktop' | 'mobile' }) {
             key={section.href}
             href={section.href}
             aria-current={current ? 'page' : undefined}
-            className={`relative flex items-center justify-center font-display text-sm font-semibold transition-colors ${variant === 'mobile' ? 'h-11' : 'h-full'} ${current ? 'text-ciruela' : 'text-piedra hover:text-ciruela'}`}
+            className={`relative flex items-center justify-center whitespace-nowrap font-display font-semibold transition-colors ${variant === 'mobile' ? 'h-11 text-[13px]' : `h-full text-sm ${section.href === '/test-ats' ? 'max-lg:hidden' : ''}`} ${current ? 'text-ciruela' : 'text-piedra hover:text-ciruela'}`}
           >
             {section.label}
-            <span aria-hidden="true" className={`absolute bottom-0 left-1/2 h-[3px] -translate-x-1/2 rounded-t-full bg-rosa transition-all ${current ? (variant === 'mobile' ? 'w-24' : 'w-full') : 'w-0'}`} />
+            <span aria-hidden="true" className={`absolute bottom-0 left-1/2 h-[3px] -translate-x-1/2 rounded-t-full bg-rosa transition-all ${current ? 'w-full' : 'w-0'}`} />
           </Link>
         )
       })}

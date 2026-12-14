@@ -19,13 +19,14 @@ const day = (value: string) => new Date(value).toLocaleDateString('es-AR', { day
 
 function message(alert: Alert) {
   const first = alert.name.trim().split(/\s+/)[0]
-  return `¡Hola ${first}! Soy Vale, de Armado de CV 🌸 Vi que te anotaste para recibir las búsquedas de ${topicNames(alert).join(', ').toLowerCase()}. ¿Ya tenés tu CV listo para postularte? Te lo armo para que pase los filtros: CV moderno + CV ATS a $35.000, o tu primer CV a $20.000 si todavía no trabajaste.`
+  return `¡Hola ${first}! Soy Vale, de Armado de CV 🌸 Vi que te anotaste para recibir las búsquedas de ${topicNames(alert).join(', ').toLowerCase()}. ¿Ya te postulaste a alguna? Antes de mandar el CV, probá gratis si pasa el filtro: www.armadodecv.com/test-ats (1 minuto). Y si preferís que te lo arme yo: CV moderno + CV ATS a $35.000, o tu primer CV a $20.000 si todavía no trabajaste. ¿Para qué puesto estás buscando?`
 }
 
 /** People signed up for the job alerts (armadodecv.com/empleos#alertas): how many, which rubros, and who left a WhatsApp. */
 export function AlertsAdmin() {
   const [alerts, setAlerts] = useState<Alert[]>([])
   const [loaded, setLoaded] = useState(false)
+  const [pendingOnly, setPendingOnly] = useState(true)
   const flash = useFlash()
 
   const load = useCallback(async () => {
@@ -48,18 +49,21 @@ export function AlertsAdmin() {
     return count
   }, {})).sort((a, b) => b[1] - a[1])
   const withPhone = active.filter((alert) => alert.phone)
+  const pending = withPhone.filter((alert) => !alert.contacted_at)
+  const shown = pendingOnly ? pending : active
 
   return (
     <div className="space-y-4">
       <div className={`${cardClass} flex flex-wrap items-center gap-x-8 gap-y-2`}>
         <p className="flex items-center gap-2 font-display font-bold text-ciruela"><BellRing className="h-5 w-5 text-rosa" />Alertas de búsquedas</p>
-        <p className="text-sm text-piedra"><b className="text-ciruela">{active.length}</b> anotados · <b className="text-ciruela">{week}</b> esta semana · <b className="text-ciruela">{alerts.length - active.length}</b> se dieron de baja · <b className="text-ciruela">{withPhone.length}</b> dejaron WhatsApp</p>
+        <p className="text-sm text-piedra"><b className="text-ciruela">{active.length}</b> anotados · <b className="text-ciruela">{week}</b> esta semana · <b className="text-ciruela">{alerts.length - active.length}</b> se dieron de baja · <b className="text-ciruela">{withPhone.length}</b> dejaron WhatsApp · <b className="text-rosa-deep">{pending.length}</b> sin escribir</p>
         <a href="/empleos#alertas" target="_blank" rel="noreferrer" className="text-sm font-semibold text-rosa-deep hover:underline">Ver el formulario</a>
+        <label className="ml-auto flex items-center gap-2 text-sm text-piedra"><input type="checkbox" checked={pendingOnly} onChange={(event) => setPendingOnly(event.target.checked)} className="accent-rosa" />Solo con WhatsApp sin escribir</label>
       </div>
       {loaded && active.length === 0 && <p className="text-sm text-piedra">Todavía no se anotó nadie. Está al final de armadodecv.com/empleos y de cada página de búsquedas: mencionalo en las historias de los posts de empleos.</p>}
       {byTopic.length > 0 && <p className="text-sm text-piedra">Por rubro: {byTopic.map(([name, count]) => `${name} ${count}`).join(' · ')}</p>}
       <ul className="grid gap-3 lg:grid-cols-2">
-        {active.slice(0, 100).map((alert) => {
+        {shown.slice(0, 100).map((alert) => {
           const link = alert.phone ? waLink(alert.phone, message(alert)) : null
           return (
             <li key={alert.id} className={`${cardClass} ${alert.contacted_at ? 'opacity-60' : ''}`}>

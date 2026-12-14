@@ -8,6 +8,7 @@ import { pageMetadata } from '@/lib/seo'
 export const metadata: Metadata = pageMetadata({ path: '/links', title: 'Links', description: 'Test ATS gratis, packs de CV, guías para tu búsqueda laboral y WhatsApp de Armado de CV.' })
 
 const LINKS = [
+  { href: '/test-ats', icon: FileCheck2, title: '¿Tu CV pasa los filtros?', text: 'Hacé el test ATS gratis en 1 minuto', tone: 'bg-rosa text-white', sub: 'text-white/85' },
   { href: '/empleos', icon: Briefcase, title: 'Búsquedas abiertas hoy', text: 'Grandes empresas con el link oficial para postularte', tone: 'bg-ciruela text-white', sub: 'text-white/80' },
   { href: '/empleos/shoppings', icon: Briefcase, title: 'Trabajar en un shopping', text: 'Vendedores para las fiestas: avisos por zona', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
   { href: '/empleos/parquedelacosta', icon: Briefcase, title: 'Trabajar en el Parque de la Costa', text: 'Las 7 áreas que busca para el verano y a dónde mandar el CV', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
@@ -19,7 +20,6 @@ const LINKS = [
   { href: '/empleos/laanonima', icon: Briefcase, title: 'Trabajar en La Anónima', text: 'Búsquedas abiertas en sus sucursales y cómo postularte', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
   { href: '/empleos/aeropuertos', icon: Briefcase, title: 'Trabajar en Aeropuertos Argentina', text: 'Búsquedas abiertas en aeropuertos de todo el país y cómo postularte', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
   { href: '/empleos/starbucks', icon: Briefcase, title: 'Trabajar en Starbucks', text: 'Búsquedas de barista local por local y cómo postularte', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
-  { href: '/test-ats', icon: FileCheck2, title: '¿Tu CV pasa los filtros?', text: 'Hacé el test ATS gratis en 2 minutos', tone: 'bg-ciruela text-white', sub: 'text-white/80' },
   { href: '/#precios', icon: Sparkles, title: 'Packs de CV y LinkedIn', text: 'Tu CV moderno + CV ATS, desde $35.000', tone: 'bg-rosa text-white', sub: 'text-white/85' },
   { href: '/#guias', icon: BookOpen, title: 'Guías para tu búsqueda', text: 'LinkedIn, portales, filtros ATS · desde $5.900', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
   { href: '/#etapas', icon: BookOpen, title: 'Guías según tu edad', text: 'A los 20, 30, 40 y 50+ · $12.000', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
