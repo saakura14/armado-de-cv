@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { ArrowRight, BellRing, FileCheck2, MousePointerClick, Search } from 'lucide-react'
+import { AtsCta } from '@/components/ats-cta'
 import { COMPANIES, alertTopics, getOpenings } from '@/lib/empleos'
 import { pageMetadata } from '@/lib/seo'
 import { EmpleosOffer } from './[empresa]/empleos-offer'
@@ -57,11 +59,11 @@ export default async function EmpleosHub() {
           <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-rosa-deep">Búsquedas laborales</p>
           <h1 className="mt-2 max-w-3xl font-display text-4xl font-extrabold leading-tight text-ciruela sm:text-5xl">Las búsquedas abiertas hoy, por sector</h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-piedra">
-            {total > 0 && <>Hoy hay <b className="text-ciruela">{total} búsquedas abiertas</b> en sus portales oficiales. </>}
-            Elegí tu sector y entrá a cada una: tienen el link directo para postularte y se actualizan solas.
+            {total > 0 && <>Te junté <b className="text-ciruela">{total} búsquedas</b> con el link directo para postularte. </>}
+            Postularte es gratis: elegí tu sector y entrá.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <a href="#tu-cv" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-rosa px-6 font-display text-sm font-bold text-white shadow-lg shadow-rosa/25 hover:bg-rosa-deep">¿Tu CV pasa el filtro? Pedilo listo para postularte<ArrowRight className="h-4 w-4" /></a>
+            <Link href="/test-ats" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-rosa px-6 font-display text-sm font-bold text-white shadow-lg shadow-rosa/25 hover:bg-rosa-deep">¿Tu CV pasa el filtro? Test gratis<ArrowRight className="h-4 w-4" /></Link>
             <a href="#alertas" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ciruela/25 px-6 font-display text-sm font-bold text-ciruela hover:border-ciruela"><BellRing className="h-4 w-4" />Avisame de búsquedas nuevas</a>
           </div>
         </div>
@@ -70,6 +72,7 @@ export default async function EmpleosHub() {
       <section className="px-4 py-10 sm:px-6">
         <JobsBySector sectors={SECTORS} cards={cards} />
         <p className="mx-auto mt-6 max-w-5xl text-sm text-piedra">Cada semana sumamos empresas nuevas. ¿Cuál querés que agreguemos? Contanos por Instagram.</p>
+        <div className="mt-8"><AtsCta /></div>
       </section>
 
       <JobAlerts topics={alertTopics()} source="empleos" />
@@ -88,7 +91,7 @@ export default async function EmpleosHub() {
 
       <EmpleosOffer company="las búsquedas abiertas" />
 
-      <p className="mx-auto max-w-5xl px-4 pb-10 text-xs text-piedra sm:px-6">Información orientativa, tomada de los portales oficiales de cada empresa. Armado de CV no forma parte de las empresas ni de sus procesos de selección: cada empresa elige a sus candidatos.</p>
+      <p className="mx-auto max-w-5xl px-4 pb-10 text-xs text-piedra sm:px-6">Información orientativa. Starbucks, Burger King, La Anónima y Aeropuertos se leen de su portal oficial y se actualizan solas; el resto son avisos revisados a mano (cada página dice cuándo) y alguno puede haberse cerrado. Armado de CV no forma parte de las empresas ni de sus procesos de selección: cada empresa elige a sus candidatos.</p>
     </>
   )
 }

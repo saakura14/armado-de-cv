@@ -24,12 +24,17 @@ export function AtsAdmin() {
   const [leads, setLeads] = useState<Lead[]>([])
   const [loaded, setLoaded] = useState(false)
   const [pendingOnly, setPendingOnly] = useState(true)
+  // Last 7 days of the way from the job pages to the test: tapped "Postularme", went to the test, saw a score.
+  const [steps, setSteps] = useState<Record<string, number>>({})
   const flash = useFlash()
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('ats_checks').select('*').order('created_at', { ascending: false }).limit(300)
     setLeads((data as Lead[] | null) ?? [])
     setLoaded(true)
+    const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+    const { data: events } = await supabase.from('site_events').select('event, count').gte('day', since).in('event', ['postularme', 'test_empleos', 'test_puntaje'])
+    setSteps(((events as { event: string; count: number }[] | null) ?? []).reduce<Record<string, number>>((sum, row) => ({ ...sum, [row.event]: (sum[row.event] ?? 0) + row.count }), {}))
   }, [])
 
   useEffect(() => { load() }, [load])
@@ -50,6 +55,7 @@ export function AtsAdmin() {
         <a href="/test-ats" target="_blank" rel="noreferrer" className="text-sm font-semibold text-rosa-deep hover:underline">Ver el test</a>
         <label className="ml-auto flex items-center gap-2 text-sm text-piedra"><input type="checkbox" checked={pendingOnly} onChange={(event) => setPendingOnly(event.target.checked)} className="accent-rosa" />Solo sin escribir</label>
       </div>
+      <p className="text-sm text-piedra">Últimos 7 días: <b className="text-ciruela">{steps.postularme ?? 0}</b> tocaron "Postularme" en las búsquedas · <b className="text-ciruela">{steps.test_empleos ?? 0}</b> pasaron de las búsquedas al test · <b className="text-ciruela">{steps.test_puntaje ?? 0}</b> vieron su puntaje</p>
       {loaded && shown.length === 0 && <p className="text-sm text-piedra">{leads.length === 0 ? 'Todavía nadie hizo el test. Compartí armadodecv.com/test-ats en historias y en tus publicaciones.' : 'Ya les escribiste a todos. 🎉'}</p>}
       <ul className="grid gap-3 lg:grid-cols-2">
         {shown.map((lead) => {

@@ -70,10 +70,11 @@ function listing(jobs: Job[], campaign: string) {
 
 function offer(prices: { from: number | null; firstJob: number | null }, campaign: string) {
   const link = `${SITE}/empleos?${utm(campaign)}#tu-cv`
+  const test = `${SITE}/test-ats?${utm(campaign)}`
   const line = `Muchos de estos portales leen tu CV con un sistema (ATS) antes que una persona. Te armo un CV moderno y otro que pasa los filtros${prices.from ? `, desde ${ars(prices.from)}` : ''}${prices.firstJob ? `, o tu primer CV a ${ars(prices.firstJob)}` : ''}.`
   return {
-    html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 16px"><tr><td style="background:#fbeaec;border-radius:14px;padding:16px 18px;color:#43202c;font-size:14px;line-height:1.5">📄 <b>¿Tu CV pasa el filtro?</b> ${line} <a href="${link}" style="color:#a8435e;font-weight:700">Pedilo en la web</a></td></tr></table>`,
-    text: `¿Tu CV pasa el filtro? ${line} ${link}`,
+    html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 16px"><tr><td style="background:#fbeaec;border-radius:14px;padding:16px 18px;color:#43202c;font-size:14px;line-height:1.5">📄 <b>¿Tu CV pasa el filtro?</b> Probalo gratis en 1 minuto antes de postularte: <a href="${test}" style="color:#a8435e;font-weight:700">hacer el test ATS</a>.<br><br>${line} <a href="${link}" style="color:#a8435e;font-weight:700">Pedilo en la web</a></td></tr></table>`,
+    text: `¿Tu CV pasa el filtro? Probalo gratis en 1 minuto: ${test}\n${line} ${link}`,
   }
 }
 

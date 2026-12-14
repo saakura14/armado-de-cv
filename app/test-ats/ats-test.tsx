@@ -197,6 +197,13 @@ export function AtsTest() {
             <p className="mt-2 text-sm font-semibold text-ciruela">{failed.length === 0 ? 'No encontré problemas en los puntos que reviso.' : `Encontré ${failed.length} ${failed.length === 1 ? 'cosa' : 'cosas'} para corregir.`}</p>
           </div>
         </div>
+        {/* Most sales close on WhatsApp: the way in goes right with the score, with the message already written. */}
+        {result.score < 85 && (
+          <div className="mt-6 flex flex-col gap-3 rounded-2xl bg-petalo-wash p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-ink"><b className="text-ciruela">¿Lo querés resuelto?</b> Te armo el CV moderno + el CV ATS. Escribime con tu puntaje y vemos qué pack te conviene.</p>
+            <a href={sales} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-whatsapp px-5 py-2.5 font-display text-sm font-bold text-white hover:brightness-95"><WhatsAppIcon className="h-4 w-4" />Quiero mi CV arreglado</a>
+          </div>
+        )}
         {result.parts && (
           <div className="mt-6 grid gap-3 border-t border-line pt-5 sm:grid-cols-3">
             <Part label="Lectura" hint="Qué datos tuyos pudo cargar el sistema" value={result.parts.lectura} />
@@ -294,6 +301,16 @@ export function AtsTest() {
 
       {/* Also with the score alone: a small purchase for whoever isn't ready for a pack and won't leave their details. */}
       <GuideOffer />
+
+      {/* What to do next with a CV that passes: the openings, with the alerts one tap away. */}
+      <div className="rounded-[32px] border border-line bg-white p-5 sm:p-8">
+        <p className="font-display text-xl font-extrabold text-ciruela">¿Dónde te postulás ahora?</p>
+        <p className="mt-2 text-ink">Te junté las búsquedas abiertas por sector, con el link directo para postularte a cada una. Es gratis.</p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link href="/empleos" className="inline-flex min-h-11 items-center rounded-full bg-ciruela px-5 py-2.5 font-display text-sm font-bold text-white hover:bg-rosa">Ver las búsquedas</Link>
+          <Link href="/empleos#alertas" className="inline-flex min-h-11 items-center rounded-full border border-ciruela/25 px-5 py-2.5 font-display text-sm font-bold text-ciruela hover:border-ciruela">Avisame de las nuevas</Link>
+        </div>
+      </div>
 
       <button type="button" onClick={restart} className="inline-flex items-center gap-2 text-sm font-semibold text-piedra hover:text-ciruela"><RotateCcw className="h-4 w-4" />Analizar otro CV</button>
     </div>
