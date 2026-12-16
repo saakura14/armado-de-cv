@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Supabase__execute_sql",
+      "mcp__Supabase__get_edge_function",
+      "mcp__Canva",
+      "Read",
+      "Bash(curl:*)",
+      "Bash(mkdir:*)",
+      "Bash(ls:*)",
+      "Bash(file:*)",
+      "Bash(cat:*)",
+      "Bash(head:*)",
+      "Bash(pdftotext:*)",
+      "Bash(unzip:*)",
+      "Bash(rm -rf /tmp/claude-0/:*)"
+    ]
+  }
+}
