@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import { CalendarCheck } from 'lucide-react'
 import { YEAR_END_UNTIL } from '@/lib/year-end'
 
-
 /** "Before New Year" delivery line for the sales pages, gone by itself after the last day. Not a discount: prices don't change. */
 export function YearEndNote({ className = '' }: { className?: string }) {
   const [open, setOpen] = useState(false)

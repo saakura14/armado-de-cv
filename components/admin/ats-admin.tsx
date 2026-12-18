@@ -6,6 +6,7 @@ import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import { CHECK_LABELS, type CheckId } from '@/lib/ats-check'
 import { ROLE_AREAS } from '@/lib/ats-roles'
 import { errorMessage, supabase } from '@/lib/supabase'
+import { yearEndLine } from '@/lib/year-end'
 import { openBusinessWhatsapp, waLink } from './orders-admin'
 import { cardClass, useFlash } from './ui'
 
