@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { BellRing, Check } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import { errorMessage, supabase } from '@/lib/supabase'
+import { yearEndLine } from '@/lib/year-end'
 import { openBusinessWhatsapp, waLink } from './orders-admin'
 import { cardClass, useFlash } from './ui'
 
@@ -19,7 +20,7 @@ const day = (value: string) => new Date(value).toLocaleDateString('es-AR', { day
 
 function message(alert: Alert) {
   const first = alert.name.trim().split(/\s+/)[0]
-  return `¡Hola ${first}! Soy Vale, de Armado de CV 🌸 Vi que te anotaste para recibir las búsquedas de ${topicNames(alert).join(', ').toLowerCase()}. ¿Ya te postulaste a alguna? Antes de mandar el CV, probá gratis si pasa el filtro: www.armadodecv.com/test-ats (1 minuto). Y si preferís que te lo arme yo: CV moderno + CV ATS a $35.000, o tu primer CV a $20.000 si todavía no trabajaste. ¿Para qué puesto estás buscando?`
+  return `¡Hola ${first}! Soy Vale, de Armado de CV 🌸 Vi que te anotaste para recibir las búsquedas de ${topicNames(alert).join(', ').toLowerCase()}. ¿Ya te postulaste a alguna? Antes de mandar el CV, probá gratis si pasa el filtro: www.armadodecv.com/test-ats (1 minuto). Y si preferís que te lo arme yo: CV moderno + CV ATS a $35.000, o tu primer CV a $20.000 si todavía no trabajaste.${yearEndLine()} ¿Para qué puesto estás buscando?`
 }
 
 /** People signed up for the job alerts (armadodecv.com/empleos#alertas): how many, which rubros, and who left a WhatsApp. */
