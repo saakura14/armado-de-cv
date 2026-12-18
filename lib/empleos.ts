@@ -485,14 +485,14 @@ async function workday(source: Extract<Company['source'], { kind: 'workday' }>, 
     const ask = () => fetch(`${source.host}/wday/cxs/${source.tenant}/${source.site}/jobs`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ appliedFacets: { locations: source.locations }, limit: 20, offset, searchText: '' }), next: { revalidate: 3600 },
-    }).catch(() => null)
+    })
     // It sometimes fails once (seen at build time), and the alerts by email depend on it: one more try.
-    let response = await ask()
+    let response = await ask().catch(() => null)
     if (!response?.ok) {
       await new Promise((resolve) => setTimeout(resolve, 1500))
       response = await ask()
     }
-    if (!response?.ok) return openings.length ? openings : null
+    if (!response.ok) throw new Error(`Workday HTTP ${response.status}: ${(await response.text()).slice(0, 200)}`)
     const { jobPostings = [], total = 0 } = (await response.json()) as { jobPostings?: WorkdayJob[]; total?: number }
     for (const job of jobPostings) {
       const title = clean(job.title)
@@ -540,6 +540,9 @@ export const alertTopics = () => Object.entries(COMPANIES).map(([slug, company])
   slug, label: company.heading ? company.name.replace(/^./, (first) => first.toUpperCase()) : company.name,
 }))
 
+/** Why the last read of a portal failed, for /api/empleos. */
+export const readErrors: Record<string, string> = {}
+
 /** All open positions, or null when the portal doesn't answer (the page then links to the portal). */
 export async function getOpenings(slug: string): Promise<Opening[] | null> {
   const company = COMPANIES[slug]
@@ -551,7 +554,8 @@ export async function getOpenings(slug: string): Promise<Opening[] | null> {
     if (company.source.kind === 'successfactors') return await successfactors(company.source.host, company.source.company, entry)
     if (company.source.kind === 'workday') return await workday(company.source, entry)
     return await hiringroom(company.source.portal, entry)
-  } catch {
+  } catch (error) {
+    readErrors[slug] = String(error).slice(0, 300)
     return null
   }
 }
