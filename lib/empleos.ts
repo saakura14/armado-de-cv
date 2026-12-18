@@ -482,11 +482,17 @@ async function workday(source: Extract<Company['source'], { kind: 'workday' }>, 
   const openings: Opening[] = []
   // 20 is the most Workday returns per call.
   for (let offset = 0; offset < 200; offset += 20) {
-    const response = await fetch(`${source.host}/wday/cxs/${source.tenant}/${source.site}/jobs`, {
+    const ask = () => fetch(`${source.host}/wday/cxs/${source.tenant}/${source.site}/jobs`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ appliedFacets: { locations: source.locations }, limit: 20, offset, searchText: '' }), next: { revalidate: 3600 },
-    })
-    if (!response.ok) return openings.length ? openings : null
+    }).catch(() => null)
+    // It sometimes fails once (seen at build time), and the alerts by email depend on it: one more try.
+    let response = await ask()
+    if (!response?.ok) {
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+      response = await ask()
+    }
+    if (!response?.ok) return openings.length ? openings : null
     const { jobPostings = [], total = 0 } = (await response.json()) as { jobPostings?: WorkdayJob[]; total?: number }
     for (const job of jobPostings) {
       const title = clean(job.title)
