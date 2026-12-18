@@ -14,6 +14,7 @@ export const metadata: Metadata = pageMetadata({ path: '/empleos', title: 'Búsq
 
 // The sectors of the job pages, in this order (the one spreading on Instagram first). A page with no sector here goes to "Otras".
 const SECTORS: Sector[] = [
+  { id: 'industria', label: '🏭 Industria y petróleo' },
   { id: 'verano', label: '☀️ Trabajo de verano' },
   { id: 'comercio', label: '🛍️ Comercio y ventas' },
   { id: 'gastronomia', label: '🍔 Gastronomía y comida rápida' },
@@ -25,7 +26,7 @@ const SECTORS: Sector[] = [
   { id: 'otras', label: 'Otras empresas' },
 ]
 const SECTOR_OF: Record<string, string> = {
-  parquedelacosta: 'verano', shoppings: 'comercio', burgerking: 'gastronomia', starbucks: 'gastronomia', heladerias: 'gastronomia', findeano: 'temporada',
+  toyota: 'industria', petroleo: 'industria', parquedelacosta: 'verano', shoppings: 'comercio', burgerking: 'gastronomia', starbucks: 'gastronomia', heladerias: 'gastronomia', findeano: 'temporada',
   laanonima: 'supermercados', aeropuertos: 'aeropuertos', seguridad: 'seguridad', callcenters: 'callcenters',
 }
 // Inside a sector, these go first (the posts of the week).
@@ -91,7 +92,7 @@ export default async function EmpleosHub() {
 
       <EmpleosOffer company="las búsquedas abiertas" />
 
-      <p className="mx-auto max-w-5xl px-4 pb-10 text-xs text-piedra sm:px-6">Información orientativa. Starbucks, Burger King, La Anónima y Aeropuertos se leen de su portal oficial y se actualizan solas; el resto son avisos revisados a mano (cada página dice cuándo) y alguno puede haberse cerrado. Armado de CV no forma parte de las empresas ni de sus procesos de selección: cada empresa elige a sus candidatos.</p>
+      <p className="mx-auto max-w-5xl px-4 pb-10 text-xs text-piedra sm:px-6">Información orientativa. Starbucks, Burger King, La Anónima, Aeropuertos y Toyota se leen de su portal oficial y se actualizan solas; el resto son avisos revisados a mano (cada página dice cuándo) y alguno puede haberse cerrado. Armado de CV no forma parte de las empresas ni de sus procesos de selección: cada empresa elige a sus candidatos.</p>
     </>
   )
 }
