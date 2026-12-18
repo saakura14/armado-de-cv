@@ -11,8 +11,9 @@ type Company = {
   logo: string
   logoSize: [number, number]
   /** Where the openings come from: a HiringRoom portal (20 per page at /jobs/index/<page>), a Genoma.work jobs site, a
-   *  SuccessFactors career site (its public XML feed) or, for pages about several employers, a list checked by hand. */
-  source: { kind: 'hiringroom'; portal: string } | { kind: 'genoma'; slug: string } | { kind: 'successfactors'; host: string; company: string } | { kind: 'links'; checked: string; openings: Opening[] }
+   *  SuccessFactors career site (its public XML feed), a Workday site (only the given locations) or, for pages about
+   *  several employers, a list checked by hand. */
+  source: { kind: 'hiringroom'; portal: string } | { kind: 'genoma'; slug: string } | { kind: 'successfactors'; host: string; company: string } | { kind: 'workday'; host: string; tenant: string; site: string; locations: string[] } | { kind: 'links'; checked: string; openings: Opening[] }
   /** Pages about several employers (call centers, fin de año) replace the company wording of the landing. */
   heading?: string
   intro?: string
@@ -20,8 +21,9 @@ type Company = {
   portal: string
   /** "Hoy <legalName> tiene <n> <countText> en su portal oficial." */
   countText: string
-  /** 'entry' splits store/plant jobs from office ones (entry matches the first); 'place' lists every opening by city. */
-  group: { by: 'entry'; entry: RegExp; title: string; text: string } | { by: 'place'; title: string; text: string }
+  /** 'entry' splits store/plant jobs from office ones (entry matches the first); 'place' lists every opening by city.
+   *  `empty` shows when no opening is an entry one. */
+  group: { by: 'entry'; entry: RegExp; title: string; text: string; empty?: string; restTitle?: string } | { by: 'place'; title: string; text: string }
   steps: string[]
   more: string
 }
@@ -332,6 +334,60 @@ export const COMPANIES: Record<string, Company> = {
     ],
     more: 'Dirección de "Trabajá con nosotros" de su web oficial, revisada el 08/12/2026. El parque no publica cantidad de vacantes, requisitos ni sueldos.',
   },
+  // Live from its Workday portal (empleos.toyota.com.ar), Zárate and Martínez only: the same site lists Brazil. On
+  // 18/12/2026 its 5 openings were for professionals and none for plant operators, so signing up for the alert is the
+  // point of the page: the first operator posting goes out by email on its own. New plant: Toyota's newsroom (16/11/2026);
+  // jobs: argentina.gob.ar (3/12/2026).
+  toyota: {
+    name: 'Toyota',
+    legalName: 'Toyota Argentina',
+    logo: '/img/empresas/toyota.png',
+    logoSize: [960, 720],
+    heading: 'Trabajar en Toyota: se viene otra planta en Zárate',
+    intro: 'Toyota anunció una planta nueva en Zárate. El proyecto calcula unos 3.600 puestos durante la obra y 2.600 directos e indirectos cuando funcione, desde 2030. La búsqueda de operarios todavía no abrió: anotate en las alertas, más abajo, y te aviso por mail cuando aparezca. Hoy su portal oficial tiene búsquedas para profesionales.',
+    source: { kind: 'workday', host: 'https://toyota.wd503.myworkdayjobs.com', tenant: 'toyota', site: 'TLAC', locations: ['6d33ee27b47b01159ff978c648495e8e', '6d33ee27b47b01b93da675c64849598e'] },
+    portal: 'https://empleos.toyota.com.ar/',
+    countText: 'búsquedas abiertas',
+    group: {
+      by: 'entry', entry: /operari|operador|pool.*planta|team member/i, title: 'Operarios de planta', text: 'En sus búsquedas anteriores para la planta, el requisito fue el secundario completo.',
+      empty: 'Hoy no hay ninguna búsqueda de operarios abierta en su portal oficial. Dejame tu mail en las alertas y te aviso cuando aparezca.', restTitle: 'Ingeniería y oficinas',
+    },
+    steps: [
+      'Si te falta el secundario, empezá por ahí: el Plan FinEs es gratis y para mayores de 18. Averiguá la inscripción 2027 en tu distrito.',
+      'Anotate en las alertas de esta página para enterarte cuando abra la búsqueda de operarios.',
+      'Cuando aparezca, entrá a su portal oficial, creá tu usuario y cargá tu CV en PDF, sin columnas ni tablas.',
+      'Poné bien a la vista tu título, tu zona, cómo llegás a Zárate y tu disponibilidad para turnos rotativos.',
+    ],
+    more: 'Las búsquedas son de su portal oficial, el mismo al que lleva "Trabajá con nosotros" de toyota.com.ar.',
+  },
+  // Checked by hand on 18/12/2026 in ivm.ar (courses are free, 18+, with or without experience; "las inscripciones para el
+  // ciclo 2027 abrirán durante la segunda quincena de enero") and in each company's careers site (PAE 22 openings, Tecpetrol
+  // 17). ivmEnrollment() adds the enrollment by itself when ivm.ar stops saying it is closed.
+  petroleo: {
+    name: 'petróleo',
+    legalName: 'las petroleras',
+    logo: '/img/empresas/petroleo.png',
+    logoSize: [1000, 600],
+    heading: 'Trabajar en el petróleo: cursos gratis y portales oficiales',
+    intro: 'El Instituto Vaca Muerta, creado por la industria, da cursos gratis de operador/a en Neuquén: duran unos 4 meses y no piden experiencia. La inscripción 2027 abre en la segunda quincena de enero: anotate en las alertas, más abajo, y te aviso por mail. Para las búsquedas de las petroleras, estos son sus portales.',
+    source: { kind: 'links', checked: '18/12/2026', openings: [
+      { title: 'Cursos gratis de operador/a en Neuquén (Instituto Vaca Muerta)', place: 'Aprender el oficio', detail: 'Inscripción 2027: segunda quincena de enero', posted: '', url: 'https://ivm.ar/', entry: true },
+      { title: 'Pan American Energy', place: 'Petroleras', detail: '22 búsquedas: técnicos, ingeniería y oficinas', posted: '', url: 'https://jobs.pan-american-energy.com/', entry: true },
+      { title: 'Tecpetrol', place: 'Petroleras', detail: '17 búsquedas: técnicos, logística y oficinas', posted: '', url: 'https://careers.techint.com/Tecpetrol/go/Tecpetrol/3010800/', entry: true },
+      { title: 'YPF', place: 'Petroleras', detail: 'Búsquedas, pasantías y jóvenes profesionales', posted: '', url: 'https://trabajar.ypf.com/', entry: true },
+      { title: 'Pluspetrol', place: 'Petroleras', detail: 'Trabajá con nosotros', posted: '', url: 'https://www.pluspetrol.net/trabaja-con-nosotros', entry: true },
+    ] },
+    portal: 'https://ivm.ar/',
+    countText: 'portales oficiales',
+    group: { by: 'place', title: 'Por dónde empezar', text: 'Si no tenés experiencia, empezá por los cursos. Las petroleras publican sobre todo puestos técnicos y profesionales.' },
+    steps: [
+      'Fijate si cumplís lo que pide el instituto: ser mayor de 18, secundario completo o ciclo básico aprobado, manejo básico de compu e internet.',
+      'Pensá si podés estar en Neuquén unos 4 meses: las prácticas son presenciales.',
+      'Anotate en las alertas de esta página: te aviso cuando abra la inscripción.',
+      'Mientras tanto, armá tu CV: en los campamentos también se busca gente de cocina, limpieza, vigilancia y transporte.',
+    ],
+    more: 'El curso da un certificado, no un puesto asegurado: este año pocos de los primeros 500 egresados habían conseguido trabajo, y después las empresas empezaron a tomar a 200, según el presidente de YPF. Los cursos son gratis: si alguien te cobra, es una estafa.',
+  },
 }
 
 const ENTITIES: Record<string, string> = { amp: '&', quot: '"', '#39': "'", aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú', ntilde: 'ñ', Aacute: 'Á', Eacute: 'É', Iacute: 'Í', Oacute: 'Ó', Uacute: 'Ú', Ntilde: 'Ñ' }
@@ -420,6 +476,40 @@ async function successfactors(host: string, company: string, entry: RegExp | nul
   })
 }
 
+type WorkdayJob = { title: string; locationsText?: string; externalPath: string }
+
+async function workday(source: Extract<Company['source'], { kind: 'workday' }>, entry: RegExp | null): Promise<Opening[] | null> {
+  const openings: Opening[] = []
+  // 20 is the most Workday returns per call.
+  for (let offset = 0; offset < 200; offset += 20) {
+    const response = await fetch(`${source.host}/wday/cxs/${source.tenant}/${source.site}/jobs`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ appliedFacets: { locations: source.locations }, limit: 20, offset, searchText: '' }), next: { revalidate: 3600 },
+    })
+    if (!response.ok) return openings.length ? openings : null
+    const { jobPostings = [], total = 0 } = (await response.json()) as { jobPostings?: WorkdayJob[]; total?: number }
+    for (const job of jobPostings) {
+      const title = clean(job.title)
+      const place = /^zarate$/i.test(job.locationsText ?? '') ? 'Zárate' : /^martinez$/i.test(job.locationsText ?? '') ? 'Martínez' : 'Zárate y Martínez'
+      openings.push({ title, place, detail: '', posted: '', url: `${source.host}/es/${source.site}${job.externalPath}`, entry: entry?.test(title) ?? true })
+    }
+    if (jobPostings.length < 20 || (total && openings.length >= total)) break
+  }
+  return openings
+}
+
+/** The enrollment of the Instituto Vaca Muerta as one more opening, once its site stops saying that it is closed. */
+async function ivmEnrollment(): Promise<Opening[]> {
+  try {
+    const response = await fetch('https://ivm.ar/', { next: { revalidate: 3600 } })
+    const text = response.ok ? await response.text() : ''
+    if (!/inscripciones/i.test(text) || /cerrad[ao]s?\b|abrir(?:á|a|&aacute;)n/i.test(text)) return []
+    return [{ title: 'Inscripción a los cursos gratis de operador/a (Instituto Vaca Muerta)', place: 'Aprender el oficio', detail: 'Elegí el curso y anotate en su campus oficial', posted: '', url: 'https://alumnos.ivm.ar/cursos', entry: true }]
+  } catch {
+    return []
+  }
+}
+
 /** The zones people pick for the job alerts (armadodecv.com/empleos#alertas). */
 export const ZONES = ['CABA', 'GBA Norte', 'GBA Oeste', 'GBA Sur', 'Interior'] as const
 export type Zone = (typeof ZONES)[number]
@@ -449,10 +539,11 @@ export async function getOpenings(slug: string): Promise<Opening[] | null> {
   const company = COMPANIES[slug]
   if (!company) return null
   try {
-    if (company.source.kind === 'links') return company.source.openings
+    if (company.source.kind === 'links') return slug === 'petroleo' ? [...(await ivmEnrollment()), ...company.source.openings] : company.source.openings
     if (company.source.kind === 'genoma') return await genoma(company.source.slug)
     const entry = company.group.by === 'entry' ? company.group.entry : null
     if (company.source.kind === 'successfactors') return await successfactors(company.source.host, company.source.company, entry)
+    if (company.source.kind === 'workday') return await workday(company.source, entry)
     return await hiringroom(company.source.portal, entry)
   } catch {
     return null

@@ -98,10 +98,12 @@ export default async function EmpleosPage({ params }: { params: Promise<{ empres
                 ))
               ) : (
                 <>
-                  <OpeningList items={entry} />
+                  {entry.length || !group.empty ? <OpeningList items={entry} /> : (
+                    <p className="mt-4 rounded-2xl bg-petalo-wash/60 p-4 text-ink">{group.empty} <a href="#alertas" className="font-semibold text-rosa-deep underline">Avisame</a></p>
+                  )}
                   {rest.length > 0 && (
                     <>
-                      <p className="mt-10 font-script text-4xl leading-none text-rosa">Oficinas y otras áreas</p>
+                      <p className="mt-10 font-script text-4xl leading-none text-rosa">{group.restTitle ?? 'Oficinas y otras áreas'}</p>
                       <OpeningList items={rest} />
                     </>
                   )}

@@ -10,6 +10,8 @@ export const metadata: Metadata = pageMetadata({ path: '/links', title: 'Links',
 const LINKS = [
   { href: '/test-ats', icon: FileCheck2, title: '¿Tu CV pasa los filtros?', text: 'Hacé el test ATS gratis en 1 minuto', tone: 'bg-rosa text-white', sub: 'text-white/85' },
   { href: '/empleos', icon: Briefcase, title: 'Búsquedas abiertas hoy', text: 'Grandes empresas con el link oficial para postularte', tone: 'bg-ciruela text-white', sub: 'text-white/80' },
+  { href: '/empleos/toyota', icon: Briefcase, title: 'Toyota: la planta nueva de Zárate', text: 'Qué se sabe y cómo enterarte cuando busquen operarios', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
+  { href: '/empleos/petroleo', icon: Briefcase, title: 'Trabajar en el petróleo', text: 'Cursos gratis en Vaca Muerta y portales oficiales', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
   { href: '/empleos/shoppings', icon: Briefcase, title: 'Trabajar en un shopping', text: 'Vendedores para las fiestas: avisos por zona', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
   { href: '/empleos/parquedelacosta', icon: Briefcase, title: 'Trabajar en el Parque de la Costa', text: 'Las 7 áreas que busca para el verano y a dónde mandar el CV', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
   { href: '/empleos/heladerias', icon: Briefcase, title: 'Trabajar en una heladería', text: 'Búsquedas para el verano por zona, con sueldos', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
