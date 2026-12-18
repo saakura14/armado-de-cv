@@ -10,6 +10,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2.57.4'
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 const SITE = 'https://www.armadodecv.com'
 const REPLY_TO = 'ayuda.armadodecv@gmail.com'
+// Same deadline as lib/year-end.ts: data in by Tue 22/12, delivered before New Year.
+const YEAR_END_UNTIL = Date.parse('2026-12-23T03:00:00Z')
 const HOUR = 60 * 60 * 1000
 // Most openings listed per email (the rest are one click away on the web).
 const PER_PAGE = 6
@@ -72,9 +74,10 @@ function offer(prices: { from: number | null; firstJob: number | null }, campaig
   const link = `${SITE}/empleos?${utm(campaign)}#tu-cv`
   const test = `${SITE}/test-ats?${utm(campaign)}`
   const line = `Muchos de estos portales leen tu CV con un sistema (ATS) antes que una persona. Te armo un CV moderno y otro que pasa los filtros${prices.from ? `, desde ${ars(prices.from)}` : ''}${prices.firstJob ? `, o tu primer CV a ${ars(prices.firstJob)}` : ''}.`
+  const yearEnd = Date.now() < YEAR_END_UNTIL ? 'Mandame tus datos hasta el martes 22/12 y lo tenés antes de Año Nuevo.' : ''
   return {
-    html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 16px"><tr><td style="background:#fbeaec;border-radius:14px;padding:16px 18px;color:#43202c;font-size:14px;line-height:1.5">📄 <b>¿Tu CV pasa el filtro?</b> Probalo gratis en 1 minuto antes de postularte: <a href="${test}" style="color:#a8435e;font-weight:700">hacer el test ATS</a>.<br><br>${line} <a href="${link}" style="color:#a8435e;font-weight:700">Pedilo en la web</a></td></tr></table>`,
-    text: `¿Tu CV pasa el filtro? Probalo gratis en 1 minuto: ${test}\n${line} ${link}`,
+    html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 16px"><tr><td style="background:#fbeaec;border-radius:14px;padding:16px 18px;color:#43202c;font-size:14px;line-height:1.5">📄 <b>¿Tu CV pasa el filtro?</b> Probalo gratis en 1 minuto antes de postularte: <a href="${test}" style="color:#a8435e;font-weight:700">hacer el test ATS</a>.<br><br>${line}${yearEnd ? ` <b>${yearEnd}</b>` : ''}</td></tr></table>${button(link, 'Quiero mi CV listo')}`,
+    text: `¿Tu CV pasa el filtro? Probalo gratis en 1 minuto: ${test}\n${line}${yearEnd ? ` ${yearEnd}` : ''} ${link}`,
   }
 }
 
