@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, BellRing, FileCheck2, MousePointerClick, Search } from 'lucide-react'
 import { AtsCta } from '@/components/ats-cta'
-import { COMPANIES, alertTopics, getOpenings } from '@/lib/empleos'
+import { COMPANIES, alertTopics, getOpeningsOrLast } from '@/lib/empleos'
 import { pageMetadata } from '@/lib/seo'
 import { EmpleosOffer } from './[empresa]/empleos-offer'
 import { JobAlerts } from './job-alerts'
@@ -41,7 +41,7 @@ const STEPS = [
 /** The hub the "Búsquedas abiertas" ads point to: every company with a live landing, with today's count of openings. */
 export default async function EmpleosHub() {
   const companies = await Promise.all(Object.entries(COMPANIES).map(async ([slug, company]) => {
-    const openings = await getOpenings(slug)
+    const openings = await getOpeningsOrLast(slug)
     const count = openings ? (company.group.by === 'place' ? openings.filter((job) => job.place !== 'Varias zonas').length : openings.length) : null
     return { slug, company, count }
   }))
