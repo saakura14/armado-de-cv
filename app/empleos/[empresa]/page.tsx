@@ -3,7 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Check, ExternalLink, MapPin } from 'lucide-react'
-import { COMPANIES, alertTopics, getOpenings, type Opening } from '@/lib/empleos'
+import { COMPANIES, alertTopics, getOpeningsOrLast, type Opening } from '@/lib/empleos'
 import { pageMetadata } from '@/lib/seo'
 import { AtsCta } from '@/components/ats-cta'
 import { JobAlerts } from '../job-alerts'
@@ -54,7 +54,7 @@ export default async function EmpleosPage({ params }: { params: Promise<{ empres
   const { empresa } = await params
   const company = COMPANIES[empresa]
   if (!company) notFound()
-  const openings = await getOpenings(empresa)
+  const openings = await getOpeningsOrLast(empresa)
   const { group } = company
   const entry = openings?.filter((job) => job.entry) ?? []
   const rest = openings?.filter((job) => !job.entry) ?? []

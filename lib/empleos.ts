@@ -3,6 +3,8 @@
  * landing pages that the Instagram carousels point to. Each posting links to the company's own page to apply.
  */
 
+import { SUPABASE_KEY, SUPABASE_URL } from '@/lib/supabase'
+
 export type Opening = { title: string; place: string; detail: string; posted: string; url: string; entry: boolean }
 
 type Company = {
@@ -556,6 +558,25 @@ export async function getOpenings(slug: string): Promise<Opening[] | null> {
     return await hiringroom(company.source.portal, entry)
   } catch (error) {
     readErrors[slug] = String(error).slice(0, 300)
+    return null
+  }
+}
+
+/**
+ * For the pages: the openings of the portal or, when it doesn't answer, the last ones job-alerts saved (3 days at most).
+ * /api/empleos must keep using getOpenings: job-alerts would take the saved ones as just read.
+ */
+export async function getOpeningsOrLast(slug: string): Promise<Opening[] | null> {
+  const openings = await getOpenings(slug)
+  const company = COMPANIES[slug]
+  if (openings || !company) return openings
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/last_openings?p_slug=${slug}`, { headers: { apikey: SUPABASE_KEY }, next: { revalidate: 3600 } })
+    if (!response.ok) return null
+    const saved = (await response.json()) as Pick<Opening, 'title' | 'place' | 'detail' | 'url'>[]
+    const entry = company.group.by === 'entry' ? company.group.entry : null
+    return saved.length ? saved.map((job) => ({ ...job, detail: job.detail ?? '', posted: '', entry: entry?.test(job.title) ?? true })) : null
+  } catch {
     return null
   }
 }
