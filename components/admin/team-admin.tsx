@@ -13,7 +13,7 @@ import { formatARS } from '@/lib/catalog'
 import { useHideMoney } from '@/lib/hide-money'
 import { formatDate } from '@/lib/orders'
 import { errorMessage, supabase } from '@/lib/supabase'
-import { MIN_WORK_MINUTES, TASK_SELECT, TASK_STATUS, batchStats, formatMinutes, monthlyStats, sortTasks, timesByPack, todayWork, workMinutes, type TeamMember, type TeamPayment, type TeamTask } from '@/lib/team'
+import { MIN_WORK_MINUTES, TASK_SELECT, TASK_STATUS, batchStats, formatMinutes, monthlyStats, sortTasks, timesByPack, todayWork, workMinutes, type LockedWork, type TeamMember, type TeamPayment, type TeamTask } from '@/lib/team'
 import { Button, Field, cardClass, inputClass, useFlash } from './ui'
 
 /** Add someone to the team with the Gmail they sign in with. */
@@ -218,6 +218,8 @@ const DEVICES = [
 
 /** "Ver como él": the team member's real screen with their data, at phone or tablet width. Buttons don't save anything. */
 function TeamPreview({ member, tasks, payments, onClose }: { member: TeamMember; tasks: TeamTask[]; payments: TeamPayment[]; onClose: () => void }) {
+  const [locked, setLocked] = useState<LockedWork[]>([])
+  useEffect(() => { supabase.rpc('team_locked_work').then(({ data }) => setLocked((data as LockedWork[] | null) ?? [])) }, [])
   const [device, setDevice] = useState<(typeof DEVICES)[number]['id']>('tablet')
   const width = DEVICES.find((item) => item.id === device)!.width
   useEffect(() => {
@@ -239,7 +241,7 @@ function TeamPreview({ member, tasks, payments, onClose }: { member: TeamMember;
       </div>
       <div className="min-h-0 flex-1 px-2 pb-2 sm:px-4 sm:pb-4">
         <div className="mx-auto h-full overflow-y-auto overscroll-contain rounded-[28px] bg-blanco shadow-2xl transition-[max-width] duration-300" style={{ maxWidth: width }}>
-          <TeamView member={member} tasks={tasks} payments={payments} preview onChanged={() => undefined}
+          <TeamView member={member} tasks={tasks} payments={payments} locked={locked} preview onChanged={() => undefined}
             headerRight={<span className="rounded-full bg-petalo-wash px-3 py-1 font-display text-[11px] font-bold text-rosa-deep">Vista previa</span>} />
         </div>
       </div>
