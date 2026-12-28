@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { CalendarClock, CheckCircle2, ChevronRight, ListTodo, MessageCircle, PlayCircle, Trophy, Wallet, X } from 'lucide-react'
+import { CalendarClock, CheckCircle2, ChevronRight, ListTodo, Lock, MessageCircle, PlayCircle, Trophy, Wallet, X } from 'lucide-react'
 import { TaskRow, TaskTexts, TaskWorkspace } from '@/components/team-task-card'
 import { progressShare } from '@/components/admin/task-progress'
 import { FinishCheer, NeonWelcome, TeamCelebration, TeamCheer, useCheerCharacter } from '@/components/team-cheer'
@@ -12,7 +12,7 @@ import { formatARS, whatsappUrl } from '@/lib/catalog'
 import { monthKey, monthLabel, shiftMonth } from '@/lib/dashboard'
 import { formatDate } from '@/lib/orders'
 import { errorMessage, supabase } from '@/lib/supabase'
-import { MIN_WORK_MINUTES, batchStats, formatMinutes, monthBatch, monthReports, recordCheck, sortTasks, streakDays, timesByPack, todayWork, workMinutes, type MonthReport, type TeamMember, type TeamPayment, type TeamTask } from '@/lib/team'
+import { MIN_WORK_MINUTES, batchStats, formatMinutes, monthBatch, monthReports, recordCheck, sortTasks, streakDays, timesByPack, todayWork, workMinutes, type LockedWork, type MonthReport, type TeamMember, type TeamPayment, type TeamTask } from '@/lib/team'
 
 export function TeamLogo() {
   return (
@@ -166,8 +166,30 @@ function MonthCards({ months, currentKey }: { months: MonthReport[]; currentKey:
   )
 }
 
-export function TeamView({ member, tasks, payments, preview, headerRight, setup, onChanged }: {
-  member: TeamMember; tasks: TeamTask[]; payments: TeamPayment[]; preview?: boolean
+/** What is coming: paid CVs Vale didn't assign yet. Name and pack only, nothing to open; each one unlocks when she assigns it. */
+function LockedList({ items, labelClass }: { items: LockedWork[]; labelClass: string }) {
+  return (
+    <section className="mt-5" aria-labelledby="locked-title">
+      <h2 id="locked-title" className={`flex items-center gap-1.5 px-1 font-display text-[11px] font-bold uppercase tracking-wider ${labelClass}`}><Lock aria-hidden className="h-3.5 w-3.5" />Por desbloquear · {items.length}</h2>
+      <p className={`mb-2 mt-0.5 px-1 text-xs ${labelClass}`}>Lo que viene. Se desbloquea cuando Vale te lo asigna.</p>
+      <ul className="grid gap-2 @xl:grid-cols-2">
+        {items.map((item) => (
+          <li key={item.id} className="flex items-center gap-3 rounded-2xl border border-dashed border-line bg-white/80 px-3 py-2.5">
+            <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-papel text-piedra"><Lock className="h-4 w-4" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-baseline gap-2"><span title={item.client_name} className="truncate text-sm font-bold text-ink">{item.client_name}</span><span className="shrink-0 text-xs text-piedra">#{item.order_number}</span></span>
+              <span className="block truncate text-xs text-piedra">{item.pack_name}</span>
+            </span>
+            <span className="shrink-0 rounded-full bg-papel px-2.5 py-1 font-display text-[11px] font-bold text-piedra">Bloqueado</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export function TeamView({ member, tasks, payments, locked = [], preview, headerRight, setup, onChanged }: {
+  member: TeamMember; tasks: TeamTask[]; payments: TeamPayment[]; locked?: LockedWork[]; preview?: boolean
   headerRight?: React.ReactNode; setup?: React.ReactNode; onChanged: () => void
 }) {
   const [view, setView] = useState<'pendientes' | 'terminados' | 'meses'>('pendientes')
@@ -301,7 +323,7 @@ export function TeamView({ member, tasks, payments, preview, headerRight, setup,
       <main className="mx-auto max-w-6xl space-y-4 px-4 pb-24 pt-5 @3xl:px-6 @3xl:pt-6">
         <div>
           <h1 className={`font-script text-3xl leading-none ${theme.hello}`}>¡Hola, {member.name.split(' ')[0]}!</h1>
-          <p className={`mt-1 text-sm ${theme.text}`}>{pending.length ? `Tenés ${pending.length} ${pending.length === 1 ? 'CV para armar' : 'CVs para armar'}${urgent ? `, ${urgent} ${urgent === 1 ? 'urgente' : 'urgentes'}` : ''}.` : 'No tenés CVs pendientes. ¡Todo al día!'}</p>
+          <p className={`mt-1 text-sm ${theme.text}`}>{pending.length ? `Tenés ${pending.length} ${pending.length === 1 ? 'CV para armar' : 'CVs para armar'}${urgent ? `, ${urgent} ${urgent === 1 ? 'urgente' : 'urgentes'}` : ''}.` : 'No tenés CVs pendientes. ¡Todo al día!'}{locked.length ? ` ${locked.length === 1 ? 'Hay 1 más' : `Hay ${locked.length} más`} por desbloquear.` : ''}</p>
         </div>
 
         {/* The numbers in one compact strip: two per row on a phone, four in a row from a small tablet. */}
@@ -371,6 +393,7 @@ export function TeamView({ member, tasks, payments, preview, headerRight, setup,
                 {list.map((task) => <TaskRow key={task.id} task={task} action={<span className="shrink-0 text-right text-[11px] leading-tight text-piedra">{formatDate(task.finished_at!, true)}{workMinutes(task) !== null ? ` · ⏱ ${formatMinutes(workMinutes(task)!)}` : ''}<br /><b className={task.paid_in ? 'text-whatsapp' : 'text-ciruela'}>{task.paid_in ? 'cobrado' : 'a cobrar'}</b></span>}><FinishedDetail task={task} /></TaskRow>)}
               </ul>
             )}
+            {view === 'pendientes' && locked.length > 0 && <LockedList items={locked} labelClass={theme.label} />}
           </section>
 
           {/* Money and history: beside the CVs on a tablet, under them on a phone. */}

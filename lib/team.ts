@@ -43,6 +43,9 @@ export type TeamTask = {
 /** "pago" closes the batch (the counter starts again); "adelanto" is money ahead, discounted from the current batch. */
 export type TeamPayment = { id: string; member_id: string; kind: 'pago' | 'adelanto'; amount: number; paid_on: string; note: string | null; created_at: string; packs: number | null; settled_in: string | null }
 
+/** A paid CV pack Vale didn't assign yet (RPC team_locked_work): he only sees the name and the pack, it unlocks when it is assigned. */
+export type LockedWork = { id: string; order_number: number; client_name: string; pack_name: string }
+
 export const TASK_SELECT = 'id, member_id, order_id, order_item_id, order_number, client_name, pack_name, cv_modern, cv_ats, has_letter, letter, translations, notes, due_on, urgent, status, rate, assigned_at, started_at, finished_at, design_url, paid_in, progress, progress_at'
 
 /** Custom work outside the packs (e.g. fixing a CV): it gets the same buttons as a CV pack (form, Claude's texts, team, Canva). */

@@ -10,10 +10,10 @@ import { TeamLogo, TeamView } from '@/components/team-view'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { setAppBadge, syncPush } from '@/lib/push'
 import { errorMessage, supabase } from '@/lib/supabase'
-import { TASK_SELECT, type TeamMember, type TeamPayment, type TeamTask } from '@/lib/team'
+import { TASK_SELECT, type LockedWork, type TeamMember, type TeamPayment, type TeamTask } from '@/lib/team'
 import { useSession } from '@/lib/use-session'
 
-type Data = { member: TeamMember; tasks: TeamTask[]; payments: TeamPayment[] }
+type Data = { member: TeamMember; tasks: TeamTask[]; payments: TeamPayment[]; locked: LockedWork[] }
 
 export default function TeamPage() {
   const { user, ready } = useSession()
@@ -27,17 +27,19 @@ export default function TeamPage() {
     const { data: memberId, error: linkError } = await supabase.rpc('team_link_account')
     if (linkError) { setError(errorMessage(linkError)); setLoading(false); return }
     if (!memberId) { setData(null); setLoading(false); return }
-    const [member, tasks, payments] = await Promise.all([
+    const [member, tasks, payments, locked] = await Promise.all([
       supabase.from('team_members').select('*').eq('id', memberId).single(),
       supabase.from('team_tasks').select(TASK_SELECT).eq('member_id', memberId).order('assigned_at', { ascending: false }).limit(1000),
       supabase.from('team_payments').select('*').eq('member_id', memberId).order('created_at', { ascending: false }),
+      // What is coming and not assigned yet. If it fails, his CVs still load.
+      supabase.rpc('team_locked_work'),
     ])
     setLoading(false)
     const failed = member.error ?? tasks.error ?? payments.error
     if (failed) { setError(errorMessage(failed)); return }
     setError('')
     const list = (tasks.data as TeamTask[]) ?? []
-    setData({ member: member.data as TeamMember, tasks: list, payments: (payments.data as TeamPayment[]) ?? [] })
+    setData({ member: member.data as TeamMember, tasks: list, payments: (payments.data as TeamPayment[]) ?? [], locked: (locked.data as LockedWork[] | null) ?? [] })
     // The number on the app icon: CVs still to build.
     setAppBadge(list.filter((task) => task.status !== 'terminado').length)
   }, [])
@@ -70,7 +72,9 @@ export default function TeamPage() {
     const onVisible = () => { if (document.visibilityState === 'visible') soon() }
     document.addEventListener('visibilitychange', onVisible)
     window.addEventListener('online', soon)
-    return () => { window.clearTimeout(timer); supabase.removeChannel(channel); document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('online', soon) }
+    // New sales don't reach this screen by themselves (he can't read the orders): the locked list is refreshed every 5 minutes.
+    const refresh = window.setInterval(onVisible, 5 * 60000)
+    return () => { window.clearTimeout(timer); window.clearInterval(refresh); supabase.removeChannel(channel); document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('online', soon) }
   }, [user, load])
 
   async function signOut() {
@@ -100,6 +104,7 @@ export default function TeamPage() {
         member={data.member}
         tasks={data.tasks}
         payments={data.payments}
+        locked={data.locked}
         onChanged={load}
         setup={<AppSetup userId={user.id} app="equipo" />}
         headerRight={(
