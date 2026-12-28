@@ -23,7 +23,13 @@ export function CheerCard<Id extends string, Mood>({ characters, storageKey, moo
   const ids = Object.keys(characters) as Id[]
   const [id, setId] = useState<Id>(ids[0])
   const [line, setLine] = useState(0)
-  useEffect(() => { try { const saved = localStorage.getItem(storageKey); if (saved && saved in characters) setId(saved as Id) } catch { /* private mode */ } }, [storageKey, characters])
+  // Also follows a pick made somewhere else (the "what's new" window of the team panel).
+  useEffect(() => {
+    function read() { try { const saved = localStorage.getItem(storageKey); if (saved && saved in characters) setId(saved as Id) } catch { /* private mode */ } }
+    read()
+    window.addEventListener('acv-character', read)
+    return () => window.removeEventListener('acv-character', read)
+  }, [storageKey, characters])
   useEffect(() => { const timer = window.setInterval(() => setLine((current) => current + 1), 8000); return () => window.clearInterval(timer) }, [])
   function pick(next: Id) { setId(next); setLine(0); try { localStorage.setItem(storageKey, next) } catch { /* private mode */ } window.dispatchEvent(new Event('acv-character')) }
 
