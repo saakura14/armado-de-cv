@@ -349,7 +349,7 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
           <button type="button" onClick={() => { setView('pendientes'); window.setTimeout(() => document.getElementById('por-desbloquear')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }}
             className="-mt-1 flex min-h-11 w-full items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2 text-left shadow-[0_10px_30px_-26px_rgba(67,32,44,0.6)] hover:bg-petalo-wash">
             <Lock aria-hidden className="h-4 w-4 shrink-0 text-rosa" />
-            <span className="min-w-0 flex-1 text-sm text-ink"><b className="font-display text-ciruela">{locked.length} por desbloquear</b> <span className="text-piedra">· se abren cuando Vale te los asigna</span></span>
+            <span className="min-w-0 flex-1 text-sm text-ink"><b className="font-display text-ciruela">{locked.length} por desbloquear</b> <span className="hidden text-piedra @lg:inline">· se abren cuando Vale te los asigna</span></span>
             <span className="inline-flex shrink-0 items-center font-display text-xs font-bold text-rosa-deep">Ver<ChevronRight className="h-4 w-4" /></span>
           </button>
         )}
@@ -374,9 +374,10 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
                 <ChevronRight className="h-5 w-5 shrink-0" />
               </button>
             )}
-            <div role="tablist" className="inline-flex max-w-full overflow-x-auto rounded-full bg-white p-1 shadow-sm">
+            {/* On a phone the three tabs share the whole width, so they fit without a scrollbar. */}
+            <div role="tablist" className="flex w-full rounded-full bg-white p-1 shadow-sm @lg:inline-flex @lg:w-auto">
               {(['pendientes', 'terminados', 'meses'] as const).map((id) => (
-                <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)} className={`shrink-0 rounded-full px-4 py-1.5 font-display text-sm font-bold transition-colors ${view === id ? 'bg-ciruela text-white' : 'text-piedra hover:text-ciruela'}`}>
+                <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)} className={`flex-auto whitespace-nowrap rounded-full px-1 py-2 text-center font-display text-[11px] font-bold transition-colors @xs:px-1.5 @xs:text-xs @sm:text-[13px] @lg:px-4 @lg:py-1.5 @lg:text-sm ${view === id ? 'bg-ciruela text-white' : 'text-piedra hover:text-ciruela'}`}>
                   {id === 'pendientes' ? `Para hacer (${pending.length})` : id === 'terminados' ? `Este mes (${finishedThisMonth.length})` : 'Mis meses'}
                 </button>
               ))}
