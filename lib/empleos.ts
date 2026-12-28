@@ -269,7 +269,7 @@ export const COMPANIES: Record<string, Company> = {
     legalName: 'el Grupo DOTA',
     logo: '/img/empresas/dota.png',
     logoSize: [1000, 600],
-    heading: 'Trabajar en DOTA: no es solo para choferes',
+    heading: 'Cómo entrar a trabajar en DOTA',
     intro: 'El grupo de colectivos DOTA busca inspectores con secundario completo (el aviso no pide registro profesional), gente de oficio para su taller y su carrocería, y conductores con licencia D3 o D22. Todos los links van a su portal oficial de empleos.',
     source: { kind: 'links', checked: '28/12/2026', openings: [
       ['Inspector/a', 'Sin registro profesional', 'Nueva Pompeya · secundario completo · $1.400.000 a $1.500.000 brutos', 14484052],
