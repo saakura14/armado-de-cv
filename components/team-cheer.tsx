@@ -199,7 +199,7 @@ export function TeamCheer(mood: Mood) {
 }
 
 const CELEBRATION: Record<CharacterId, { title: string; text: (count: number) => string }> = {
-  kenshin: { title: '¡Oro! ¡Lo lograste!', text: (count) => `${count} CVs y ni un solo atraso. Este servidor se inclina ante tu espada. El cobro te espera en el dojo. ⚔️🌸` },
+  kenshin: { title: '¡Oro! ¡Lo lograste!', text: (count) => `¡${count} CVs, cada uno de un corte limpio! Este servidor se inclina ante tu espada. El cobro te espera en el dojo. ⚔️🌸` },
   snake: { title: 'MISIÓN CUMPLIDA ★', text: (count) => `${count} objetivos completados sin que nadie te detecte. Rango: leyenda. ¿Te hice esperar, eh? Extracción con el cobro asegurada. 📦` },
   ezio: { title: 'Sincronización 100%', text: (count) => `${count} CVs completados. La Hermandad celebra tu trabajo: ¡salto de fe hacia tu cobro! 🦅` },
   neon: { title: '¡GOLPE MAESTRO!', text: (count) => `${count} CVs y ni una sirena. El botín del cobro ya es tuyo, socio. 🌴💸` },
@@ -303,7 +303,7 @@ export function ReportAsk() {
   const id = useCheerCharacter()
   const look = CHARACTERS[id]
   return (
-    <div className={`relative flex items-end gap-2 overflow-hidden px-4 pt-3 text-white ${look.card}`}>
+    <div className={`relative flex items-end gap-2 overflow-hidden pl-4 pr-14 pt-3 text-white ${look.card}`}>
       {look.overlay && <div className={`pointer-events-none absolute inset-0 ${look.overlay}`} />}
       <div className="relative h-24 w-[4.5rem] shrink-0">{look.figure}</div>
       <p className={`relative mb-5 flex-1 animate-[goal-in_0.5s_ease-out] rounded-2xl rounded-bl-sm px-3 py-2.5 text-sm font-bold leading-snug ${look.bubble}`}>{REPORT_LINES[id].ask}</p>

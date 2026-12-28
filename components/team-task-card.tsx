@@ -412,8 +412,8 @@ export function TaskWorkspace({ task, actions, status, onClose, onAsk, onReport,
             <p className="truncate text-[15px] font-bold text-ink">{task.pack_name} · {task.client_name}</p>
           </div>
           {onReport && (
-            <button type="button" onClick={() => onReport(tab, '')} aria-label="Reportar un error" title="Reportar un error" className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#ffe9c2] font-display text-xs font-bold text-[#5c3700] hover:brightness-95 sm:px-3.5">
-              <AlertTriangle className="h-4 w-4" /><span className="hidden sm:inline">Reportar error</span>
+            <button type="button" onClick={() => onReport(tab, '')} aria-label="Reportar un error" title="Reportar un error" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#ffe9c2] px-3 font-display text-xs font-bold text-[#5c3700] hover:brightness-95">
+              <AlertTriangle className="h-4 w-4" /><span><span className="hidden sm:inline">Reportar </span><span className="capitalize sm:lowercase">error</span></span>
             </button>
           )}
           <a href="https://www.canva.com/" target="_blank" rel="noreferrer" className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 font-display text-xs font-bold text-ciruela hover:border-ciruela">Canva<ExternalLink className="h-3.5 w-3.5" /></a>

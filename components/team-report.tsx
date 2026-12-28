@@ -37,7 +37,7 @@ export function useTeamReports(memberId: string | null | undefined) {
 export function ReportTag({ reports }: { reports: TeamReport[] }) {
   if (!reports.length) return null
   const open = reports.some((report) => !report.fixed_at)
-  return <span className={`shrink-0 rounded-full px-2 py-px font-display text-[11px] font-bold ${open ? 'bg-[#ffe9c2] text-[#7a4a00]' : 'bg-whatsapp/15 text-whatsapp'}`}>{open ? '⚠️ Error reportado' : '✅ Corregido'}</span>
+  return <span className={`shrink-0 rounded-full px-2 py-px font-display text-[11px] font-bold ${open ? 'bg-[#ffe9c2] text-[#7a4a00]' : 'bg-whatsapp/15 text-whatsapp'}`}>{open ? '⚠️ Error reportado' : '✅ Revisado'}</span>
 }
 
 /** What he reported about one CV and whether Vale already fixed it. */
