@@ -169,7 +169,7 @@ function MonthCards({ months, currentKey }: { months: MonthReport[]; currentKey:
 /** What is coming: paid CVs Vale didn't assign yet. Name and pack only, nothing to open; each one unlocks when she assigns it. */
 function LockedList({ items, labelClass }: { items: LockedWork[]; labelClass: string }) {
   return (
-    <section className="mt-5" aria-labelledby="locked-title">
+    <section className="mt-5 scroll-mt-20" aria-labelledby="locked-title" id="por-desbloquear">
       <h2 id="locked-title" className={`flex items-center gap-1.5 px-1 font-display text-[11px] font-bold uppercase tracking-wider ${labelClass}`}><Lock aria-hidden className="h-3.5 w-3.5" />Por desbloquear · {items.length}</h2>
       <p className={`mb-2 mt-0.5 px-1 text-xs ${labelClass}`}>Lo que viene. Se desbloquea cuando Vale te lo asigna.</p>
       <ul className="grid gap-2 @xl:grid-cols-2">
@@ -335,6 +335,16 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
             </div>
           ))}
         </div>
+
+        {/* What is coming, in sight without scrolling on every screen size; it goes to the list. */}
+        {locked.length > 0 && (
+          <button type="button" onClick={() => { setView('pendientes'); window.setTimeout(() => document.getElementById('por-desbloquear')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }}
+            className="-mt-1 flex min-h-11 w-full items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2 text-left shadow-[0_10px_30px_-26px_rgba(67,32,44,0.6)] hover:bg-petalo-wash">
+            <Lock aria-hidden className="h-4 w-4 shrink-0 text-rosa" />
+            <span className="min-w-0 flex-1 text-sm text-ink"><b className="font-display text-ciruela">{locked.length} por desbloquear</b> <span className="text-piedra">· se abren cuando Vale te los asigna</span></span>
+            <span className="inline-flex shrink-0 items-center font-display text-xs font-bold text-rosa-deep">Ver<ChevronRight className="h-4 w-4" /></span>
+          </button>
+        )}
 
         {/* The first time, the tutorial is offered at the top (then it stays under "¿Cómo se usa?"). */}
         {!preview && tutorialSeen === false && (
