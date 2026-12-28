@@ -14,6 +14,7 @@ export const metadata: Metadata = pageMetadata({ path: '/empleos', title: 'Búsq
 
 // The sectors of the job pages, in this order (the one spreading on Instagram first). A page with no sector here goes to "Otras".
 const SECTORS: Sector[] = [
+  { id: 'profesionales', label: '🎓 Recién recibidos' },
   { id: 'industria', label: '🏭 Industria y petróleo' },
   { id: 'verano', label: '☀️ Trabajo de verano' },
   { id: 'comercio', label: '🛍️ Comercio y ventas' },
@@ -26,11 +27,11 @@ const SECTORS: Sector[] = [
   { id: 'otras', label: 'Otras empresas' },
 ]
 const SECTOR_OF: Record<string, string> = {
-  toyota: 'industria', petroleo: 'industria', temporada: 'verano', parquedelacosta: 'verano', decathlon: 'comercio', shoppings: 'comercio', burgerking: 'gastronomia', starbucks: 'gastronomia', heladerias: 'gastronomia', findeano: 'temporada',
+  bancocentral: 'profesionales', toyota: 'industria', petroleo: 'industria', temporada: 'verano', parquedelacosta: 'verano', decathlon: 'comercio', shoppings: 'comercio', burgerking: 'gastronomia', starbucks: 'gastronomia', heladerias: 'gastronomia', findeano: 'temporada',
   laanonima: 'supermercados', aeropuertos: 'aeropuertos', seguridad: 'seguridad', callcenters: 'callcenters',
 }
 // Inside a sector, these go first (the posts of the week).
-const FIRST = ['temporada', 'decathlon', 'parquedelacosta', 'shoppings', 'heladerias', 'seguridad', 'aeropuertos']
+const FIRST = ['bancocentral', 'temporada', 'decathlon', 'parquedelacosta', 'shoppings', 'heladerias', 'seguridad', 'aeropuertos']
 
 const STEPS = [
   { icon: Search, title: 'Elegí la empresa', text: 'Mirá las búsquedas abiertas hoy, por zona y por puesto.' },

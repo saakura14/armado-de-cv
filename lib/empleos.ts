@@ -262,6 +262,40 @@ export const COMPANIES: Record<string, Company> = {
     ],
     more: 'Requisitos según la Ley 12.297 de la Provincia de Buenos Aires (cada provincia tiene su norma). Avisos revisados el 18/11/2026; hay más en Computrabajo, buscando "vigilador sin experiencia".',
   },
+  // Read on 28/12/2026 on bcra.gob.ar (call page + FAQ). Closes 04/01/2027: after that, take it out of FIRST, /links and the sitemap.
+  // Every card opens the official call page, where the form is; the hash only keeps each link unique.
+  bancocentral: {
+    name: 'Banco Central',
+    legalName: 'Banco Central de la República Argentina',
+    logo: '/img/empresas/bancocentral.png',
+    logoSize: [1000, 600],
+    heading: 'Banco Central: hasta 100 puestos para recién recibidos',
+    intro: 'El Banco Central abrió una convocatoria para hasta 100 profesionales y no pide experiencia. Es para quienes terminaron una carrera universitaria de 4 años o más entre el 1/1/2023 y el 30/9/2026, con inglés intermedio. Cierra el lunes 4 de enero de 2027. Ojo: el formulario se envía una sola vez y no se puede corregir. Estos son los perfiles.',
+    source: { kind: 'links', checked: '28/12/2026', openings: [
+      ['Economía y Finanzas', 'Economía y administración', 'Lic. en Economía, Finanzas y afines', 'economia'],
+      ['Contador/a Público/a y Administración', 'Economía y administración', 'Preferente: disponibilidad para viajar al interior', 'contadores'],
+      ['Actuario/a', 'Economía y administración', 'Con R, Python y SQL', 'actuario'],
+      ['Negocios Digitales', 'Economía y administración', 'Suma conocer el sistema financiero', 'negocios-digitales'],
+      ['Sistemas', 'Tecnología y datos', 'Nube, desarrollo, análisis funcional, datos, ciberseguridad y auditoría', 'sistemas'],
+      ['Ciencia de Datos', 'Tecnología y datos', 'Perfil estadístico, financiero y de investigación', 'datos'],
+      ['Ingeniería Industrial', 'Ingeniería, química, diseño y seguridad', 'Proyectos y mejora de procesos', 'industrial'],
+      ['Ingeniería Electricista o Electromecánica', 'Ingeniería, química, diseño y seguridad', 'Máquinas, motores y sistemas de energía', 'electrica'],
+      ['Ciencias Químicas o Ingeniería Química', 'Ingeniería, química, diseño y seguridad', 'Aspectos técnicos y de seguridad de los billetes', 'quimica'],
+      ['Diseño Gráfico', 'Ingeniería, química, diseño y seguridad', 'Audiovisual, contenidos y redes sociales', 'diseno'],
+      ['Seguridad', 'Ingeniería, química, diseño y seguridad', 'Lic. en Seguridad, Seguridad Pública o Ciudadana', 'seguridad'],
+    ].map(([title, place, detail, id]) => ({ title, place, detail, posted: '', url: `https://www.bcra.gob.ar/convocatoria-de-jovenes-profesionales-2026/#${id}`, entry: true })) },
+    portal: 'https://www.bcra.gob.ar/convocatoria-de-jovenes-profesionales-2026/',
+    countText: 'perfiles',
+    group: { by: 'place', title: 'Los 11 perfiles', text: 'Si tu carrera no se llama exactamente igual, te podés postular: el banco analiza cada título. Si te interesa más de un perfil, marcalos todos en el mismo formulario.' },
+    steps: [
+      'Fijate la fecha de tu última materia aprobada, incluida la tesis: tiene que ser entre el 1/1/2023 y el 30/9/2026.',
+      'Tené a mano el DNI, el CV y uno de estos: título, analítico con la fecha de la última materia o constancia de título en trámite.',
+      'Completá el formulario de una sola vez: no se puede guardar por la mitad ni corregir después de enviarlo.',
+      'Revisá todo antes de enviar: si tu postulación se descarta, no te podés volver a postular.',
+      'Mirá tu mail y el spam: el examen es virtual, de opción múltiple, a partir de la segunda quincena de enero.',
+    ],
+    more: 'Datos de la convocatoria y de las preguntas frecuentes del Banco Central. Postularse es gratis: ni el banco ni la plataforma piden plata ni datos bancarios.',
+  },
   // Checked one by one on 28/12/2026 (Computrabajo, postings of the last 15 days, only temporary contracts: summer season,
   // holiday cover or "eventual"): re-check before promoting again, postings close. The hotel salaries are the UTHGRA-FEHGRA
   // agreement of 16/12/2026 (iProfesional, Ladevi, Ignacio Online), still waiting for its official approval.
