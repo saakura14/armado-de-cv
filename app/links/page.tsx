@@ -12,6 +12,7 @@ const LINKS = [
   { href: '/empleos', icon: Briefcase, title: 'Búsquedas abiertas hoy', text: 'Grandes empresas con el link oficial para postularte', tone: 'bg-ciruela text-white', sub: 'text-white/80' },
   { href: '/empleos/kfc', icon: Briefcase, title: 'Trabajar en KFC', text: '31 búsquedas sin experiencia y un programa desde los 16', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
   { href: '/empleos/temporada', icon: Briefcase, title: 'Trabajo de temporada: verano 2027', text: 'Cajeros, repositores, hoteles y balnearios, por zona', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
+  { href: '/empleos/dota', icon: Briefcase, title: 'Trabajar en DOTA', text: 'Inspectores, oficios y conductores, con el link oficial', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
   { href: '/empleos/decathlon', icon: Briefcase, title: 'Trabajar en Decathlon', text: 'Vendedores en Abasto, Vicente López y Rosario', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
   { href: '/empleos/toyota', icon: Briefcase, title: 'Toyota: la planta nueva de Zárate', text: 'Qué se sabe y cómo enterarte cuando busquen operarios', tone: 'bg-white text-ciruela', sub: 'text-piedra' },
   { href: '/empleos/petroleo', icon: Briefcase, title: 'Trabajar en el petróleo', text: 'Cursos gratis en Vaca Muerta y portales oficiales', tone: 'bg-white text-ciruela', sub: 'text-piedra' },

@@ -262,6 +262,39 @@ export const COMPANIES: Record<string, Company> = {
     ],
     more: 'Requisitos según la Ley 12.297 de la Provincia de Buenos Aires (cada provincia tiene su norma). Avisos revisados el 18/11/2026; hay más en Computrabajo, buscando "vigilador sin experiencia".',
   },
+  // Read one by one on 28/12/2026 on DOTA's own portal (dota.pandape.computrabajo.com), which keeps 262 postings
+  // listed, many of them months old: only the 10 that Computrabajo also shows as active are here. Don't add up their "puestos". Salaries: gross monthly, as published.
+  dota: {
+    name: 'DOTA',
+    legalName: 'el Grupo DOTA',
+    logo: '/img/empresas/dota.png',
+    logoSize: [1000, 600],
+    heading: 'Trabajar en DOTA: no es solo para choferes',
+    intro: 'El grupo de colectivos DOTA busca inspectores con secundario completo (el aviso no pide registro profesional), gente de oficio para su taller y su carrocería, y conductores con licencia D3 o D22. Todos los links van a su portal oficial de empleos.',
+    source: { kind: 'links', checked: '28/12/2026', openings: [
+      ['Inspector/a', 'Sin registro profesional', 'Nueva Pompeya · secundario completo · $1.400.000 a $1.500.000 brutos', 14484052],
+      ['Inspector/a zona Lomas de Zamora', 'Sin registro profesional', 'Lomas de Zamora y La Boca · secundario completo · $1.400.000 a $1.500.000 brutos', 14223565],
+      ['Personal de carrocería', 'Oficios de taller y carrocería', 'Lomas de Zamora · chapistas, fibreros, soldadores y pintores · la experiencia suma', 14223266],
+      ['Electricista automotriz', 'Oficios de taller y carrocería', 'Nueva Pompeya', 14308824],
+      ['Electricista automotor', 'Oficios de taller y carrocería', 'José León Suárez · con experiencia · $1.600.000 a $1.650.000 brutos', 14034091],
+      ['Conductor/a', 'Con licencia profesional D3 o D22', 'Nueva Pompeya · primaria · $1.900.000 a $2.000.000 brutos', 14448975],
+      ['Conductor/a', 'Con licencia profesional D3 o D22', 'Lomas de Zamora · primaria · $1.900.000 a $2.000.000 brutos', 14448952],
+      ['Conductor/a', 'Con licencia profesional D3 o D22', 'Mataderos · primaria', 14223461],
+      ['Conductor/a (otro aviso)', 'Con licencia profesional D3 o D22', 'Nueva Pompeya · primaria', 14223430],
+      ['Maniobrista', 'Con licencia profesional D3 o D22', 'Nueva Pompeya · con experiencia · $1.300.000 a $1.400.000 brutos', 14398643],
+    ].map(([title, place, detail, id]) => ({ title: String(title), place: String(place), detail: String(detail), posted: '', url: `https://dota.pandape.computrabajo.com/Detail/${id}`, entry: true })) },
+    portal: 'https://dota.pandape.computrabajo.com/Vacancies',
+    countText: 'búsquedas',
+    group: { by: 'place', first: 'Sin registro profesional', title: 'Elegí según lo que tenés', text: 'Los sueldos son brutos por mes, los que publica cada aviso. Son las 10 búsquedas que figuran activas en los portales; en el portal oficial hay más, pero muchas son viejas.' },
+    steps: [
+      'Elegí el aviso y tocá "Aplicar a este proceso" en el portal oficial.',
+      'Para inspector piden el analítico del secundario "en mano": buscalo antes de postularte.',
+      'Para conducir necesitás la licencia profesional D3 o D22. Ponela arriba de todo en tu CV, con la fecha de vencimiento.',
+      '¿No la tenés? La clase D se saca desde los 21 años, con un año de licencia B, certificado de antecedentes penales, psicofísico, curso y examen. Preguntá los pasos en tu municipio.',
+      'También reciben CV en cv@dota.com.ar o en Ministro Brin 1279, CABA, según su sitio oficial.',
+    ],
+    more: 'Si sos mujer y tenés la licencia D2 o D3, también podés anotarte gratis en el registro nacional de aspirantes a choferes de colectivo (argentina.gob.ar). Postularse es gratis: si alguien te cobra por entrar a DOTA, es una estafa.',
+  },
   // Read one by one on 28/12/2026 on DEGASA's own portal (it runs KFC and Wendy's). Rolling recruitment: many postings are months
   // old, so never add up the "20 puestos" each one declares. The store name comes from inside each posting.
   kfc: {
