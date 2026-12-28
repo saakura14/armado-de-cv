@@ -25,7 +25,7 @@ type Company = {
   countText: string
   /** 'entry' splits store/plant jobs from office ones (entry matches the first); 'place' lists every opening by city.
    *  `empty` shows when no opening is an entry one. */
-  group: { by: 'entry'; entry: RegExp; title: string; text: string; empty?: string; restTitle?: string } | { by: 'place'; title: string; text: string }
+  group: { by: 'entry'; entry: RegExp; title: string; text: string; empty?: string; restTitle?: string } | { by: 'place'; title: string; text: string; first?: string }
   steps: string[]
   more: string
 }
@@ -306,7 +306,7 @@ export const COMPANIES: Record<string, Company> = {
     ].map(([title, place, detail, id]) => ({ title: String(title), place: String(place), detail: String(detail), posted: '', url: `https://degasa.pandape.computrabajo.com/Detail/${id}`, entry: true })) },
     portal: 'https://degasa.pandape.computrabajo.com/',
     countText: 'búsquedas',
-    group: { by: 'place', title: 'Elegí tu zona', text: 'Atención al público y cocina, en todos los casos. Toman gente de forma continua: un aviso con fecha vieja puede seguir abierto.' },
+    group: { by: 'place', first: 'Primer empleo (16 y 17 años)', title: 'Elegí tu zona', text: 'Atención al público y cocina, en todos los casos. Toman gente de forma continua: un aviso con fecha vieja puede seguir abierto.' },
     steps: [
       'Elegí el aviso del local que te quede más cerca y tocá "Aplicar a este proceso".',
       'Tené a mano tu CV actualizado: zona donde vivís, secundario, cursos y disponibilidad horaria.',

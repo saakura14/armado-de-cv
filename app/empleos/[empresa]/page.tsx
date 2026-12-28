@@ -23,11 +23,11 @@ export async function generateMetadata({ params }: { params: Promise<{ empresa: 
   return pageMetadata({ path: `/empleos/${empresa}`, image: company.logo, title: company.heading ? `${company.heading}: dónde postularte` : `Cómo y dónde postularte a ${company.name}: búsquedas abiertas`, description: `Las búsquedas abiertas de ${company.legalName}, con el link oficial de cada una para postularte, y tips para que tu CV pase los filtros.` })
 }
 
-/** Openings in groups by city, in the order of how many each city has (so the big ones come first). */
-function byPlace(items: Opening[]) {
+/** Openings in groups by city, in the order of how many each city has (so the big ones come first), unless the page pins one on top with `first`. */
+function byPlace(items: Opening[], first = 'Varias zonas') {
   const groups = new Map<string, Opening[]>()
   for (const job of items) groups.set(job.place, [...(groups.get(job.place) ?? []), job])
-  return [...groups].sort(([a, x], [b, y]) => (a === 'Varias zonas' ? -1 : b === 'Varias zonas' ? 1 : y.length - x.length))
+  return [...groups].sort(([a, x], [b, y]) => (a === first ? -1 : b === first ? 1 : y.length - x.length))
 }
 
 function OpeningList({ items }: { items: Opening[] }) {
@@ -90,7 +90,7 @@ export default async function EmpleosPage({ params }: { params: Promise<{ empres
               <p className="mt-2 text-sm text-piedra">{group.text}</p>
               {company.source.kind === 'links' && <p className="mt-1 text-xs text-piedra">Avisos revisados el {company.source.checked}: alguno puede haberse cerrado.</p>}
               {group.by === 'place' ? (
-                byPlace(openings).map(([place, items]) => (
+                byPlace(openings, group.first).map(([place, items]) => (
                   <details key={place} open={place === 'Varias zonas' || company.source.kind === 'links'} className="mt-4 rounded-2xl bg-petalo-wash/40 p-4">
                     <summary className="cursor-pointer font-display font-bold text-ciruela">{place} <span className="font-normal text-piedra">({items.length})</span></summary>
                     <OpeningList items={items} />
