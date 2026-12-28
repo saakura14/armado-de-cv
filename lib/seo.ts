@@ -7,6 +7,7 @@ export const PUBLIC_PAGES = [
   { path: '/asesorias', priority: 0.9, changeFrequency: 'weekly' },
   { path: '/test-ats', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/empleos', priority: 0.9, changeFrequency: 'daily' },
+  { path: '/empleos/temporada', priority: 0.8, changeFrequency: 'daily' },
   { path: '/empleos/decathlon', priority: 0.8, changeFrequency: 'daily' },
   { path: '/empleos/toyota', priority: 0.8, changeFrequency: 'daily' },
   { path: '/empleos/petroleo', priority: 0.8, changeFrequency: 'weekly' },
