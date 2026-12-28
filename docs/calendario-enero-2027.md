@@ -6,8 +6,8 @@ Propuesta del 27/12/2026. Carruseles a las 21 h, historias a las 13 h o a las 21
 
 | Día | Tema | Estado |
 |---|---|---|
-| Lun 28/12 | Tips para buscar trabajo en enero | Programado |
-| Mié 30/12 | Decathlon: 4 búsquedas abiertas y plan de 20 tiendas | Hecho |
+| Lun 28/12 | Decathlon: 4 búsquedas abiertas y plan de 20 tiendas | Programado |
+| Mié 30/12 | Tips para buscar trabajo en enero | Programado |
 | Lun 4/1 | Marcas que llegan al país: H&M, Kiabi, Decathlon, JACK & JONES | Datos encontrados, falta producir |
 | Jue 7/1 | Trabajar en cruceros: requisitos y agencias | Falta verificar canales oficiales |
 | Lun 11/1 | Sin experiencia: quién toma en enero | Falta verificar |
@@ -25,7 +25,7 @@ Propuesta del 27/12/2026. Carruseles a las 21 h, historias a las 13 h o a las 21
 | 4/1 | Regalá un CV por Reyes | Lun y jue | Packs 1, 2 y 3 |
 | 11/1 | Encuesta: ¿qué empresa querés ver? | Lun y jue | CV Express |
 | 18/1 | Antes y después de un CV | Lun y jue | Pack Premium con LinkedIn |
-| 25/1 | Test ATS gratis | Lun y jue | Packs 1, 2 y 3 |
+| 25/1 | Testimonio de un cliente | Lun y jue | Packs 1, 2 y 3 |
 
 La historia de la noche del carrusel lleva el link a la página de esa búsqueda.
 
