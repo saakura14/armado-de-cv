@@ -12,10 +12,10 @@ type Company = {
   legalName: string
   logo: string
   logoSize: [number, number]
-  /** Where the openings come from: a HiringRoom portal (20 per page at /jobs/index/<page>), a Genoma.work jobs site, a
+  /** Where the openings come from: a HiringRoom portal (20 per page at /jobs/index/<page>, or one brand of a group at /portal/<brand>/jobs), a Genoma.work jobs site, a
    *  SuccessFactors career site (its public XML feed), a Workday site (only the given locations) or, for pages about
    *  several employers, a list checked by hand. */
-  source: { kind: 'hiringroom'; portal: string } | { kind: 'genoma'; slug: string } | { kind: 'successfactors'; host: string; company: string } | { kind: 'workday'; host: string; tenant: string; site: string; locations: string[] } | { kind: 'links'; checked: string; openings: Opening[] }
+  source: { kind: 'hiringroom'; portal: string; brand?: string } | { kind: 'genoma'; slug: string } | { kind: 'successfactors'; host: string; company: string } | { kind: 'workday'; host: string; tenant: string; site: string; locations: string[] } | { kind: 'links'; checked: string; openings: Opening[] }
   /** Pages about several employers (call centers, fin de año) replace the company wording of the landing. */
   heading?: string
   intro?: string
@@ -365,6 +365,23 @@ export const COMPANIES: Record<string, Company> = {
   // Checked by hand on 18/12/2026 in ivm.ar (courses are free, 18+, with or without experience; "las inscripciones para el
   // ciclo 2027 abrirán durante la segunda quincena de enero") and in each company's careers site (PAE 22 openings, Tecpetrol
   // 17). ivmEnrollment() adds the enrollment by itself when ivm.ar stops saying it is closed.
+  decathlon: {
+    name: 'Decathlon',
+    legalName: 'Decathlon Argentina',
+    logo: '/img/empresas/decathlon.png',
+    logoSize: [850, 98],
+    source: { kind: 'hiringroom', portal: 'https://grupone.hiringroom.com', brand: 'decathlon' },
+    portal: 'https://grupone.hiringroom.com/portal/decathlon/jobs',
+    countText: 'búsquedas abiertas',
+    group: { by: 'place', title: 'Tienda por tienda', text: 'Los avisos de tienda piden secundario completo, más de un año en atención al cliente, ventas o caja, y que practiques algún deporte. La "Base de Talento" es para dejar tu CV para las próximas búsquedas.' },
+    steps: [
+      'Elegí la tienda que te quede cerca y tocá "Postularme": se abre su portal oficial.',
+      'Leé los requisitos: el secundario completo y practicar un deporte son excluyentes.',
+      'Poné en tu CV qué deporte hacés y desde cuándo, y tu experiencia atendiendo gente.',
+      'Cargá tu CV en PDF, sin columnas ni tablas, para que el sistema lo lea bien.',
+    ],
+    more: 'Las búsquedas son de su portal oficial, el mismo al que lleva "Trabaja con nosotros" de decathlon.com.ar. Lo maneja Grupo One, que opera la marca en Argentina.',
+  },
   petroleo: {
     name: 'petróleo',
     legalName: 'las petroleras',
@@ -396,6 +413,23 @@ const ENTITIES: Record<string, string> = { amp: '&', quot: '"', '#39': "'", aacu
 
 function clean(text: string) {
   return text.replace(/&(\w+|#39);/g, (all, name: string) => ENTITIES[name] ?? all).replace(/\s+/g, ' ').trim()
+}
+
+/** One brand of a group (Decathlon, inside Grupo One): its page carries every opening as JSON, whole or escaped. */
+async function hiringroomBrand(portal: string, brand: string): Promise<Opening[] | null> {
+  const response = await fetch(`${portal}/portal/${brand}/jobs`, { next: { revalidate: 3600 } })
+  if (!response.ok) return null
+  const html = await response.text()
+  const openings: Opening[] = []
+  const card = /\\?"title\\?":\\?"([^"\\]+)\\?",\\?"hiringOrganization[\s\S]*?\\?"address\\?":\\?"([^"\\]*)\\?"[\s\S]*?\\?"datePosted\\?":\\?"(\d+)-(\d+)-(\d+)\\?",\\?"url\\?":\\?"([^"\\]+)/g
+  for (const [, title, address, year, month, day, link] of html.matchAll(card)) {
+    const url = link.replace(/^http:/, 'https:')
+    if (openings.some((job) => job.url === url)) continue
+    const place = [...new Set(clean(address).split(', '))].filter((part) => part !== 'Argentina').join(', ')
+    openings.push({ title: clean(title), place: place || 'Varias sucursales', detail: '', posted: `${Number(day)}/${Number(month)}/${year}`, url, entry: true })
+  }
+  // The page always says how many it lists: with none read and no "0", its format changed.
+  return openings.length || /de 0 vacantes/.test(html) ? openings : null
 }
 
 async function hiringroom(portal: string, entry: RegExp | null): Promise<Opening[] | null> {
@@ -555,6 +589,7 @@ export async function getOpenings(slug: string): Promise<Opening[] | null> {
     const entry = company.group.by === 'entry' ? company.group.entry : null
     if (company.source.kind === 'successfactors') return await successfactors(company.source.host, company.source.company, entry)
     if (company.source.kind === 'workday') return await workday(company.source, entry)
+    if (company.source.brand) return await hiringroomBrand(company.source.portal, company.source.brand)
     return await hiringroom(company.source.portal, entry)
   } catch (error) {
     readErrors[slug] = String(error).slice(0, 300)
