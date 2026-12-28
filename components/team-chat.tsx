@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Loader2, MessageCircle, Paperclip, Send, X } from 'lucide-react'
 import { errorMessage, supabase } from '@/lib/supabase'
 
-export type TeamMessage = { id: string; member_id: string; sender: 'admin' | 'member'; body: string; task_id: string | null; created_at: string; read_at: string | null }
+export type TeamMessage = { id: string; member_id: string; sender: 'admin' | 'member'; body: string; task_id: string | null; created_at: string; read_at: string | null; report?: object | null; fixed_at?: string | null }
 /** A CV a message can be about ("#18 · Camila"). */
 export type ChatTask = { id: string; order_number: number; client_name: string; pack_name: string }
 type Side = TeamMessage['sender']
@@ -157,6 +157,10 @@ export function TeamChat({ memberId, side, otherName, tasks = [], draftTask, onD
                     </p>
                   )}
                   <p className="whitespace-pre-wrap break-words">{message.body}</p>
+                  {/* A reported mistake says whether Vale already answered it; she corrects it in Equipo. */}
+                  {message.report && (message.fixed_at
+                    ? <p className={`mt-1 text-xs font-bold ${mine ? 'text-white' : 'text-whatsapp'}`}>✅ Revisado</p>
+                    : <p className={`mt-1 text-xs font-bold ${mine ? 'text-white' : 'text-rosa-deep'}`}>{side === 'admin' ? '⏳ Pendiente: lo corregís en la sección Equipo' : '⏳ Vale lo está viendo'}</p>)}
                   <p className={`mt-0.5 text-right text-[10px] ${mine ? 'text-white/70' : 'text-piedra'}`}>
                     {timeFormat.format(new Date(message.created_at))}{mine && message.id === lastMine?.id ? (message.read_at ? ' · ✓✓ Visto' : ' · ✓ Enviado') : ''}
                   </p>

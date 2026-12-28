@@ -124,8 +124,8 @@ export default function AdminPage() {
       supabase.from('orders').select('id', { count: 'exact', head: true })
         .or('seen_at.is.null,status.eq.payment_review,payment_check.eq.pending').neq('status', 'cancelled').lt('number', 90000),
       countSessionsToSchedule(),
-      // Team chat messages not read yet (badge on Equipo).
-      supabase.from('team_messages').select('id', { count: 'exact', head: true }).eq('sender', 'member').is('read_at', null),
+      // Team chat messages not read yet, and reported mistakes not answered yet (badge on Equipo).
+      supabase.from('team_messages').select('id', { count: 'exact', head: true }).eq('sender', 'member').or('read_at.is.null,and(report.not.is.null,fixed_at.is.null)'),
     ]).then(([orders, sessions, team]) => setCounts({ orders: orders.count ?? 0, sessions, team: team.count ?? 0 }))
   }, [])
 

@@ -22,10 +22,10 @@ export const PANEL_THEMES: Record<CharacterId, {
     strip: 'bg-[#f8f4ec] text-[#151517] ring-1 ring-[#c8302b]/30',
     groups: ['🗡️ Objetivos prioritarios', 'Próximos objetivos'], empty: 'Ningún objetivo a la vista. Cuando Vale te pase un CV, te llega un aviso.',
   },
-  freddie: {
-    page: 'bg-[radial-gradient(120%_60%_at_50%_0%,#5b2a86_0%,#2a1240_55%,#140a1f_100%)]', hello: 'text-[#f6c945]', text: 'text-white/80', label: 'text-[#f6c945]/90',
-    strip: 'bg-white/10 text-white ring-1 ring-[#f6c945]/40 backdrop-blur-sm',
-    groups: ['🎤 Abren el show', 'Lista de temas'], empty: 'Todavía no hay temas en la lista. Cuando Vale te pase un CV, te llega un aviso.',
+  kenshin: {
+    page: 'bg-[linear-gradient(180deg,#5a1522_0%,#34101a_50%,#1a090e_100%)]', hello: 'text-[#ffc2b0]', text: 'text-white/85', label: 'text-[#ffc2b0]/90',
+    strip: 'bg-white/10 text-white ring-1 ring-[#ffc2b0]/40 backdrop-blur-sm',
+    groups: ['⚔️ Duelo de hoy · primero estos', 'El camino sigue'], empty: 'El dojo está en paz: no hay CVs. Cuando Vale te pase uno, te llega un aviso.',
   },
   neon: {
     page: 'bg-[linear-gradient(180deg,#140726_0%,#2a0f45_55%,#4a1550_100%)]', hello: 'text-[#ff7ac6]', text: 'text-white/80', label: 'text-[#5ef2e8]/90',
@@ -34,7 +34,7 @@ export const PANEL_THEMES: Record<CharacterId, {
   },
 }
 
-/** The background of each theme, behind everything: scanlines; rooftops and an eagle crossing now and then; stage lights. */
+/** The background of each theme, behind everything: scanlines; rooftops and an eagle crossing now and then; a torii under the moon with falling petals. */
 export function ThemeBackdrop({ id }: { id: CharacterId }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -52,10 +52,17 @@ export function ThemeBackdrop({ id }: { id: CharacterId }) {
           <span className="absolute bottom-36 animate-[eagle-fly_34s_linear_infinite] text-2xl opacity-60 motion-reduce:hidden">🦅</span>
         </>
       )}
-      {id === 'freddie' && (
+      {id === 'kenshin' && (
         <>
-          <div className="absolute -top-10 left-[12%] h-[70vh] w-40 origin-top animate-[spot-sway_9s_ease-in-out_infinite] bg-[#f6c945]/10 [clip-path:polygon(42%_0,58%_0,100%_100%,0_100%)] motion-reduce:animate-none" />
-          <div className="absolute -top-10 right-[10%] h-[70vh] w-40 origin-top animate-[spot-sway_11s_ease-in-out_infinite_reverse] bg-[#ff4f7b]/10 [clip-path:polygon(42%_0,58%_0,100%_100%,0_100%)] motion-reduce:animate-none" />
+          {/* Moonlit night, a torii on the hill and cherry petals falling */}
+          <div className="absolute right-[8%] top-24 h-40 w-40 rounded-full bg-[#ffd9c7]/15" />
+          <svg viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax meet" className="absolute inset-x-0 bottom-0 h-56 w-full opacity-50">
+            <path d="M0 120 q120 -44 230 -20 q90 18 170 -12 v32 z" fill="#12060a" />
+            <path d="M286 38 q38 8 76 0 v9 q-38 5 -76 0 z M294 56 h60 v6 h-60 z M301 46 h7 v58 h-7 z M340 46 h7 v58 h-7 z" fill="#8f1f2f" />
+          </svg>
+          {[6, 19, 33, 48, 61, 74, 88].map((left, index) => (
+            <span key={left} className="absolute top-[-4%] h-2.5 w-3.5 animate-[petal-fall_linear_infinite] rounded-[100%_0_100%_0] bg-[#ffb7c9]/60 motion-reduce:hidden" style={{ left: `${left}%`, animationDuration: `${13 + (index % 4) * 3}s`, animationDelay: `-${index * 4}s` }} />
+          ))}
         </>
       )}
       {id === 'neon' && (
@@ -112,10 +119,10 @@ export function ThemeStrip({ id, urgent, pending }: { id: CharacterId; urgent: T
   if (id === 'snake') text = pending.length ? `Radar: ${urgent.length ? `${urgent.length} ${urgent.length === 1 ? 'urgente' : 'urgentes'} · ` : ''}${others} en la zona.${first ? ` Objetivo: ${first.client_name} #${first.order_number}.` : ''}` : 'Radar limpio. Sin CVs en la zona.'
   else if (id === 'ezio') text = urgent.length ? `Vista de águila: ${urgent.length === 1 ? 'el urgente brilla' : `los ${urgent.length} urgentes brillan`}, el resto espera. Empezá por ${first!.client_name}.` : pending.length ? `Sin objetivos urgentes. Seguí en orden: ${first!.client_name} primero.` : 'La Hermandad descansa: no hay CVs pendientes.'
   else if (id === 'neon') text = pending.length ? `Nivel de búsqueda: ${urgent.length ? `${urgent.length} con sirenas · ` : ''}${pending.length} en la ciudad. Arrancá por ${first!.client_name}.` : 'Cero estrellas: la ciudad está tranquila. 🌅'
-  else text = pending.length ? `Lista de temas de hoy: ${pending.length}. ${urgent.length ? 'Abre el show' : 'Arranca'} ${first!.client_name}${urgent.length ? ' 🎤' : ''}.` : 'Telón abajo: no hay temas pendientes. 👑'
+  else text = pending.length ? `${pending.length === 1 ? 'Un duelo' : `${pending.length} duelos`} en el camino${urgent.length ? `, ${urgent.length} para hoy` : ''}. Desenvainá con ${first!.client_name}.` : 'El dojo está en paz: no hay CVs pendientes. 🍵'
   return (
     <div className={`mt-3 flex items-center gap-3 rounded-2xl px-3 py-2 text-[13px] font-semibold leading-snug ${theme.strip}`}>
-      {id === 'snake' ? <Radar urgent={urgent.length} others={others} /> : id === 'neon' ? <WantedStars count={Math.min(pending.length, 5)} /> : <span aria-hidden className="text-2xl">{id === 'ezio' ? '👁️' : '🎤'}</span>}
+      {id === 'snake' ? <Radar urgent={urgent.length} others={others} /> : id === 'neon' ? <WantedStars count={Math.min(pending.length, 5)} /> : <span aria-hidden className="text-2xl">{id === 'ezio' ? '👁️' : '⚔️'}</span>}
       <p className="min-w-0 flex-1">{text}</p>
     </div>
   )

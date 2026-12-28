@@ -46,6 +46,9 @@ export type TeamPayment = { id: string; member_id: string; kind: 'pago' | 'adela
 /** A paid CV pack Vale didn't assign yet (RPC team_locked_work): he only sees the name and the pack, it unlocks when it is assigned. */
 export type LockedWork = { id: string; order_number: number; client_name: string; pack_name: string }
 
+/** A mistake the team member found in a text: a chat message with `report` (which text, what kind, the wrong bit). `fixed_at`: Vale answered it. */
+export type TeamReport = { id: string; member_id: string; task_id: string | null; body: string; report: { section: string; label: string; kind: string; quote: string }; created_at: string; fixed_at: string | null }
+
 export const TASK_SELECT = 'id, member_id, order_id, order_item_id, order_number, client_name, pack_name, cv_modern, cv_ats, has_letter, letter, translations, notes, due_on, urgent, status, rate, assigned_at, started_at, finished_at, design_url, paid_in, progress, progress_at'
 
 /** Custom work outside the packs (e.g. fixing a CV): it gets the same buttons as a CV pack (form, Claude's texts, team, Canva). */

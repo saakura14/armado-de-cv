@@ -1,12 +1,13 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { CalendarClock, CheckCircle2, ChevronRight, ListTodo, Lock, MessageCircle, PlayCircle, Trophy, Wallet, X } from 'lucide-react'
+import { AlertTriangle, CalendarClock, CheckCircle2, ChevronRight, ListTodo, Lock, MessageCircle, PlayCircle, Trophy, Wallet, X } from 'lucide-react'
 import { TaskRow, TaskTexts, TaskWorkspace } from '@/components/team-task-card'
 import { progressShare } from '@/components/admin/task-progress'
-import { FinishCheer, NeonWelcome, TeamCelebration, TeamCheer, useCheerCharacter } from '@/components/team-cheer'
+import { FinishCheer, PanelNews, TeamCelebration, TeamCheer, useCheerCharacter } from '@/components/team-cheer'
 import { CodecCall, PANEL_THEMES, ThemeBackdrop, ThemeStrip } from '@/components/team-theme'
 import { TeamChat, TeamChatBubble, TeamChatWindow, useTeamUnread, type ChatTask } from '@/components/team-chat'
+import { ReportSheet, ReportStatus, ReportTag, useTeamReports } from '@/components/team-report'
 import { Button, cardClass, inputClass, useFlash } from '@/components/admin/ui'
 import { formatARS, whatsappUrl } from '@/lib/catalog'
 import { monthKey, monthLabel, shiftMonth } from '@/lib/dashboard'
@@ -97,12 +98,14 @@ function TaskActions({ task, preview, onChanged, onFinished }: { task: TeamTask;
 }
 
 /** A finished CV, unfolded: what Vale wrote for it, the Canva design and the texts, to look back at it. */
-function FinishedDetail({ task }: { task: TeamTask }) {
+function FinishedDetail({ task, status, onReport }: { task: TeamTask; status?: React.ReactNode; onReport: () => void }) {
   return (
     <div className="space-y-2">
       {!task.notes && <p className="rounded-xl bg-papel px-3 py-2 text-sm text-piedra">Este CV no tenía notas de Vale.</p>}
       {task.design_url && <a href={task.design_url} target="_blank" rel="noreferrer" className="inline-block text-sm font-semibold text-rosa-deep hover:underline">Ver tu diseño en Canva</a>}
+      {status}
       <TaskTexts task={task} />
+      <button type="button" onClick={onReport} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[#ffe9c2] px-4 font-display text-sm font-bold text-[#5c3700] hover:brightness-95"><AlertTriangle className="h-4 w-4" />Reportar un error</button>
     </div>
   )
 }
@@ -213,7 +216,12 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
     return () => window.removeEventListener('hashchange', fromHash)
   }, [preview])
   const chatTasks: ChatTask[] = tasks.map(({ id, order_number, client_name, pack_name }) => ({ id, order_number, client_name, pack_name }))
-  const closeWork = useCallback(() => setWorkingId(null), [])
+  const closeWork = useCallback(() => { setWorkingId(null); setReporting(null) }, [])
+  // The mistakes he found in the texts, and the report form when it is open.
+  const { reports, reload: reloadReports } = useTeamReports(member.id)
+  const reportsOf = (task: TeamTask) => reports.filter((report) => report.task_id === task.id)
+  const [reporting, setReporting] = useState<{ task: TeamTask; section?: string; quote?: string } | null>(null)
+  const closeReport = useCallback(() => setReporting(null), [])
   // How much of each text he copied, so Vale can follow the CV live (not in her preview).
   const reportProgress = useCallback((progress: Record<string, [number, number]>) => {
     if (preview || !workingId || workingId === EXAMPLE_TASK.id) return
@@ -295,7 +303,7 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
       ? `${mark} Seguimos con el #${following.order_number}: ${following.pack_name} de ${following.client_name}.`
       : `${mark} ¡Terminaste todos los CVs!` })
   }
-  const [finishNote, setFinishNote] = useState<{ at: number; text: string } | null>(null)
+  const [finishNote, setFinishNote] = useState<{ at: number; text: string; moment?: 'done' | 'report' } | null>(null)
   useEffect(() => { if (!finishNote) return; const timer = window.setTimeout(() => setFinishNote(null), 7500); return () => window.clearTimeout(timer) }, [finishNote])
 
   // His marks (Vale sees the full times in her panel).
@@ -381,7 +389,7 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
                     {/* Ezio's "eagle vision": while there are urgent ones, the rest fade a little (they light up again on touch). */}
                     <ul className={`grid items-start gap-2 @5xl:grid-cols-2 ${group.dim ? '[&>li]:opacity-70 [&>li]:grayscale [&>li]:transition [&>li:hover]:opacity-100 [&>li:hover]:grayscale-0' : ''}`}>
                       {group.items.map((task) => (
-                        <TaskRow key={task.id} task={task} reported={preview ? progressShare(task) : undefined} onOpen={() => openTask(task)}
+                        <TaskRow key={task.id} task={task} reported={preview ? progressShare(task) : undefined} onOpen={() => openTask(task)} tag={<ReportTag reports={reportsOf(task)} />}
                           action={<button type="button" onClick={() => openTask(task)} className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 font-display text-xs font-bold text-white ${task.status === 'haciendo' ? 'bg-rosa hover:bg-rosa-deep' : 'bg-ciruela hover:bg-rosa'}`}>{task.status === 'haciendo' ? 'Seguir' : 'Empezar'}<ChevronRight className="h-4 w-4" /></button>} />
                       ))}
                     </ul>
@@ -390,7 +398,7 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
               </div>
             ) : (
               <ul className="mt-3 grid items-start gap-2 @5xl:grid-cols-2">
-                {list.map((task) => <TaskRow key={task.id} task={task} action={<span className="shrink-0 text-right text-[11px] leading-tight text-piedra">{formatDate(task.finished_at!, true)}{workMinutes(task) !== null ? ` · ⏱ ${formatMinutes(workMinutes(task)!)}` : ''}<br /><b className={task.paid_in ? 'text-whatsapp' : 'text-ciruela'}>{task.paid_in ? 'cobrado' : 'a cobrar'}</b></span>}><FinishedDetail task={task} /></TaskRow>)}
+                {list.map((task) => <TaskRow key={task.id} task={task} tag={<ReportTag reports={reportsOf(task)} />} action={<span className="shrink-0 text-right text-[11px] leading-tight text-piedra">{formatDate(task.finished_at!, true)}{workMinutes(task) !== null ? ` · ⏱ ${formatMinutes(workMinutes(task)!)}` : ''}<br /><b className={task.paid_in ? 'text-whatsapp' : 'text-ciruela'}>{task.paid_in ? 'cobrado' : 'a cobrar'}</b></span>}><FinishedDetail task={task} status={<ReportStatus reports={reportsOf(task)} />} onReport={() => setReporting({ task })} /></TaskRow>)}
               </ul>
             )}
             {view === 'pendientes' && locked.length > 0 && <LockedList items={locked} labelClass={theme.label} />}
@@ -460,13 +468,15 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
         </div>
       </main>
 
-      {working && <TaskWorkspace key={working.id} task={working} onClose={closeWork} onProgress={reportProgress} onStart={() => markStarted(working)} onAsk={preview ? undefined : () => { setChatTask(chatTasks.find((task) => task.id === working.id) ?? null); setChatOpen(true) }} actions={<TaskActions task={working} preview={preview} onChanged={onChanged} onFinished={() => finishedWorking(working)} />} />}
+      {working && <TaskWorkspace key={working.id} task={working} status={<ReportStatus reports={reportsOf(working)} />} onReport={(section, quote) => setReporting({ task: working, section, quote })} onClose={closeWork} onProgress={reportProgress} onStart={() => markStarted(working)} onAsk={preview ? undefined : () => { setChatTask(chatTasks.find((task) => task.id === working.id) ?? null); setChatOpen(true) }} actions={<TaskActions task={working} preview={preview} onChanged={onChanged} onFinished={() => finishedWorking(working)} />} />}
       {notice && <p role="status" className={`fixed inset-x-4 top-[calc(1rem+env(safe-area-inset-top))] z-[60] mx-auto max-w-md rounded-2xl px-4 py-3 text-center text-sm font-bold text-white shadow-lg ${notice.ok ? 'bg-whatsapp' : 'bg-rosa-deep'}`}>{notice.text}</p>}
       {codec && <CodecCall task={codec} />}
-      {finishNote && !celebrate &&<FinishCheer key={finishNote.at} text={finishNote.text} />}
+      {reporting && <ReportSheet task={reporting.task} section={reporting.section} quote={reporting.quote} preview={preview} memberId={member.id} onClose={closeReport}
+        onSent={() => { closeReport(); reloadReports(); setFinishNote({ at: Date.now(), moment: 'report', text: preview ? 'Es la vista previa: no se mandó nada. A vos te llegaría el aviso.' : 'Le llegó a Vale. Te avisa cuando esté corregido.' }) }} />}
+      {finishNote && !celebrate && <FinishCheer key={finishNote.at} text={finishNote.text} moment={finishNote.moment} />}
       {celebrate && <TeamCelebration count={batch.size} onClose={() => setCelebrate(false)} />}
-      {/* Ciudad Neón (a few days): what is new, once. */}
-      {!celebrate && <NeonWelcome />}
+      {/* What is new in the panel, once per device. */}
+      {!celebrate && <PanelNews />}
       {/* Chat with Vale: a bubble in the corner (hidden in the work mode, which has its own "¿Una duda?" button). */}
       {!preview && !working && <TeamChatBubble open={chatOpen} unread={unread} onClick={() => (chatOpen ? closeChat() : setChatOpen(true))} label="Chat con Vale" className="bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4" />}
       {chatOpen && !preview && (

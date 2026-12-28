@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Columns2, Copy, ExternalLink, MessageCircle, RotateCcw, SkipForward, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, ChevronDown, Columns2, Copy, ExternalLink, MessageCircle, RotateCcw, SkipForward, X } from 'lucide-react'
 import { UrgentMark } from '@/components/team-cheer'
 import { whatsappUrl } from '@/lib/catalog'
 import { dueLabel, type TeamTask } from '@/lib/team'
@@ -153,9 +153,11 @@ type NextStep = { label: string; go: () => void }
  * `focus` is the work mode: always open, with the buttons in a bar at the bottom (the thumb's reach) and, once everything
  * is copied, a button to the next text.
  */
-function CopyBlock({ storageKey, label, text, whole = false, focus = false, hidden = false, nextStep, onProgress, onCopied }: {
+function CopyBlock({ storageKey, label, text, whole = false, focus = false, hidden = false, nextStep, onProgress, onCopied, onReport }: {
   storageKey: string; label: string; text: string; whole?: boolean
   focus?: boolean; hidden?: boolean; nextStep?: NextStep; onProgress?: (done: number, total: number) => void; onCopied?: () => void
+  /** "Tiene un error" on a selected part: opens the report with it filled in. */
+  onReport?: (quote: string) => void
 }) {
   const pieces = useMemo(() => piecesOf(text, whole), [text, whole])
   const [storedOpen, setOpen] = useStored(`acv-open-${storageKey}`, false)
@@ -320,10 +322,18 @@ function CopyBlock({ storageKey, label, text, whole = false, focus = false, hidd
 
       {marked && !toast && (
         // pointerdown is cancelled so a click with the mouse doesn't erase the selection before copying it.
-        <button type="button" onPointerDown={(event) => event.preventDefault()} onClick={copyMarked}
-          className={`fixed inset-x-4 ${floating} z-[60] mx-auto flex max-w-md items-center justify-center gap-2 rounded-full bg-rosa px-4 py-3 font-display text-sm font-bold text-white shadow-lg`}>
-          <Copy className="h-4 w-4 shrink-0" /><span className="truncate">Copiar lo seleccionado: «{marked.replace(/\s+/g, ' ').trim().slice(0, 30)}{marked.trim().length > 30 ? '…' : ''}»</span>
-        </button>
+        <div className={`fixed inset-x-4 ${floating} z-[60] mx-auto flex max-w-md items-center gap-2`}>
+          <button type="button" onPointerDown={(event) => event.preventDefault()} onClick={copyMarked}
+            className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-rosa px-4 py-3 font-display text-sm font-bold text-white shadow-lg">
+            <Copy className="h-4 w-4 shrink-0" /><span className="truncate">{onReport ? 'Copiar' : 'Copiar lo seleccionado'}: «{marked.replace(/\s+/g, ' ').trim().slice(0, 30)}{marked.trim().length > 30 ? '…' : ''}»</span>
+          </button>
+          {onReport && (
+            <button type="button" onPointerDown={(event) => event.preventDefault()} onClick={() => { const value = marked; setMarked(''); window.getSelection()?.removeAllRanges(); onReport(value) }}
+              className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#ffe9c2] px-4 py-3 font-display text-sm font-bold text-[#5c3700] shadow-lg">
+              <AlertTriangle className="h-4 w-4" />Error
+            </button>
+          )}
+        </div>
       )}
       {toast && (
         <p role="status" className={`pointer-events-none fixed inset-x-4 ${floating} z-[60] mx-auto max-w-md rounded-full px-4 py-2.5 text-center text-sm font-semibold text-white shadow-lg ${toast.ok ? 'bg-ciruela' : 'bg-rosa-deep'}`}>{toast.text}</p>
@@ -358,7 +368,7 @@ export const taskLanguages = (task: Pick<TeamTask, 'translations'>) => (task.tra
  * Tabs for each text, the big "Copiar siguiente" at the bottom, and "Empecé"/"Terminé" at the end.
  * Canva can't be shown inside the panel (Canva doesn't allow it), so there is a button to open it.
  */
-export function TaskWorkspace({ task, actions, onClose, onAsk, onStart, onProgress }: { task: TeamTask; actions?: React.ReactNode; onClose: () => void; onAsk?: () => void; onStart?: () => void; onProgress?: (progress: Record<string, [number, number]>) => void }) {
+export function TaskWorkspace({ task, actions, status, onClose, onAsk, onReport, onStart, onProgress }: { task: TeamTask; actions?: React.ReactNode; status?: React.ReactNode; onClose: () => void; onAsk?: () => void; onReport?: (section: string, quote: string) => void; onStart?: () => void; onProgress?: (progress: Record<string, [number, number]>) => void }) {
   const sections = sectionsOf(task)
   const [tab, setTab] = useState(sections[0].id)
   const [progress, setProgress] = useState<Record<string, [number, number]>>({})
@@ -401,6 +411,11 @@ export function TaskWorkspace({ task, actions, onClose, onAsk, onStart, onProgre
             <p className="flex items-center gap-1 truncate font-display text-[11px] font-semibold uppercase tracking-wider text-piedra">{task.urgent && <UrgentMark compact />}{task.order_number ? `Pedido #${task.order_number}` : 'Ejemplo'}{due ? ` · ${due.text}` : ''}</p>
             <p className="truncate text-[15px] font-bold text-ink">{task.pack_name} · {task.client_name}</p>
           </div>
+          {onReport && (
+            <button type="button" onClick={() => onReport(tab, '')} aria-label="Reportar un error" title="Reportar un error" className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#ffe9c2] font-display text-xs font-bold text-[#5c3700] hover:brightness-95 sm:px-3.5">
+              <AlertTriangle className="h-4 w-4" /><span className="hidden sm:inline">Reportar error</span>
+            </button>
+          )}
           <a href="https://www.canva.com/" target="_blank" rel="noreferrer" className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 font-display text-xs font-bold text-ciruela hover:border-ciruela">Canva<ExternalLink className="h-3.5 w-3.5" /></a>
         </div>
         <div role="tablist" className="mx-auto flex max-w-3xl gap-1.5 overflow-x-auto px-3 pb-2">
@@ -431,6 +446,7 @@ export function TaskWorkspace({ task, actions, onClose, onAsk, onStart, onProgre
           )}
           {task.notes && <p className="rounded-2xl bg-papel px-3.5 py-2.5 text-sm text-ink"><b>Notas de Vale:</b> {task.notes}</p>}
           {task.has_letter && !task.letter && <p className="px-1 text-xs font-semibold text-rosa-deep">Lleva carta: el texto te lo pasa Vale.</p>}
+          {status}
 
           {sections.map((section, index) => {
             const following = sections[index + 1]
@@ -439,7 +455,7 @@ export function TaskWorkspace({ task, actions, onClose, onAsk, onStart, onProgre
               {/* A language version goes on its own pages after the Spanish ones, and the template's titles are in Spanish. */}
               {section.language && tab === section.id && <p className="rounded-2xl bg-papel px-3.5 py-2.5 text-sm text-ink"><b>🌎 Versión en {section.language}:</b> va en páginas aparte, después de las de español. Copiá también los <b>títulos de las secciones</b>: en la plantilla están en español.</p>}
               <CopyBlock focus hidden={tab !== section.id} onCopied={task.status === 'asignado' ? onStart : undefined} storageKey={`${task.id}-${section.id}`} label={section.label} text={section.text} whole={section.whole}
-                onProgress={reporters[section.id]}
+                onProgress={reporters[section.id]} onReport={onReport ? (quote) => onReport(section.id, quote) : undefined}
                 nextStep={following
                   ? { label: `Seguir con ${following.label === 'Carta' ? 'la carta' : `el ${following.label}`}`, go: () => goTo(following.id) }
                   : actions ? { label: 'Listo: marcalo como terminado', go: () => actionsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }) } : undefined} />
@@ -448,6 +464,11 @@ export function TaskWorkspace({ task, actions, onClose, onAsk, onStart, onProgre
           })}
 
           {actions && <div ref={actionsRef} className="rounded-2xl bg-white p-3">{actions}</div>}
+          {onReport && (
+            <button type="button" onClick={() => onReport(tab, '')} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[#ffe9c2] px-4 font-display text-sm font-bold text-[#5c3700] hover:brightness-95">
+              <AlertTriangle className="h-4 w-4" />¿Encontraste un error en el texto? Reportalo
+            </button>
+          )}
           {/* A doubt about this CV: the panel chat with the CV already attached (or WhatsApp where there is no chat, like the preview). */}
           {onAsk ? (
             <button type="button" onClick={onAsk} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-line bg-white px-4 font-display text-sm font-bold text-ciruela hover:border-ciruela">
@@ -504,8 +525,9 @@ export function TaskTexts({ task }: { task: TeamTask }) {
  * The colored edge tells the state at a glance (grey to do, pink in progress, green finished).
  * `onOpen` makes the line open the work mode; otherwise `children` unfold under it.
  * `reported` (Vale's panel): the share he reported from his work mode, instead of what was copied on this device.
+ * `tag`: an extra label next to the due date (a reported mistake).
  */
-export function TaskRow({ task, action, onOpen, children, reported }: { task: TeamTask; action?: React.ReactNode; onOpen?: () => void; children?: React.ReactNode; reported?: number | null }) {
+export function TaskRow({ task, action, tag, onOpen, children, reported }: { task: TeamTask; action?: React.ReactNode; tag?: React.ReactNode; onOpen?: () => void; children?: React.ReactNode; reported?: number | null }) {
   const [expanded, setExpanded] = useState(false)
   // In Vale's panel the bar shows what the team member reported, not what was copied on her own device (her tests).
   const local = useTaskProgress(task)
@@ -531,6 +553,7 @@ export function TaskRow({ task, action, onOpen, children, reported }: { task: Te
             <p className="mt-1 flex h-5 items-center gap-1.5 overflow-hidden whitespace-nowrap">
               {urgent && <UrgentMark short />}
               {due && <span className={`shrink-0 rounded-full px-2 py-px font-display text-[11px] font-bold ${due.urgent ? 'bg-rosa-deep text-white' : 'bg-papel text-ciruela'}`}>{due.text}</span>}
+              {tag}
             </p>
             <p className="mt-1 truncate text-xs text-piedra">
               {task.pack_name}{task.has_letter ? ' · con carta' : ''}{taskLanguages(task).length > 0 && <b className="font-semibold text-ciruela"> · 🌎 + {taskLanguages(task).join(', ')}</b>}

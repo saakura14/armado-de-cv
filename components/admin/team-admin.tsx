@@ -6,6 +6,8 @@ import { TaskRow, TaskTexts } from '@/components/team-task-card'
 import { TaskStart, startedLabel } from './task-start'
 import { TaskProgress, progressShare } from './task-progress'
 import { TeamPresence } from './team-presence'
+import { TeamReports } from './team-reports'
+import { ReportTag, useTeamReports } from '@/components/team-report'
 import { openAdminChat, useTeamUnread } from '@/components/team-chat'
 import { TeamView } from '@/components/team-view'
 import { monthKey } from '@/lib/dashboard'
@@ -292,6 +294,7 @@ export function TeamAdmin() {
 
   const member = members.find((item) => item.id === selected) ?? members.find((item) => item.active) ?? members[0]
   const unread = useTeamUnread(member?.id, 'admin')
+  const { reports, reload: reloadReports } = useTeamReports(member?.id)
   const own = member ? tasks.filter((task) => task.member_id === member.id) : []
   const ownPayments = member ? payments.filter((payment) => payment.member_id === member.id) : []
   const { pending, finished } = sortTasks(own)
@@ -324,6 +327,8 @@ export function TeamAdmin() {
       {member && batch && (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
           <div className="min-w-0 space-y-4">
+            {/* The mistakes he found in the texts, to correct them right here. */}
+            <TeamReports reports={reports} tasks={own} name={member.name.split(' ')[0]} onChanged={() => { reloadReports(); load() }} />
             {/* Whether he has the panel open now, and when he came in and left (only Vale sees it). */}
             <TeamPresence memberId={member.id} name={member.name.split(' ')[0]} />
             {/* The numbers in one compact strip: two per row on the phone, four in a row from a tablet. */}
@@ -358,7 +363,7 @@ export function TeamAdmin() {
                   // One line per CV with its state; tapping it unfolds the texts and the tools.
                   <ul className="mt-3 grid items-start gap-2 2xl:grid-cols-2">
                     {list.map((task) => (
-                      <TaskRow key={task.id} task={task} reported={progressShare(task)} action={<span className="flex shrink-0 flex-col items-end gap-1">{workMinutes(task) !== null && <span className="font-display text-[11px] font-bold text-ciruela">⏱ {formatMinutes(workMinutes(task)!)}</span>}{task.status === 'haciendo' && task.started_at && <span className="text-[11px] text-piedra">▶ {startedLabel(task.started_at)}</span>}<span className={`rounded-full px-2.5 py-0.5 font-display text-[11px] font-bold ${TASK_STATUS[task.status].tone}`}>{TASK_STATUS[task.status].label}</span></span>}>
+                      <TaskRow key={task.id} task={task} reported={progressShare(task)} tag={<ReportTag reports={reports.filter((report) => report.task_id === task.id)} />} action={<span className="flex shrink-0 flex-col items-end gap-1">{workMinutes(task) !== null && <span className="font-display text-[11px] font-bold text-ciruela">⏱ {formatMinutes(workMinutes(task)!)}</span>}{task.status === 'haciendo' && task.started_at && <span className="text-[11px] text-piedra">▶ {startedLabel(task.started_at)}</span>}<span className={`rounded-full px-2.5 py-0.5 font-display text-[11px] font-bold ${TASK_STATUS[task.status].tone}`}>{TASK_STATUS[task.status].label}</span></span>}>
                         <div className="space-y-3">
                           {task.status !== 'terminado' ? <TaskTexts task={task} /> : task.design_url ? <a href={task.design_url} target="_blank" rel="noreferrer" className="text-sm font-semibold text-rosa-deep hover:underline">Ver el diseño en Canva</a> : null}
                           <TaskNote task={task} onChanged={load} />

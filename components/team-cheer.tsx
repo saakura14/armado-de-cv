@@ -5,7 +5,7 @@ import { CheerCard, type Character } from '@/components/cheer-card'
 import { formatARS } from '@/lib/catalog'
 
 type Mood = { pending: number; today: number; month: number; count: number; size: number }
-export type CharacterId = 'freddie' | 'snake' | 'ezio' | 'neon'
+export type CharacterId = 'kenshin' | 'snake' | 'ezio' | 'neon'
 
 /**
  * "Ciudad Neón", a theme for a few days (Vale's idea, for the buzz of the big open-world crime game launched in
@@ -24,28 +24,34 @@ function syncNeon() {
       if (saved && saved !== 'neon') localStorage.setItem('acv-cheer-before-neon', saved)
       localStorage.setItem(STORAGE_KEY, 'neon')
     } else if (!neonOn() && saved === 'neon') {
-      localStorage.setItem(STORAGE_KEY, localStorage.getItem('acv-cheer-before-neon') ?? 'freddie')
+      localStorage.setItem(STORAGE_KEY, localStorage.getItem('acv-cheer-before-neon') ?? 'kenshin')
     }
   } catch { /* private mode */ }
 }
+/** Kenshin took Freddie's place (28/12): whoever had Freddie picked, or no one yet, starts with Kenshin. */
+function syncKenshin() {
+  try {
+    for (const key of [STORAGE_KEY, 'acv-cheer-before-neon']) if (localStorage.getItem(key) === 'freddie') localStorage.setItem(key, 'kenshin')
+  } catch { /* private mode */ }
+}
 // Before any card reads the saved character.
-if (typeof window !== 'undefined') syncNeon()
+if (typeof window !== 'undefined') { syncKenshin(); syncNeon() }
 
 /**
  * A character he likes cheers him up with phrases in its own style (written here, no song lyrics). The drawings are
  * original silhouettes, not photos or game art. Colors are fixed so the card looks the same in light and dark.
  */
 const CHARACTERS: Record<CharacterId, Character<Mood>> = {
-  freddie: {
-    name: '👑 Freddie', figure: <Figure id="freddie" />, card: 'bg-[radial-gradient(120%_90%_at_20%_0%,#5b2a86_0%,#2a1240_45%,#140a1f_100%)]',
-    accent: 'text-[#f6c945]', bar: 'bg-[linear-gradient(90deg,#f6c945,#ff8a3d,#ff4f7b)]', chip: 'bg-[#f6c945] text-[#2a1240]', bubble: 'bg-[#fff7dc] text-[#2a1240]',
+  kenshin: {
+    name: '⚔️ Kenshin', figure: <Figure id="kenshin" />, card: 'bg-[radial-gradient(120%_90%_at_20%_0%,#8f1f2f_0%,#4a1220_50%,#1f0a10_100%)]',
+    accent: 'text-[#ffc2b0]', bar: 'bg-[linear-gradient(90deg,#ffd1dc,#ff8f7a,#ff4f4f)]', chip: 'bg-[#ffe1e6] text-[#5a0f1c]', bubble: 'bg-[#fff4ef] text-[#4a1220]',
     lines: ({ pending, today, month }) => [
-      '¡Eeeeee-oh! 🎤 El público pide otro CV.',
-      'Darling, ese último diseño quedó de estadio. ✨',
-      'No sos una estrella de rock: sos una leyenda armando CVs. 👑',
-      today ? `${today} ${today === 1 ? 'CV' : 'CVs'} hoy y el estadio está de pie. ¡Bis!` : 'Se prenden las luces, sube el telón: arrancamos el show. 🎸',
-      pending ? `Quedan ${pending} en la lista de temas. ¡Uno más y saludás!` : 'Lista de temas completa. ¡Ovación de pie, darling! 👏',
-      month ? `Este mes ya juntaste ${formatARS(month)}. Eso es de estrella, darling. 💛` : 'Cada CV es un tema más del recital. ¡A darlo todo!',
+      'Espada sin filo, textos con filo: así se arma un buen CV. ⚔️',
+      '¿Oro? ¿Ya terminaste otro? Este servidor no te vio ni desenvainar. 😳',
+      pending ? `Hay ${pending} ${pending === 1 ? 'duelo' : 'duelos'} en el camino. De a uno y sin apuro, pero sin pausa.` : 'No quedan duelos. Este servidor se va a tomar un té. 🍵',
+      today ? `${today} ${today === 1 ? 'CV' : 'CVs'} hoy, cada uno de un solo corte. Qué técnica. 🌸` : 'El dojo está en silencio. Falta el primer corte del día.',
+      month ? `Este mes ya juntaste ${formatARS(month)}. Alcanza para arreglar el techo del dojo. 🏯` : 'Un samurái errante también empieza el mes con el primer paso.',
+      'Si un texto tiene un error, avisale a Vale. Hasta la mejor espada se afila. 🌸',
     ],
   },
   snake: {
@@ -94,7 +100,7 @@ function activeCharacters() {
 // Built once, so the card doesn't get a new list on every render.
 const ACTIVE_CHARACTERS = activeCharacters()
 
-/** Original silhouettes: a frontman with the mic stand up, a soldier with a bandana in his box, a hooded assassin, a guy in a flowered shirt at sunset. */
+/** Original silhouettes: a red-haired swordsman under the moon, a soldier with a bandana in his box, a hooded assassin, a guy in a flowered shirt at sunset. */
 function Figure({ id }: { id: CharacterId }) {
   if (id === 'neon') return (
     <svg viewBox="0 0 120 140" className="h-full w-full" aria-hidden>
@@ -120,25 +126,37 @@ function Figure({ id }: { id: CharacterId }) {
       <path d="M44 104 h40 l-4 32 h-11 l-5 -24 l-5 24 h-11 z" fill="#f4f1ea" />
     </svg>
   )
-  if (id === 'freddie') return (
+  if (id === 'kenshin') return (
     <svg viewBox="0 0 120 140" className="h-full w-full" aria-hidden>
-      <path d="M10 0 L50 140 L-20 140 Z" fill="#f6c945" opacity="0.14" />
-      <path d="M118 0 L140 140 L74 140 Z" fill="#ff4f7b" opacity="0.12" />
-      {/* Raised fist and half mic stand */}
-      <path d="M66 52 L84 22" stroke="#e9d7c2" strokeWidth="6" strokeLinecap="round" />
-      <circle cx="86" cy="18" r="6" fill="#e9d7c2" />
-      <path d="M40 58 L22 84" stroke="#9aa0a6" strokeWidth="3.5" strokeLinecap="round" />
-      <path d="M44 62 L34 74" stroke="#e9d7c2" strokeWidth="6" strokeLinecap="round" />
-      {/* Head with short hair and moustache */}
-      <circle cx="58" cy="36" r="11" fill="#e9d7c2" />
-      <path d="M47 36 q-1 -15 11 -15 q12 0 11 15 q-3 -8 -11 -8 q-8 0 -11 8 z" fill="#1d1418" />
-      <circle cx="54" cy="36" r="1.4" fill="#1d1418" /><circle cx="62" cy="36" r="1.4" fill="#1d1418" />
-      <path d="M52 41.5 q6 -3.5 12 0 q-6 2.5 -12 0 z" fill="#1d1418" stroke="#1d1418" strokeWidth="1.6" strokeLinejoin="round" />
-      {/* Yellow jacket, white trousers */}
-      <path d="M44 50 h28 l4 34 h-36 z" fill="#f6c945" />
-      <path d="M52 50 l6 12 l6 -12" fill="#fff" />
-      <path d="M42 84 h32 l-4 48 h-8 l-4 -34 l-4 34 h-8 z" fill="#f4f1ea" />
-      <path d="M38 134 h14 M62 134 h14" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+      {/* Full moon and a few petals */}
+      <circle cx="72" cy="42" r="38" fill="#ffd9c7" opacity="0.2" />
+      <path d="M14 26 q5 -6 9 0 q-4 6 -9 0 z M100 88 q5 -6 9 0 q-4 6 -9 0 z M18 78 q4 -5 8 0 q-4 5 -8 0 z M104 20 q4 -5 8 0 q-4 5 -8 0 z" fill="#ffb7c9" />
+      {/* Long ponytail in the wind, behind the body */}
+      <path d="M66 26 q24 0 30 22 q5 20 18 26 q-18 4 -27 -10 q-3 12 5 20 q-19 -5 -20 -28 z" fill="#b32d1c" />
+      {/* Sheathed sword at the waist */}
+      <path d="M36 88 L104 112" stroke="#8a5f6b" strokeWidth="5.5" strokeLinecap="round" />
+      <path d="M36 88 L20 82" stroke="#f1ece2" strokeWidth="5" strokeLinecap="round" />
+      <path d="M38 82 l-5 12" stroke="#d9a441" strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M54 48 h10 v14 h-10 z" fill="#e3bd9c" />
+      {/* White hakama */}
+      <path d="M42 90 h34 l12 44 h-26 l-3 -20 l-3 20 h-26 z" fill="#f4f1ea" />
+      <path d="M50 96 l-6 36 M68 96 l7 36" stroke="#d6cfc2" strokeWidth="1.8" />
+      {/* Red kimono with its collar and wide sleeves */}
+      <path d="M44 58 q15 -6 30 0 l5 34 h-40 z" fill="#c2283b" />
+      <path d="M44 58 q-13 8 -17 26 l13 5 l8 -14 z" fill="#a81f31" />
+      <path d="M74 58 q13 8 16 28 l-13 4 l-7 -16 z" fill="#a81f31" />
+      <path d="M52 56 l7 15 l8 -15" fill="#e9c7a8" />
+      <path d="M51 56 l9 18 M68 56 l-10 21" stroke="#fff4ef" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M40 88 h38 v5 h-38 z" fill="#fff4ef" />
+      {/* Hand on the hilt */}
+      <circle cx="30" cy="86" r="5" fill="#e9c7a8" />
+      {/* Head, bangs and the cross-shaped scar on the cheek */}
+      <circle cx="59" cy="39" r="14.5" fill="#efcfb0" />
+      <path d="M44 42 q-4 -23 15 -24 q19 0 16 24 q-1 -8 -6 -13 q-1 6 -5 9 q0 -6 -3 -9 q-3 7 -8 9 q1 -5 0 -8 q-6 4 -9 12 z" fill="#d23b24" />
+      <path d="M45 38 q-4 10 -1 20 q4 -6 4 -14 z M74 38 q4 10 2 19 q-5 -5 -5 -13 z" fill="#d23b24" />
+      <path d="M51.5 41.5 q2.5 -2 5 0 M62.5 41.5 q2.5 -2 5 0" stroke="#3a1a22" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <path d="M50 45.5 l5 4 M55 45 l-4.5 5" stroke="#b3202c" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M57.5 50 q2.5 1.8 5 0" stroke="#7a3a2c" strokeWidth="1.5" fill="none" strokeLinecap="round" />
     </svg>
   )
   if (id === 'snake') return (
@@ -181,7 +199,7 @@ export function TeamCheer(mood: Mood) {
 }
 
 const CELEBRATION: Record<CharacterId, { title: string; text: (count: number) => string }> = {
-  freddie: { title: '¡Eeeeee-oh!', text: (count) => `¡${count} CVs, darling! El estadio entero está de pie aplaudiéndote. ¡Sos una leyenda! 👑🎤` },
+  kenshin: { title: '¡Oro! ¡Lo lograste!', text: (count) => `${count} CVs y ni un solo atraso. Este servidor se inclina ante tu espada. El cobro te espera en el dojo. ⚔️🌸` },
   snake: { title: 'MISIÓN CUMPLIDA ★', text: (count) => `${count} objetivos completados sin que nadie te detecte. Rango: leyenda. ¿Te hice esperar, eh? Extracción con el cobro asegurada. 📦` },
   ezio: { title: 'Sincronización 100%', text: (count) => `${count} CVs completados. La Hermandad celebra tu trabajo: ¡salto de fe hacia tu cobro! 🦅` },
   neon: { title: '¡GOLPE MAESTRO!', text: (count) => `${count} CVs y ni una sirena. El botín del cobro ya es tuyo, socio. 🌴💸` },
@@ -210,9 +228,9 @@ export function TeamCelebration({ count, onClose }: { count: number; onClose: ()
   )
 }
 
-/** The character he picked on the cheering card (Freddie until he picks one). Follows the change right away. */
+/** The character he picked on the cheering card (Kenshin until he picks one). Follows the change right away. */
 export function useCheerCharacter() {
-  const [id, setId] = useState<CharacterId>('freddie')
+  const [id, setId] = useState<CharacterId>('kenshin')
   useEffect(() => {
     function read() { try { const saved = localStorage.getItem(STORAGE_KEY); if (saved && saved in ACTIVE_CHARACTERS) setId(saved as CharacterId) } catch { /* private mode */ } }
     read()
@@ -222,11 +240,11 @@ export function useCheerCharacter() {
   return id
 }
 
-/** An urgent CV, in the style of his character: the alert over Snake's head, the hidden blade, the first song of the show. */
+/** An urgent CV, in the style of his character: the alert over Snake's head, the hidden blade, Kenshin's duel. */
 const URGENT_MARK: Record<CharacterId, { icon: string; label: string }> = {
   snake: { icon: '❗', label: '¡Alerta!' },
   ezio: { icon: '🗡️', label: 'Objetivo prioritario' },
-  freddie: { icon: '🎤', label: 'Abre el show' },
+  kenshin: { icon: '⚔️', label: 'Duelo de hoy' },
   neon: { icon: '🚨', label: 'Te buscan' },
 }
 export function UrgentMark({ compact = false, short = false }: { compact?: boolean; short?: boolean }) {
@@ -240,12 +258,12 @@ export function UrgentMark({ compact = false, short = false }: { compact?: boole
 
 /** What his character says each time he finishes a CV (written here, in each one's style): a friendly "threat" about the next one, for a laugh. */
 const DONE_LINES: Record<CharacterId, string[]> = {
-  freddie: [
-    '¡Bravo, darling! Pero si el próximo llega tarde, te corto el micrófono en pleno estadio. 🎤',
-    'Fabuloso. Un atraso y les digo a mis gatos que fuiste vos el que se comió su comida. 🐈',
-    'Ovación de pie. Si el próximo se demora, te toca afinar mi piano durante toda la gira. 🎹',
-    'Divino, querido. Llegás tarde con el próximo y te mando a vender remeras a la salida del show. 👑',
-    'Gran tema. Ahora, si el siguiente se atrasa, el bigote te lo dejás vos. 😼',
+  kenshin: [
+    'Impecable. Pero si el próximo se atrasa, te toca lavar toda la ropa del dojo. 🧺',
+    'Un corte limpio. Un atraso y esta noche cocina Kaoru… y te lo comés todo. 🍚',
+    '¿Oro? ¿Ya está? Atrasate con el próximo y Sanosuke anota sus almuerzos a tu cuenta. 🐟',
+    'Este servidor juró no volver a pelear… pero de los atrasos no dijo nada. ⚔️',
+    'Bien hecho. Si el siguiente se demora, barrés los pétalos del patio. De a uno. 🌸',
   ],
   snake: [
     'Misión cumplida. Pero si el próximo llega tarde, el ❗ va a aparecer arriba de TU cabeza.',
@@ -270,14 +288,35 @@ const DONE_LINES: Record<CharacterId, string[]> = {
   ],
 }
 
-const BURST: Record<CharacterId, string> = { snake: '★', ezio: '🍂', freddie: '✨', neon: '💸' }
+const BURST: Record<CharacterId, string> = { snake: '★', ezio: '🍂', kenshin: '🌸', neon: '💸' }
 
-/** The message when he finishes a CV: his character's colors, a phrase of its own and how it went (his time, the next one). */
-export function FinishCheer({ text }: { text: string }) {
+/** What his character asks when he is about to report a mistake in a text, and what it says once it was sent. */
+const REPORT_LINES: Record<CharacterId, { ask: string; sent: string[] }> = {
+  kenshin: { ask: '¿Oro? ¿Algo no está bien en este texto? Contale a Vale y sigan el camino.', sent: ['Buen ojo. Ni un espadachín lo hubiera visto tan rápido. 🌸', 'Reportado de un solo corte. Este servidor confía en tu vista. ⚔️'] },
+  snake: { ask: '📡 Codec abierto. Describí la anomalía, la base escucha.', sent: ['❗ Anomalía transmitida. Buen trabajo de reconocimiento. 📡', 'Codec: la base recibió el reporte. Seguí en silencio. 📦'] },
+  ezio: { ask: 'La vista de águila encontró algo. ¿Qué viste, hermano?', sent: ['Nada se le escapa a tu vista de águila. La Hermandad ya está avisada. 🦅', 'Paloma mensajera en camino. Buen ojo, hermano. 🕊️'] },
+  neon: { ask: '¿Algo raro en el plan? Pasale el dato a Vale.', sent: ['Dato entregado, socio. Con ese ojo no nos agarra nadie. 😎'] },
+}
+
+/** On top of the report form: his character asking what he found. */
+export function ReportAsk() {
+  const id = useCheerCharacter()
+  const look = CHARACTERS[id]
+  return (
+    <div className={`relative flex items-end gap-2 overflow-hidden px-4 pt-3 text-white ${look.card}`}>
+      {look.overlay && <div className={`pointer-events-none absolute inset-0 ${look.overlay}`} />}
+      <div className="relative h-24 w-[4.5rem] shrink-0">{look.figure}</div>
+      <p className={`relative mb-5 flex-1 animate-[goal-in_0.5s_ease-out] rounded-2xl rounded-bl-sm px-3 py-2.5 text-sm font-bold leading-snug ${look.bubble}`}>{REPORT_LINES[id].ask}</p>
+    </div>
+  )
+}
+
+/** The message when he finishes a CV (or reports a mistake): his character's colors, a phrase of its own and how it went (his time, the next one). */
+export function FinishCheer({ text, moment = 'done' }: { text: string; moment?: 'done' | 'report' }) {
   const id = useCheerCharacter()
   const look = CHARACTERS[id]
   const [pick] = useState(() => Math.floor(Math.random() * 1000))
-  const lines = DONE_LINES[id]
+  const lines = moment === 'report' ? REPORT_LINES[id].sent : DONE_LINES[id]
   return (
     <div role="status" className={`fixed inset-x-4 top-[calc(1rem+env(safe-area-inset-top))] z-[60] mx-auto flex max-w-md animate-[goal-in_0.5s_ease-out] items-center gap-3 overflow-hidden rounded-3xl p-3 text-white shadow-2xl ${look.card}`}>
       {look.overlay && <div className={`pointer-events-none absolute inset-0 ${look.overlay}`} />}
@@ -300,22 +339,33 @@ export function neonUpdateMessage() {
   return neonOn() ? '🌴🎮 Hay una versión nueva del panel, con guiño a GTA 6. ¡Actualizá y mirá!' : undefined
 }
 
-/** Once, the first time he opens the panel with Ciudad Neón on: what's new and how to go back to his character. */
-export function NeonWelcome() {
+/** Once per device, the first time he opens the panel after a change: what's new, and trying the new character. Change NEWS_KEY for the next news. */
+const NEWS_KEY = 'acv-news-kenshin'
+export function PanelNews() {
   const [open, setOpen] = useState(false)
-  useEffect(() => { try { if (neonOn() && !localStorage.getItem('acv-neon-welcomed')) setOpen(true) } catch { /* private mode */ } }, [])
+  useEffect(() => { try { if (!localStorage.getItem(NEWS_KEY)) setOpen(true) } catch { /* private mode */ } }, [])
+  const current = useCheerCharacter()
   if (!open) return null
-  const look = CHARACTERS.neon
-  function close() { setOpen(false); try { localStorage.setItem('acv-neon-welcomed', '1') } catch { /* private mode */ } }
+  const look = CHARACTERS.kenshin
+  function close(pick: boolean) {
+    setOpen(false)
+    try { localStorage.setItem(NEWS_KEY, '1'); if (pick) localStorage.setItem(STORAGE_KEY, 'kenshin') } catch { /* private mode */ }
+    if (pick) window.dispatchEvent(new Event('acv-character'))
+  }
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#140726]/70 p-6 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Versión nueva del panel">
-      <div className={`relative w-full max-w-sm animate-[goal-in_0.5s_ease-out] overflow-hidden rounded-3xl p-5 text-center text-white shadow-2xl ${look.card}`}>
-        <p className={`font-display text-xs font-extrabold uppercase tracking-[0.25em] ${look.accent}`}>Versión nueva</p>
-        <p className="mt-1 font-display text-2xl font-extrabold">🌴 Ciudad Neón</p>
-        <div className="mx-auto mt-2 h-40 w-32 animate-[cheer-bounce_1.6s_ease-in-out_infinite] motion-reduce:animate-none">{look.figure}</div>
-        <p className={`mt-3 rounded-2xl px-4 py-3 text-sm font-bold leading-snug ${look.bubble}`}>Tu panel se vistió con guiño a GTA 6 hasta el 30/11: estrellas de búsqueda, golpes y botín. 😎</p>
-        <p className="mt-2 text-xs leading-snug text-white/85">Si extrañás a tu personaje, lo volvés a elegir en la tarjeta de ánimo.</p>
-        <button type="button" onClick={close} className={`mt-4 rounded-full px-8 py-3 font-display text-base font-extrabold shadow-lg ${look.chip}`}>¡A la calle! 🚗</button>
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#1f0a10]/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Novedades del panel">
+      <div className={`relative max-h-full w-full max-w-sm animate-[goal-in_0.5s_ease-out] overflow-y-auto rounded-3xl p-5 text-center text-white shadow-2xl ${look.card}`}>
+        <p className={`font-display text-xs font-extrabold uppercase tracking-[0.25em] ${look.accent}`}>Novedades del panel</p>
+        <p className="mt-1 font-display text-2xl font-extrabold">⚔️ Llegó Kenshin</p>
+        <div className="mx-auto mt-2 h-36 w-28 animate-[cheer-bounce_1.6s_ease-in-out_infinite] motion-reduce:animate-none">{look.figure}</div>
+        <ul className={`mt-3 space-y-2 rounded-2xl px-4 py-3 text-left text-sm font-semibold leading-snug ${look.bubble}`}>
+          <li>🌸 Reemplaza a Freddie, con su propio fondo y sus frases.</li>
+          <li>⚠️ ¿Encontraste un error en un CV? Ahora hay un botón <b>Reportar error</b>: le llega a Vale y te avisa cuando está corregido.</li>
+        </ul>
+        <div className="mt-4 grid gap-2">
+          <button type="button" onClick={() => close(true)} className={`rounded-full px-6 py-3 font-display text-base font-extrabold shadow-lg ${look.chip}`}>{current === 'kenshin' ? '¡Vamos! ⚔️' : 'Elegir a Kenshin'}</button>
+          {current !== 'kenshin' && <button type="button" onClick={() => close(false)} className="rounded-full bg-white/10 px-6 py-2.5 font-display text-sm font-bold text-white hover:bg-white/20">Me quedo con {CHARACTERS[current].name}</button>}
+        </div>
       </div>
     </div>
   )
