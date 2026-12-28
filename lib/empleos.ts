@@ -369,7 +369,7 @@ export const COMPANIES: Record<string, Company> = {
     name: 'Decathlon',
     legalName: 'Decathlon Argentina',
     logo: '/img/empresas/decathlon.png',
-    logoSize: [850, 98],
+    logoSize: [880, 170],
     source: { kind: 'hiringroom', portal: 'https://grupone.hiringroom.com', brand: 'decathlon' },
     portal: 'https://grupone.hiringroom.com/portal/decathlon/jobs',
     countText: 'búsquedas abiertas',
