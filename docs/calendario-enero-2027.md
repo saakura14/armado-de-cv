@@ -7,7 +7,7 @@ Propuesta del 27/12/2026. Carruseles a las 21 h, historias a las 13 h o a las 21
 | Día | Tema | Estado |
 |---|---|---|
 | Lun 28/12 | Decathlon: 4 búsquedas abiertas y plan de 20 tiendas | Programado |
-| Mié 30/12 | Tips para buscar trabajo en enero | Programado |
+| Mié 30/12 | Trabajo de temporada: 36 avisos por zona (armadodecv.com/temporada) | Programado |
 | Lun 4/1 | Marcas que llegan al país: H&M, Kiabi, Decathlon, JACK & JONES | Datos encontrados, falta producir |
 | Jue 7/1 | Trabajar en cruceros: requisitos y agencias | Falta verificar canales oficiales |
 | Lun 11/1 | Sin experiencia: quién toma en enero | Falta verificar |
