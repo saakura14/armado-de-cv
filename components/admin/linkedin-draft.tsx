@@ -9,9 +9,6 @@ import { errorMessage, supabase } from '@/lib/supabase'
 import { LINKEDIN_PACKS } from '@/lib/team'
 import { Button, Field, inputClass, useBackdropClose, useFlash } from './ui'
 
-/** The packs that include the LinkedIn profile (defined with the other pack lists in lib/team). */
-export { LINKEDIN_PACKS }
-
 export type LinkedInState = { order_item_id: string; status: 'pedido' | 'generando' | 'corregir' | 'listo' | 'error'; error: string | null }
 type Section = { label: string; text: string }
 type Draft = { source_text: string; target_job: string | null; files: string[]; status: LinkedInState['status']; sections: Section[] | null; error: string | null; feedback_files: string[] | null }
