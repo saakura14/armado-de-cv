@@ -259,8 +259,10 @@ export function OrdersAdmin({ initialFilter = 'hoy', initialSearch = '', onNewSa
 
   const buyerOf = (order: AdminOrder) => (order.user_id ? buyers[order.user_id] : undefined)
   const reasonOf = (order: AdminOrder) => (searching || stage === 'hoy' ? reasons.get(order.id) ?? todayReason(order, isNew(order)) : stage === 'textos' ? textsReason(order) : stage === 'prioridad' ? priorityReason(order) : null)
+  // With so few orders a column for the list would be empty: they go in a row on top and the open one takes the whole width.
+  const few = wide && listed.length <= 3
   const list = (items: AdminOrder[]) => (
-    <ul className="space-y-2">
+    <ul className={few ? 'grid grid-cols-2 gap-2 xl:grid-cols-3' : 'space-y-2'}>
       {items.map((order) => (
         <li key={order.id}>
           <OrderRow order={order} buyer={buyerOf(order)} fresh={isNew(order)} reason={reasonOf(order)} open={opened?.id === order.id}
@@ -307,8 +309,9 @@ export function OrdersAdmin({ initialFilter = 'hoy', initialSearch = '', onNewSa
       {!loading && !listed.length ? (
         <p className="acv-card mt-4 p-8 text-center text-sm text-piedra">{searching ? 'No encontré pedidos con esa búsqueda.' : stage === 'hoy' ? '¡Nada urgente hoy! Todo al día.' : stage === 'prioridad' ? 'No queda ningún CV sin empezar. 🎉' : 'No hay pedidos en esta etapa.'}</p>
       ) : (
-        <div className="mt-3 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(400px,1.05fr)] lg:items-start lg:gap-4">
-          <div>
+        <div className={`mt-3 ${few ? 'space-y-3' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(400px,1.05fr)] lg:items-start lg:gap-4'}`}>
+          {/* The only one found: its card already says it all. */}
+          <div className={few && searching && listed.length === 1 ? 'hidden' : ''}>
             {list(pageOrders)}
             {pages > 1 && <Pages current={current} pages={pages} shown={shown.length} onGo={goTo} />}
             {parked.length > 0 && (
@@ -320,8 +323,8 @@ export function OrdersAdmin({ initialFilter = 'hoy', initialSearch = '', onNewSa
             )}
           </div>
           {wide && opened && (
-            <aside aria-label="Pedido abierto" className="acv-detail sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[1.125rem]">
-              <OrderDetail key={opened.id} order={opened} buyer={buyerOf(opened)} onChanged={load} />
+            <aside aria-label="Pedido abierto" className={`acv-detail ${few ? 'relative' : 'sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[1.125rem]'}`}>
+              <OrderDetail key={opened.id} order={opened} buyer={buyerOf(opened)} roomy={few} onChanged={load} />
             </aside>
           )}
         </div>
