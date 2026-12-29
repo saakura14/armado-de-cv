@@ -1,13 +1,13 @@
 import { pendingSessions, type Order, type OrderStatus } from './orders'
 import { deliveryDeadline, hasExpress, nextDueText } from './dashboard'
-import { TEAM_PACKS } from './team'
+import { LINKEDIN_PACKS, TEAM_PACKS } from './team'
 import { oneForm, unseenForm } from './client-form'
 
 /**
  * The orders board, in the order Vale works: each order is in one work stage.
  * "Hoy", "Por prioridad" and "Nuevos" are views across stages (what needs her today, what nobody started yet, and web orders not opened yet).
  */
-export type Stage = 'hoy' | 'prioridad' | 'nuevos' | 'textos' | 'cobrar' | 'arrancar' | 'proceso' | 'revisar' | 'equipo' | 'esperando' | 'entregados' | 'archivo'
+export type Stage = 'hoy' | 'prioridad' | 'nuevos' | 'textos' | 'cobrar' | 'arrancar' | 'proceso' | 'revisar' | 'equipo' | 'esperando' | 'linkedin' | 'entregados' | 'archivo'
 export type WorkStage = Exclude<Stage, 'hoy' | 'prioridad' | 'nuevos' | 'textos'>
 
 export const STAGES: { id: Stage; label: string; hint: string }[] = [
@@ -21,6 +21,7 @@ export const STAGES: { id: Stage; label: string; hint: string }[] = [
   { id: 'revisar', label: 'Listos del equipo', hint: 'El equipo ya los terminó: revisalos y entregalos.' },
   { id: 'equipo', label: 'En el equipo', hint: 'Los está armando el equipo. Cuando los termina pasan solos a "Listos del equipo".' },
   { id: 'esperando', label: 'Esperando al cliente', hint: 'El plazo está en pausa hasta que el cliente responda.' },
+  { id: 'linkedin', label: 'Falta LinkedIn', hint: 'El CV ya está entregado (el plazo no corre) y falta el perfil de LinkedIn. Primero los que esperan hace más.' },
   { id: 'entregados', label: 'Entregados', hint: 'Entregados en los últimos 7 días.' },
   { id: 'archivo', label: 'Archivo', hint: 'Entregados anteriores, cancelados y pedidos de prueba.' },
 ]
@@ -50,16 +51,20 @@ export function teamState(order: Order): TeamState {
   return tasks.some((task) => task.status !== 'terminado') ? 'working' : 'done'
 }
 
+/** CV and LinkedIn in the same order (Premium, or a pack plus the LinkedIn profile): the CV can be delivered first. */
+export const cvWithLinkedIn = (order: Order) => order.order_items.some((item) => LINKEDIN_PACKS.includes(item.product_id)) && order.order_items.some((item) => TEAM_PACKS.includes(item.product_id))
+/** CV delivered, LinkedIn still to do: it isn't finished. */
+export const missesLinkedIn = (order: Order) => order.status === 'delivered' && Boolean(order.linkedin_pending)
+
 /** The work stage an order is in right now. */
 export function stageOf(order: Order, now = Date.now()): WorkStage {
   if (order.status === 'cancelled' || isTest(order)) return 'archivo'
   // E-books unlocked on upload still need the transfer checked: that is collecting money.
   if (order.payment_check === 'pending' || order.status === 'pending_payment' || order.status === 'payment_review') return 'cobrar'
+  if (missesLinkedIn(order)) return 'linkedin'
   if (order.status === 'delivered') {
     // CV delivered but the session is still ahead: it stays in sight until the session is done.
     if (pendingSessions(order).length > 0) return 'entregados'
-    // Same with the LinkedIn profile still to do.
-    if (order.linkedin_pending) return 'entregados'
     const at = new Date(order.delivered_at ?? order.paid_at ?? order.created_at).getTime()
     return now - at <= WEEK ? 'entregados' : 'archivo'
   }
@@ -108,7 +113,7 @@ export function todayReason(order: Order, unseen: boolean, now = new Date()): Re
   }
   if (order.status === 'paid') return { label: 'Para arrancar', tone: 'arena', rank: 5 }
   if (order.status === 'delivered' && pendingSessions(order).some((session) => session.status === 'to_schedule')) return { label: 'Agendar la asesoría', tone: 'arena', rank: 5 }
-  if (order.status === 'delivered' && order.linkedin_pending) return { label: 'Falta el LinkedIn', tone: 'arena', rank: 5 }
+  if (missesLinkedIn(order)) return { label: 'Falta el LinkedIn', tone: 'arena', rank: 5 }
   if (order.status === 'pending_payment' && now.getTime() - new Date(order.created_at).getTime() > 24 * 60 * 60 * 1000) return { label: 'Recordar el pago', tone: 'arena', rank: 6 }
   return null
 }
@@ -169,13 +174,14 @@ export function sortForStage(stage: Stage, orders: Order[], reasons: Map<string,
     case 'cobrar': return list.sort((a, b) => Number(b.status === 'payment_review' || b.payment_check === 'pending') - Number(a.status === 'payment_review' || a.payment_check === 'pending') || time(a.created_at) - time(b.created_at))
     case 'arrancar': case 'proceso': case 'revisar': case 'equipo': return list.sort((a, b) => dueTime(a) - dueTime(b) || time(a.paid_at) - time(b.paid_at))
     case 'esperando': return list.sort((a, b) => time(a.waiting_since ?? a.paid_at) - time(b.waiting_since ?? b.paid_at))
+    case 'linkedin': return list.sort((a, b) => time(a.delivered_at) - time(b.delivered_at))
     case 'entregados': return list.sort((a, b) => time(b.delivered_at ?? b.paid_at) - time(a.delivered_at ?? a.paid_at))
     default: return list.sort((a, b) => time(b.created_at) - time(a.created_at))
   }
 }
 
 /** What dragging a card onto a stage does; null when that move has to be done from the card. */
-export type Move = { kind: 'status'; status: OrderStatus; confirm?: string } | { kind: 'waiting'; waiting: boolean }
+export type Move = { kind: 'status'; status: OrderStatus; confirm?: 'paid' | 'linkedin' } | { kind: 'waiting'; waiting: boolean } | { kind: 'linkedin'; pending: boolean }
 export function moveTo(order: Order, target: Stage): Move | null {
   const from = stageOf(order)
   if (from === target) return null
@@ -184,6 +190,8 @@ export function moveTo(order: Order, target: Stage): Move | null {
   if (target === 'proceso' && from === 'esperando') return { kind: 'waiting', waiting: false }
   const working = from === 'arrancar' || from === 'proceso' || from === 'revisar' || from === 'equipo'
   if (target === 'esperando' && working && hasDeadline(order)) return { kind: 'waiting', waiting: true }
-  if (target === 'entregados' && (working || from === 'esperando')) return { kind: 'status', status: 'delivered' }
+  if (target === 'linkedin' && cvWithLinkedIn(order) && (working || from === 'esperando' || order.status === 'delivered')) return { kind: 'linkedin', pending: true }
+  if (target === 'entregados' && from === 'linkedin') return { kind: 'linkedin', pending: false }
+  if (target === 'entregados' && (working || from === 'esperando')) return { kind: 'status', status: 'delivered', confirm: cvWithLinkedIn(order) ? 'linkedin' : undefined }
   return null
 }

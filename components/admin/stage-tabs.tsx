@@ -8,7 +8,7 @@ const SHORT: Partial<Record<Stage, string>> = { prioridad: 'Prioridad', textos: 
 
 /**
  * The board of Pedidos: on top what needs attention, below every stage in the order of the work with how many orders
- * it has. All of them are always in sight (four per row on the phone), and an order can be dropped on one.
+ * it has. All of them are always in sight (three per row on the phone), and an order can be dropped on one.
  */
 export function StageTabs({ tabs, stage, over, canDrop, onPick, onOver, onDrop }: {
   tabs: StageTab[]; stage: Stage; over: Stage | null
@@ -35,7 +35,7 @@ export function StageTabs({ tabs, stage, over, canDrop, onPick, onOver, onDrop }
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-4 gap-1 p-1.5 lg:grid-cols-8">
+      <div className="grid grid-cols-3 gap-1 p-1.5 lg:grid-cols-9">
         {stages.map(({ id, label, count }) => (
           <button key={id} {...shared(id)} className={`flex min-h-14 flex-col items-center rounded-xl px-1 py-1.5 text-center font-display transition-colors ${look(id)}`}>
             <span className={`text-lg font-extrabold leading-tight ${stage === id || over === id ? '' : count ? 'text-rosa-deep' : 'text-piedra/60'}`}>{count}</span>

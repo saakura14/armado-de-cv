@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, Hourglass, Link2, RefreshCw } from 'lucide-react'
 import { formatARS } from '@/lib/catalog'
 import { deliveryDeadline, nextDueText, teamDueOn } from '@/lib/dashboard'
-import { STAGES, kindsOf, moveTo, needsTexts, notStarted, priorityReason, sortForStage, stageOf, textsReason, toStage, todayReason, type Kind, type LegacyFilter, type Reason, type Stage } from '@/lib/order-stages'
+import { STAGES, kindsOf, missesLinkedIn, moveTo, needsTexts, notStarted, priorityReason, sortForStage, stageOf, textsReason, toStage, todayReason, type Kind, type LegacyFilter, type Reason, type Stage } from '@/lib/order-stages'
 import { stepShare } from '@/lib/order-steps'
 import { ORDER_SELECT, STATUS } from '@/lib/orders'
 import { errorMessage, supabase } from '@/lib/supabase'
@@ -27,6 +27,7 @@ const REASON_TONE: Record<Reason['tone'], string> = { rojo: 'bg-rosa-deep text-w
 /** What the row says on the right: why it is in this stage, when it is due, or its status. */
 function rowChip(order: AdminOrder, reason?: Reason | null) {
   if (reason) return { label: reason.label, tone: REASON_TONE[reason.tone] }
+  if (missesLinkedIn(order)) return { label: 'Falta LinkedIn', tone: REASON_TONE.arena }
   const working = order.status === 'paid' || order.status === 'in_progress'
   if (!working || !order.order_items.some((item) => item.products?.delivery === 'service')) return { label: STATUS[order.status].label, tone: STATUS[order.status].tone }
   if (order.waiting_since) return { label: 'Espera al cliente', tone: 'bg-arena text-piedra' }
@@ -248,12 +249,15 @@ export function OrdersAdmin({ initialFilter = 'hoy', initialSearch = '', onNewSa
       return
     }
     if (move.kind === 'status' && move.confirm === 'paid' && !window.confirm(`¿Ya te llegó el pago de ${formatARS(order.total)} del pedido #${order.number}?`)) return
+    if (move.kind === 'status' && move.confirm === 'linkedin' && !window.confirm(`El pedido #${order.number} lleva LinkedIn. ¿Ya lo entregaste también?\n\nSi todavía falta, cancelá y arrastralo a "Falta LinkedIn".`)) return
     const { error: moveError } = move.kind === 'status'
       ? await supabase.rpc('admin_set_order_status', { p_order: order.id, p_status: move.status, p_note: null })
+      : move.kind === 'linkedin'
+      ? await supabase.rpc('admin_set_linkedin_pending', { p_order: order.id, p_pending: move.pending })
       : await supabase.rpc('admin_set_waiting', { p_order: order.id, p_waiting: move.waiting })
     if (moveError) { flash.show('error', errorMessage(moveError)); return }
     flash.show('ok', `Pedido #${order.number} pasado a "${label}".`)
-    if (move.kind === 'status' && move.status === 'delivered') celebrate(`¡El pedido #${order.number} está entregado! 🎉`)
+    if ((move.kind === 'status' && move.status === 'delivered') || (move.kind === 'linkedin' && !move.pending)) celebrate(`¡El pedido #${order.number} está entregado! 🎉`)
     load()
   }
 
