@@ -70,7 +70,7 @@ export function MetaAlert({ onOpen }: { onOpen: () => void }) {
   return (
     <div role="alert" className="mb-4 space-y-2">
       {warnings.map((warning) => (
-        <div key={warning.text} className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-4 py-3 text-sm shadow-sm ${warning.tone === 'red' ? 'bg-rosa-deep text-white' : 'bg-[#e0a43a] text-ciruela'}`}>
+        <div key={warning.text} className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-4 py-3 text-sm shadow-sm ${warning.tone === 'red' ? 'bg-rosa-deep text-white' : 'bg-[#e0a43a] text-[#33202a]'}`}>
           <AlertTriangle className="h-5 w-5 shrink-0" />
           <p className="min-w-0 flex-1 font-semibold">{warning.text}</p>
           <span className="flex gap-2">

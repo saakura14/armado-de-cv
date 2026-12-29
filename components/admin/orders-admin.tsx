@@ -289,7 +289,7 @@ export function OrdersAdmin({ initialFilter = 'hoy', initialSearch = '', onNewSa
       ) : (
         <>
           {/* Stages in the order of the work. On the phone it is one swipeable row; cards can be dropped on a stage on a computer. */}
-          <div role="tablist" aria-label="Etapas de los pedidos" className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+          <div role="tablist" aria-label="Etapas de los pedidos" className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
             {visibleStages.map((item) => {
               // Texts waiting for the client can't be written yet: they don't count.
               const count = item.id === 'textos' ? byStage.textos.filter((order) => !order.waiting_since).length : byStage[item.id].length
@@ -307,13 +307,12 @@ export function OrdersAdmin({ initialFilter = 'hoy', initialSearch = '', onNewSa
               )
             })}
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
+          <div className="mt-2 flex flex-wrap items-center gap-2 lg:mt-3">
+            <div className="order-last min-w-0 basis-full lg:order-none lg:flex-1 lg:basis-0"><CharacterPeek line={wide ? `${stageInfo.hint} Para mover un pedido de etapa, arrastralo hasta el botón de arriba.` : stageInfo.hint} /></div>
             <select value={kind} onChange={(event) => setKind(event.target.value as Kind | 'todos')} aria-label="Producto" className={filterSelect}>{KINDS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select>
             <select value={channel} onChange={(event) => setChannel(event.target.value as 'todos' | 'web' | 'whatsapp')} aria-label="Canal" className={filterSelect}>{CHANNELS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select>
             {(kind !== 'todos' || channel !== 'todos') && <button type="button" onClick={() => { setKind('todos'); setChannel('todos') }} className="text-xs font-semibold text-rosa-deep hover:underline">Quitar filtros</button>}
           </div>
-          <div className="mt-3"><CharacterPeek line={stageInfo.hint} /></div>
-          <p className="mt-2 hidden text-xs text-piedra lg:block">Para cambiar un pedido de etapa, arrastralo hasta el botón de arriba.</p>
         </>
       )}
 

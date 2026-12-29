@@ -126,7 +126,7 @@ export function OpenForms({ onNewSale, onAttached }: { onNewSale: (sale: FormSal
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h2 id="open-forms-title" className="flex items-center gap-1.5 font-display text-sm font-bold text-ciruela"><ClipboardList className="h-4 w-4 text-rosa" />{sent.length ? `Datos recibidos sin pedido (${sent.length})` : 'Link para pedir los datos'}</h2>
-          <p className="text-xs text-piedra">armadodecv.com/datos · el mismo para todos, sin cargar el pedido antes</p>
+          <p className="text-xs text-piedra">armadodecv.com/datos<span className="hidden sm:inline"> · el mismo para todos, sin cargar el pedido antes</span></p>
         </div>
         <button type="button" onClick={copyLink} className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-ciruela px-4 font-display text-xs font-bold text-white hover:bg-rosa"><Copy className="h-3.5 w-3.5" />Copiar link</button>
       </div>

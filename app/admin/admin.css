@@ -105,3 +105,6 @@
 
 /* The open order beside the list: its windows go over the menu and the bars. */
 .acv-detail:has([role='dialog']) { z-index: 60; }
+
+/* At night the backdrop of the windows is dark, not fuchsia. */
+:root[data-theme='dark'] .acv-admin [role='dialog'][class*='bg-ciruela/'] { background-color: rgb(20 8 16 / 0.72); }
