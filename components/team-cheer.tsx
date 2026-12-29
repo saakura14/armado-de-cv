@@ -113,7 +113,6 @@ function Figure({ id }: { id: CharacterId }) {
   )
   return (
     <svg viewBox="0 0 120 140" className="h-full w-full" aria-hidden>
-      <path d="M0 140 V110 h16 v-10 h14 v40 M86 140 V104 h14 v-14 h20 V140 Z" fill="#000" opacity="0.5" />
       {/* Hooded assassin with a red sash */}
       <path d="M60 24 l-16 22 q-4 18 4 26 l-12 62 h48 l-12 -62 q8 -8 4 -26 z" fill="#ece7dc" />
       <path d="M60 30 l-10 16 q0 12 10 16 q10 -4 10 -16 z" fill="#1a1a1c" />
