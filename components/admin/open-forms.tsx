@@ -62,7 +62,7 @@ export function OpenForms({ onNewSale, onAttached }: { onNewSale: (sale: FormSal
   const flash = useFlash()
 
   const load = useCallback(() => {
-    supabase.from('open_forms').select('token, pack, answers, files, photo, receipt, submitted_at, seen_at, updated_at, created_at')
+    supabase.from('open_forms').select('token, pack, answers, files, photo, receipt, submitted_at, seen_at, updated_at, created_at, terms_at, terms_text')
       .is('order_id', null).is('archived_at', null).not('updated_at', 'is', null)
       .order('updated_at', { ascending: false }).limit(60)
       .then(({ data }) => setForms((data as OpenForm[] | null) ?? []))

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Camera, Check, ChevronDown, Copy, ExternalLink, Eye, EyeOff, FileText, Loader2, Pencil, Plus, Receipt, RotateCcw, Trash2, Upload } from 'lucide-react'
-import { DataForm, PackPicker, UploadSlot } from '@/components/data-form'
+import { DataForm, PackPicker, TermsCheck, UploadSlot, formCard } from '@/components/data-form'
 import { FIXED_FORM_URL, FORM_PACKS, looseNeeds } from '@/lib/client-form'
 import { LOCKED, ORIGINAL, SECTIONS, isOwn, readSetup, sameSetup, type Block, type BlockId, type FormNeeds, type FormSetup, type Question, type QuestionId, type SectionId } from '@/lib/form-setup'
 import { errorMessage, supabase } from '@/lib/supabase'
@@ -17,15 +17,16 @@ const WHEN: { id: keyof FormNeeds | ''; label: string }[] = [
 ]
 const SECTION_NAME: Record<SectionId, string> = { contacto: 'Contacto', perfil: 'Qué busca', experiencia: 'Recorrido', pack: 'Según el pack' }
 
-type Part = 'inicio' | 'bienvenida' | SectionId | 'archivos'
+type Part = 'inicio' | 'bienvenida' | 'condiciones' | SectionId | 'archivos'
 const PARTS: { id: Part; label: string }[] = [
   { id: 'inicio', label: 'Primera pantalla' },
   { id: 'bienvenida', label: 'Saludo y CV actual' },
+  { id: 'condiciones', label: 'Condiciones del servicio' },
   ...SECTIONS.map((id) => ({ id, label: SECTION_NAME[id] })),
   { id: 'archivos', label: 'Foto y comprobante' },
 ]
 /** Where the preview goes when a part is opened. */
-const PREVIEW_BLOCK: Record<Part, string> = { inicio: 'inicio', bienvenida: 'bienvenida', contacto: 'contacto', perfil: 'perfil', experiencia: 'experiencia', pack: 'pack', archivos: 'foto' }
+const PREVIEW_BLOCK: Record<Part, string> = { inicio: 'inicio', bienvenida: 'bienvenida', condiciones: 'condiciones', contacto: 'contacto', perfil: 'perfil', experiencia: 'experiencia', pack: 'pack', archivos: 'foto' }
 
 /**
  * Panel → Formulario: the questions and texts of armadodecv.com/datos. What Vale changes is kept as a draft while she
@@ -101,7 +102,7 @@ export function FormAdmin() {
     <div key={id} className="space-y-2.5">
       {name && <p className="font-display text-sm font-bold text-ink">{name}</p>}
       {id !== 'bienvenida' && <Field label="Título"><input value={draft.blocks[id].title} onChange={(event) => setBlock(id, { title: event.target.value })} placeholder={ORIGINAL.blocks[id].title} maxLength={120} className={inputClass} /></Field>}
-      <Field label="Texto"><textarea value={draft.blocks[id].text} onChange={(event) => setBlock(id, { text: event.target.value })} rows={3} maxLength={1200} className={inputClass} /></Field>
+      <Field label={id === 'condiciones' ? 'Condiciones (una por renglón)' : 'Texto'}><textarea value={draft.blocks[id].text} onChange={(event) => setBlock(id, { text: event.target.value })} rows={id === 'condiciones' ? 12 : 3} maxLength={id === 'condiciones' ? 4000 : 1200} className={inputClass} /></Field>
     </div>
   )
 
@@ -143,6 +144,7 @@ export function FormAdmin() {
                       </div>
                     </>}
                     {id === 'bienvenida' && <>{blockFields('bienvenida', 'Saludo (arriba dice "¡Hola!" y el nombre)')}{blockFields('cv', 'Si ya tiene un CV')}</>}
+                    {id === 'condiciones' && <>{blockFields('condiciones')}<p className="text-xs leading-relaxed text-piedra">Para enviar sus datos tienen que marcar que las aceptan, junto con los términos de la web. En cada pedido queda la fecha y el texto que aceptaron, aunque después lo cambies.</p></>}
                     {id === 'archivos' && <>{blockFields('foto', 'Foto para el CV')}{blockFields('comprobante', 'Comprobante de pago')}</>}
                     {section && <>
                       {blockFields(section)}
@@ -265,14 +267,15 @@ function Preview({ setup, focus, className }: { setup: FormSetup; focus: string;
       </label>
       <div ref={box} className="acv-site h-[calc(100dvh-11rem)] overflow-y-auto overscroll-contain rounded-[28px] border-4 border-[#33202a] bg-blanco lg:h-[calc(100dvh-5rem)]">
         <div inert className="space-y-4 bg-arena/40 p-3">
-          {start ? <PackPicker setup={setup} /> : (
+          {start ? <PackPicker setup={setup} /> : <>
             <DataForm setup={setup} needs={looseNeeds(pack === 'no-se' ? null : pack)} eyebrow={pack === 'no-se' ? 'Tus datos' : `Tus datos · ${name}`} firstName="" answers={{}} loose
               uploads={{
                 cv: <UploadSlot icon={FileText} button={Upload} files={[]} label="Subir mi CV" multiple />,
                 photo: <UploadSlot icon={Camera} files={[]} label="Subir mi foto" />,
                 receipt: <UploadSlot icon={Receipt} files={[]} label="Subir el comprobante" />,
               }} />
-          )}
+            <div className={formCard}><TermsCheck setup={setup} /></div>
+          </>}
         </div>
       </div>
     </aside>

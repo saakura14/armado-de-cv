@@ -14,6 +14,9 @@ export type ClientForm = {
   photo: string | null
   /** The payment receipt, when they came from the fixed link (armadodecv.com/datos). */
   receipt?: string | null
+  /** When they accepted the conditions of the service, and the text they had on screen. */
+  terms_at?: string | null
+  terms_text?: string | null
   submitted_at: string | null
   seen_at?: string | null
   updated_at?: string | null

@@ -9,7 +9,7 @@ import { sourceLabel } from '@/lib/source-files'
 import { errorMessage, supabase } from '@/lib/supabase'
 import { Button, useBackdropClose, useFlash } from './ui'
 
-type FormContentData = Pick<ClientForm, 'answers' | 'files' | 'photo' | 'receipt'>
+type FormContentData = Pick<ClientForm, 'answers' | 'files' | 'photo' | 'receipt' | 'terms_at' | 'terms_text'>
 
 /** The customer's files and answers, as Vale reads them (on an order's form and on the ones still without an order). */
 export function FormContent({ form, needs, setup, onOpen }: { form: FormContentData; needs: FormNeeds; setup: FormSetup; onOpen: (path: string) => void }) {
@@ -32,6 +32,12 @@ export function FormContent({ form, needs, setup, onOpen }: { form: FormContentD
           <p className="mt-1 select-text whitespace-pre-wrap rounded-2xl border border-line bg-white px-4 py-3 text-sm leading-relaxed text-ink">{form.answers[question.id]}</p>
         </section>
       ))}
+      {form.terms_at && (
+        <details className="rounded-2xl border border-line bg-white px-4 py-3 text-sm text-ink">
+          <summary className="cursor-pointer font-semibold">Aceptó las condiciones el {formatDate(form.terms_at, true)}</summary>
+          <p className="mt-2 select-text whitespace-pre-wrap text-xs leading-relaxed text-piedra">{form.terms_text}</p>
+        </details>
+      )}
       {!answered.length && !form.files.length && <p className="text-sm text-piedra">Todavía no completó nada.</p>}
     </>
   )
@@ -56,7 +62,7 @@ function ClientFormDialog({ order, firstName, onClose, onSeen }: { order: Order;
   seen.current = onSeen
 
   useEffect(() => {
-    supabase.from('client_forms').select('token, answers, files, photo, receipt, submitted_at, seen_at, updated_at').eq('order_id', order.id).maybeSingle().then(async ({ data }) => {
+    supabase.from('client_forms').select('token, answers, files, photo, receipt, submitted_at, seen_at, updated_at, terms_at, terms_text').eq('order_id', order.id).maybeSingle().then(async ({ data }) => {
       const row = data as ClientForm | null
       setForm(row)
       // Opening it is reading it: it leaves "Hoy" until the customer sends it again.
