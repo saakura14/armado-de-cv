@@ -318,6 +318,7 @@ components/
   visit-tracker.tsx       Visitas, pasos del embudo y origen (anuncio/web)
   team-view.tsx           Pantalla del equipo (también "Ver como él")
   team-hero.tsx team-scene.ts team.css  Saludo, paisajes y colores de cada personaje del equipo
+  payment-history.tsx     Pagos y adelantos del equipo en secciones con su total (los dos paneles)
   team-cheer.tsx team-theme.tsx  Personajes del equipo: figuras, frases, festejos y línea de estado
   team-task-card.tsx      CV del equipo: textos por sección, copiar, modo trabajo
   team-chat.tsx           Chat Vale ↔ equipo (burbuja, ventana, no leídos)
