@@ -11,7 +11,9 @@ export const PANEL_THEMES: Record<CharacterId, { font: string; groups: [urgent: 
   snake: { font: 'font-mono', groups: ['❗ Alerta · primero estos', 'En la zona'], empty: 'Zona despejada: no hay CVs. Cuando Vale te pase uno, te llega por codec (un aviso).' },
   ezio: { font: 'font-display', groups: ['🗡️ Objetivos prioritarios', 'Próximos objetivos'], empty: 'Ningún objetivo a la vista. Cuando Vale te pase un CV, te llega un aviso.' },
   kenshin: { font: 'font-display', groups: ['⚔️ Duelo de hoy · primero estos', 'El camino sigue'], empty: 'El dojo está en paz: no hay CVs. Cuando Vale te pase uno, te llega un aviso.' },
+  musgo: { font: 'font-display', groups: ['🏮 Farol rojo · primero estos', 'Brotes en el claro'], empty: 'El claro está tranquilo: no hay CVs. Cuando Vale te pase uno, te llega un aviso.' },
 }
+const STRIP_ICON = { ezio: '👁️', kenshin: '⚔️', musgo: '🏮' }
 
 /** Snake's radar: a dot for each CV in the list, red for the urgent ones. */
 function Radar({ urgent, others }: { urgent: number; others: number }) {
@@ -41,10 +43,11 @@ export function ThemeStrip({ id, urgent, pending }: { id: CharacterId; urgent: T
   let text: string
   if (id === 'snake') text = pending.length ? `Radar: ${urgent.length ? `${urgent.length} ${urgent.length === 1 ? 'urgente' : 'urgentes'} · ` : ''}${others} en la zona.${first ? ` Objetivo: ${first.client_name} #${first.order_number}.` : ''}` : 'Radar limpio. Sin CVs en la zona.'
   else if (id === 'ezio') text = urgent.length ? `Vista de águila: ${urgent.length === 1 ? 'el urgente brilla' : `los ${urgent.length} urgentes brillan`}, el resto espera. Empezá por ${first!.client_name}.` : pending.length ? `Sin objetivos urgentes. Seguí en orden: ${first!.client_name} primero.` : 'La Hermandad descansa: no hay CVs pendientes.'
+  else if (id === 'musgo') text = pending.length ? `${pending.length === 1 ? 'Un brote' : `${pending.length} brotes`} en el claro${urgent.length ? `, ${urgent.length} con farol rojo` : ''}. Empezá por ${first!.client_name}.` : 'El bosque descansa: no hay CVs pendientes. 🍄'
   else text = pending.length ? `${pending.length === 1 ? 'Un duelo' : `${pending.length} duelos`} en el camino${urgent.length ? `, ${urgent.length} ${urgent.length === 1 ? 'urgente' : 'urgentes'}` : ''}. Desenvainá con ${first!.client_name}.` : 'El dojo está en paz: no hay CVs pendientes. 🍵'
   return (
     <div className={`acv-card mt-3 flex items-center gap-3 px-3 py-2 text-[13px] font-semibold leading-snug text-ink ${id === 'snake' ? 'font-mono' : ''}`}>
-      {id === 'snake' ? <Radar urgent={urgent.length} others={others} /> : <span aria-hidden className="text-2xl">{id === 'ezio' ? '👁️' : '⚔️'}</span>}
+      {id === 'snake' ? <Radar urgent={urgent.length} others={others} /> : <span aria-hidden className="text-2xl">{STRIP_ICON[id]}</span>}
       <p className="min-w-0 flex-1">{text}</p>
     </div>
   )

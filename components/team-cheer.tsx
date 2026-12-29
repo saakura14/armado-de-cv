@@ -1,10 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { MusgoFigure } from '@/components/scenes/musgo'
 import { formatARS } from '@/lib/catalog'
 import { useSaved } from '@/lib/use-saved'
 
-export type CharacterId = 'kenshin' | 'snake' | 'ezio'
+export type CharacterId = 'kenshin' | 'snake' | 'ezio' | 'musgo'
 /** His numbers, for the phrases: CVs to do, finished today, earned this month and how close the next payment is. */
 export type Mood = { pending: number; today: number; month: number; count: number; size: number }
 
@@ -57,11 +58,22 @@ export const CHARACTERS: Record<CharacterId, {
       month ? `Florines del mes: ${formatARS(month)}. La Hermandad está orgullosa. 💰` : 'De techo en techo, CV a CV.',
     ],
   },
+  musgo: {
+    name: '🌿 Musgo', figure: <MusgoFigure />, card: 'bg-[radial-gradient(120%_90%_at_20%_0%,#1c8a83_0%,#0f5054_50%,#08292d_100%)]',
+    accent: 'text-[#ffd976]', chip: 'bg-[#ffd976] text-[#123b3e]', bubble: 'bg-[#f3fbf4] text-[#123b3e]',
+    lines: ({ pending, today, month }) => [
+      'Prendí el farol para que no pierdas ni un renglón. 🏮',
+      pending ? `${pending === 1 ? 'Brotó 1 CV' : `Brotaron ${pending} CVs`} en el claro. Se cosechan de a uno. 🌱` : 'El claro está vacío y prolijo. Hora de una siesta bajo el hongo. 🍄',
+      today ? `Hoy ya ${today === 1 ? 'floreció 1 CV' : `florecieron ${today} CVs`}. El bosque huele bien. 🌼` : 'Todavía no floreció ninguno hoy. Regá el primero.',
+      'Despacito también se llega: preguntale a cualquier helecho. 🌿',
+      month ? `Este mes guardaste ${formatARS(month)} en el tronco hueco. No le digas a las ardillas. 🐿️` : 'El tronco hueco espera el primer ahorro del mes.',
+    ],
+  },
 }
 export const CHARACTER_IDS = Object.keys(CHARACTERS) as CharacterId[]
 
 /** Original silhouettes: a red-haired swordsman under the moon, a soldier with a bandana in his box, a hooded assassin. */
-function Figure({ id }: { id: CharacterId }) {
+function Figure({ id }: { id: Exclude<CharacterId, 'musgo'> }) {
   if (id === 'kenshin') return (
     <svg viewBox="0 0 120 140" className="h-full w-full" aria-hidden>
       {/* Full moon and a few petals */}
@@ -129,6 +141,7 @@ const CELEBRATION: Record<CharacterId, { title: string; text: (count: number) =>
   kenshin: { title: '¡Oro! ¡Lo lograste!', text: (count) => `¡${count} CVs, cada uno de un corte limpio! Este servidor se inclina ante tu espada. El cobro te espera en el dojo. ⚔️🌸` },
   snake: { title: 'MISIÓN CUMPLIDA ★', text: (count) => `${count} objetivos completados sin que nadie te detecte. Rango: leyenda. ¿Te hice esperar, eh? Extracción con el cobro asegurada. 📦` },
   ezio: { title: 'Sincronización 100%', text: (count) => `${count} CVs completados. La Hermandad celebra tu trabajo: ¡salto de fe hacia tu cobro! 🦅` },
+  musgo: { title: '¡Bosque en flor!', text: (count) => `${count} CVs florecidos, uno por uno. Musgo prendió todos los faroles para acompañarte hasta tu cobro. 🏮🌼` },
 }
 const CONFETTI = ['#f6c945', '#ff4f7b', '#7dffa8', '#6fb6ff', '#ffffff', '#ff8a3d']
 
@@ -166,6 +179,7 @@ const URGENT_MARK: Record<CharacterId, { icon: string; label: string }> = {
   snake: { icon: '❗', label: '¡Alerta!' },
   ezio: { icon: '🗡️', label: 'Objetivo prioritario' },
   kenshin: { icon: '⚔️', label: 'Duelo de hoy' },
+  musgo: { icon: '🏮', label: 'Farol rojo' },
 }
 export function UrgentMark({ compact = false, short = false }: { compact?: boolean; short?: boolean }) {
   const [id] = useCheerCharacter()
@@ -199,15 +213,23 @@ const DONE_LINES: Record<CharacterId, string[]> = {
     'La Hermandad está orgullosa. Los Templarios te miran: no les des el gusto de un atraso.',
     'Otro objetivo menos. Si el próximo no sale a tiempo, te toca subir a todas las atalayas de Florencia. A pie. 🦅',
   ],
+  musgo: [
+    'Floreció. Si el próximo se atrasa, te toca peinar el musgo de todas las piedras. 🪨',
+    'Qué lindo quedó. Un atraso y esta noche dormís con las ranas, que cantan fuerte. 🐸',
+    'Cosecha perfecta. Si el siguiente se demora, le contás vos a los caracoles que son más rápidos. 🐌',
+    'Muy bien. Un CV tarde y te escondo las galletitas adentro del hongo. 🍄',
+    'Otro brote arriba. Atrasate y barrés las hojas del bosque. Todas. 🍂',
+  ],
 }
 
-const BURST: Record<CharacterId, string> = { snake: '★', ezio: '🍂', kenshin: '🌸' }
+const BURST: Record<CharacterId, string> = { snake: '★', ezio: '🍂', kenshin: '🌸', musgo: '🌼' }
 
 /** What his character asks when he is about to report a mistake in a text, and what it says once it was sent. */
 const REPORT_LINES: Record<CharacterId, { ask: string; sent: string[] }> = {
   kenshin: { ask: '¿Oro? ¿Algo no está bien en este texto? Contale a Vale y sigan el camino.', sent: ['Buen ojo. Ni un espadachín lo hubiera visto tan rápido. 🌸', 'Reportado de un solo corte. Este servidor confía en tu vista. ⚔️'] },
   snake: { ask: '📡 Codec abierto. Describí la anomalía, la base escucha.', sent: ['❗ Anomalía transmitida. Buen trabajo de reconocimiento. 📡', 'Codec: la base recibió el reporte. Seguí en silencio. 📦'] },
   ezio: { ask: 'La vista de águila encontró algo. ¿Qué viste, hermano?', sent: ['Nada se le escapa a tu vista de águila. La Hermandad ya está avisada. 🦅', 'Paloma mensajera en camino. Buen ojo, hermano. 🕊️'] },
+  musgo: { ask: 'Se me movió el farol. ¿Qué viste raro en este texto?', sent: ['Las luciérnagas ya le llevan el aviso a Vale. Gracias por mirar tan bien. ✨', 'Raíz torcida encontrada. Vale la endereza. 🌱'] },
 }
 
 /** On top of the report form: his character asking what he found. */
@@ -247,7 +269,7 @@ export function FinishCheer({ text, moment = 'done' }: { text: string; moment?: 
 }
 
 /** Once per device, the first time he opens the panel after a change: what's new. Change NEWS_KEY for the next news. */
-const NEWS_KEY = 'acv-news-paisajes'
+const NEWS_KEY = 'acv-news-musgo'
 export function PanelNews() {
   const [open, setOpen] = useState(false)
   useEffect(() => { try { if (!localStorage.getItem(NEWS_KEY)) setOpen(true) } catch { /* private mode */ } }, [])
@@ -259,13 +281,15 @@ export function PanelNews() {
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Novedades del panel">
       <div className={`relative max-h-full w-full max-w-sm animate-[goal-in_0.5s_ease-out] overflow-y-auto rounded-3xl p-5 text-center text-white shadow-2xl ${look.card}`}>
         <p className={`font-display text-xs font-extrabold uppercase tracking-[0.25em] ${look.accent}`}>Novedades del panel</p>
-        <p className="mt-1 font-display text-2xl font-extrabold">Tu panel, renovado</p>
+        <p className="mt-1 font-display text-2xl font-extrabold">Tu panel, renovado y con Musgo</p>
         <div className="mx-auto mt-2 h-32 w-28 animate-[cheer-bounce_1.6s_ease-in-out_infinite] motion-reduce:animate-none">{look.figure}</div>
         <ul className={`mt-3 space-y-2 rounded-2xl px-4 py-3 text-left text-sm font-semibold leading-snug ${look.bubble}`}>
-          <li>🏯 Cada personaje tiene su propio paisaje y sus colores: Kenshin, Snake y Ezio. Se cambia arriba, en el saludo.</li>
+          <li>🏯 Cada personaje tiene su propio paisaje y sus colores. Se cambia arriba, en el saludo.</li>
+          <li>🌿 Se suma <b>Musgo</b>, el guardián del bosque.</li>
           <li>🍃 El fondo se mueve con el dedo. Si te distrae, lo frenás con el botón de pausa.</li>
           <li>🌙 Con el modo oscuro, el paisaje se hace de noche.</li>
           <li>⚠️ ¿Un error en un CV? Usá <b>Reportar error</b>: le llega a Vale.</li>
+          <li>💰 Tus pagos y adelantos, separados y con su total.</li>
         </ul>
         <button type="button" onClick={close} className={`mt-4 w-full rounded-xl px-6 py-3 font-display text-base font-extrabold shadow-lg ${look.chip}`}>¡Vamos!</button>
       </div>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { Check, Eye, Loader2, MessageCircle, RefreshCw, Trash2, UserPlus, X } from 'lucide-react'
+import { PaymentMonths } from '@/components/payment-history'
 import { TaskRow, TaskTexts } from '@/components/team-task-card'
 import { TaskStart, startedLabel } from './task-start'
 import { TaskProgress, progressShare } from './task-progress'
@@ -413,14 +414,7 @@ export function TeamAdmin() {
             {ownPayments.length > 0 && (
               <section className={cardClass} aria-labelledby="payments-title">
                 <h2 id="payments-title" className="font-display text-base font-bold text-ciruela">Pagos y adelantos</h2>
-                <ul className="mt-2 space-y-2 text-sm">
-                  {ownPayments.map((payment) => (
-                    <li key={payment.id} className="flex flex-wrap items-baseline justify-between gap-2 border-t border-line pt-2 first:border-0 first:pt-0">
-                      <span><b className="text-ink">{payment.kind === 'pago' ? `Pago${payment.packs ? ` · ${payment.packs} CVs` : ''}` : 'Adelanto'}</b> · {formatDate(`${payment.paid_on}T12:00:00-03:00`)}{payment.note ? <span className="text-piedra"> · {payment.note}</span> : null}</span>
-                      <span className="font-display font-bold text-ciruela">{money(payment.amount)}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-1"><PaymentMonths payments={ownPayments} money={money} notes /></div>
               </section>
             )}
 

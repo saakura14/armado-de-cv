@@ -1,3 +1,4 @@
+import { MUSGO_SCENE } from '@/components/scenes/musgo'
 import { blobs, city } from '@/components/scenes/draw'
 import type { Kind } from '@/components/scenes/particles'
 import type { CharacterId } from './characters'
@@ -21,4 +22,5 @@ export const SCENES: Record<CharacterId, { art: string; kinds: Kind[] }> = {
   serena: { kinds: ['star', 'star', 'star', 'spark'], art: `<circle cx="478" cy="146" r="64" fill="#fff3c4"/><circle cx="456" cy="122" r="11" fill="#f7e2a0"/><circle cx="500" cy="160" r="15" fill="#f7e2a0"/><circle cx="500" cy="112" r="7" fill="#f7e2a0"/>
     ${city(9, 212, ['#4a3a8c', '#54409a'], '#c9a6ea')}${city(31, 246, ['#2b2566', '#332b75'], '#ffd98a')}
     <path d="M664 300V150L684 104L704 150V300zM628 300V196L642 164L656 196V300zM712 300V196L726 164L740 196V300z" fill="#e9d5ff" opacity=".9"/><path d="M684 104V300M642 164V300M726 164V300" stroke="#c39bf0" stroke-width="3"/><path d="M0 270Q300 250 560 266T900 258V300H0z" fill="#1d1a4d"/>` },
+  musgo: MUSGO_SCENE,
 }

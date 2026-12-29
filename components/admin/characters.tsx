@@ -1,9 +1,10 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { MusgoFigure } from '@/components/scenes/musgo'
 import { useSaved } from '@/lib/use-saved'
 
-export type CharacterId = 'sakura' | 'inuyasha' | 'serena'
+export type CharacterId = 'sakura' | 'inuyasha' | 'serena' | 'musgo'
 /** Her sales of today and of this month (only how many: no money and no goals). */
 export type Mood = { today: number; month: number }
 
@@ -58,6 +59,18 @@ export const CHARACTERS: Record<CharacterId, {
       'Luna dice que hoy te toca brillar. 🐈‍⬛',
     ],
   },
+  musgo: {
+    name: 'Musgo',
+    next: (count, first) => `${count === 1 ? 'Brotó' : 'Brotaron'} ${things(count)} en el claro. Primero, ${first}. 🌱`,
+    clear: 'El claro quedó prolijo: nada pendiente. Siesta bajo el hongo. 🍄',
+    cheer: ({ today, month }) => [
+      'Prendí el farol: hoy te van a encontrar fácil. 🏮',
+      today ? `Hoy ${today === 1 ? 'floreció' : 'florecieron'} ${sales(today)}. El bosque huele bien. 🌼` : 'Todavía no floreció ninguna venta hoy. Regá un mensajito. 💧',
+      `Este mes ya ${month === 1 ? 'brotó' : 'brotaron'} ${sales(month)}. 🌿`,
+      'Despacito también se llega: preguntale a cualquier helecho.',
+      'Las luciérnagas están de tu lado. ✨',
+    ],
+  },
 }
 export const CHARACTER_IDS = Object.keys(CHARACTERS) as CharacterId[]
 
@@ -106,6 +119,7 @@ function Eyes({ color, y = 56 }: { color: string; y?: number }) {
 /** Original chibi drawings: a girl with a winged star wand and a card, a silver-haired half-demon with dog ears and a big
  *  sword, a guardian with long blonde pigtails and a crescent moon. */
 export function Figure({ id }: { id: CharacterId }) {
+  if (id === 'musgo') return <MusgoFigure />
   if (id === 'sakura') return (
     <svg viewBox="0 0 120 140" className="h-full w-full" aria-hidden>
       <path d="M14 26 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z M22 120 l1.4 3.4 3.4 1.4 -3.4 1.4 -1.4 3.4 -1.4 -3.4 -3.4 -1.4 3.4 -1.4z" fill="#fff" opacity="0.85" />

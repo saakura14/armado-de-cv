@@ -58,6 +58,21 @@
   --acv-line: #e8dac4;
   --acv-grad: linear-gradient(120deg, #5a1f1a, #b03a2c);
 }
+.acv-team[data-character='musgo'] {
+  --acv-rosa: #0f7a78;
+  --acv-rosa-deep: #0b605f;
+  --acv-petalo: #8fd0cc;
+  --acv-petalo-wash: #e0f3ef;
+  --acv-ciruela: #123b3e;
+  --acv-heading: #123b3e;
+  --acv-papel: #f6f2df;
+  --acv-arena: #e7e5cd;
+  --acv-blanco: #fcfdf8;
+  --acv-piedra: #54686a;
+  --acv-ink: #18363a;
+  --acv-line: #d8e5dc;
+  --acv-grad: linear-gradient(120deg, #0d4448, #14827c);
+}
 
 :root[data-theme='dark'] .acv-team { --acv-shadow: 0 14px 34px -24px rgb(0 0 0 / 0.9); }
 :root[data-theme='dark'] .acv-team[data-character='kenshin'] {
@@ -110,6 +125,23 @@
   --acv-rosa-text: #f2ab6b;
   --acv-rosa-deep-text: #f7ba82;
   --acv-grad: linear-gradient(120deg, #6e231c, #a43a2b);
+}
+:root[data-theme='dark'] .acv-team[data-character='musgo'] {
+  --acv-rosa: #137c78;
+  --acv-rosa-deep: #106a68;
+  --acv-petalo-wash: #12373a;
+  --acv-ciruela: #12585c;
+  --acv-heading: #c6f3ea;
+  --acv-papel: #15292a;
+  --acv-arena: #1c3636;
+  --acv-blanco: #091416;
+  --acv-piedra: #9bb8b5;
+  --acv-ink: #e0f3ef;
+  --acv-line: #234243;
+  --acv-card: #102021;
+  --acv-rosa-text: #6fd8cd;
+  --acv-rosa-deep-text: #8fe5da;
+  --acv-grad: linear-gradient(120deg, #0d4a4e, #167a75);
 }
 
 /* Main buttons, the active tab and the headers: the gradient of the character. */
