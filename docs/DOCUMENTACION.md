@@ -173,19 +173,22 @@ Plazo: 4 días hábiles desde el pago (Express 1). Después de las 17 hs o en fi
 
 **La única administradora es valeeria.gil@gmail.com.** Toda cuenta nueva es cliente.
 
-- **App en el celu** ("Armado de CV - Admin", `public/admin.webmanifest`): encabezado propio, menú inferior (Inicio, Pedidos, Venta, Sesiones, Más), botón Atrás que navega dentro del panel, número de pendientes en el ícono, aviso de versión nueva.
+- **App en el celu** ("Armado de CV - Admin", `public/admin.webmanifest`): encabezado propio, barra flotante abajo (Inicio, Pedidos, Venta, Sesiones, Más), botón Atrás que navega dentro del panel, número de pendientes en el ícono, aviso de versión nueva.
 - **Ocultar montos**: tapa facturación y montos (para mostrar el panel sin exponer números).
-- **Burbuja de chat con el equipo** en todas las secciones, al lado del botón de WhatsApp Business.
+- **Menú por áreas** (desde el 29/12): **Día a día** (Inicio, Pedidos, Sesiones, Equipo), **Plata** (Análisis, Ahorro, Finanzas, Cobros), **Tienda** (Precios, E-books, Cursos, Opiniones) y **Clientes** (Leads, Preguntas). En la compu va a la izquierda, con "Nueva venta" arriba; en el celu, lo diario en la barra de abajo y el resto en "Más".
+- **Estética**: crema y fucsia en degradé, botones chicos y parejos, solo dentro del panel (`app/admin/admin.css`); la web y la pantalla del equipo conservan la paleta de la marca. Tiene modo oscuro propio.
+- **Ambiente según el personaje**: Vale elige en Inicio a **Sakura** (parque con cerezo y pétalos), **Inuyasha** (árbol sagrado y pozo, con hojas y luciérnagas) o **Serena** (ciudad de noche, con estrellas). El paisaje se ve fuerte en el saludo y suave detrás de todo el panel, se mueve con el mouse o el dedo y festeja cuando entra un pago o se entrega un pedido. En modo oscuro se hace de noche. "Frenar el fondo" lo deja quieto (y arranca quieto si el dispositivo pide menos movimiento). Dibujos propios.
+- **Burbuja de chat con el equipo** en todas las secciones.
 
 | Pestaña | Para qué sirve |
 |---|---|
-| **Inicio** | Saludo, contadores en vivo (Para hacer vos, Listos del equipo, En el equipo, Entregados del mes; aparte, pagos por revisar y esperando al cliente), lo más urgente, **Cómo viene el mes** (ventas, facturado, ticket, visitas, conversión, facturación semana a semana y de 6 meses, lo más vendido), **de dónde vienen las ventas** (web, anuncio, WhatsApp, link), embudo **Del clic a la venta** (entraron → Lo quiero → llegaron a comprar → confirmaron → pagaron, más los que pasaron de la web a WhatsApp y las ventas por WhatsApp), reporte Excel anual con la marca y tarjeta para instalar la app y activar los avisos. |
-| **Pedidos** | Pedidos por etapas con buscador. Ficha simple con una acción principal, botón de WhatsApp con el mensaje del paso (y "Copiar mensaje y número" para WhatsApp Business), comprobante, link privado de Canva, notas, **"Modificar venta"** (ventas de WhatsApp y, desde el 26/11, pedidos de la web que no se pagaron con tarjeta: qué compró, total, nombre y teléfono), "Link de pedido" y **bloque Equipo**: un renglón por pack con **Textos con Claude** (pide, revisa y corrige los textos; si el pack lleva otro idioma, también la versión traducida), **Asignar** (manda los textos al equipo), **Armarlo yo** (Claude lo arma en Canva) y **Reiniciar** (vuelve el pack a cero si se cargó el material de otra persona). Pestaña "Textos para el equipo": packs pagos todavía sin asignar. |
+| **Inicio** | Saludo del personaje, que dice por dónde empezar; contadores en vivo (Te tocan, Para entregar, En el equipo, Entregados del mes); en qué anda el equipo; **Tu lista de hoy** (`lib/today.ts`): todo lo que necesita algo de Vale, lo más urgente primero, cada cosa con su botón (revisar un pago, entregar lo que terminó el equipo, crear la venta de quien mandó sus datos, corregir un texto, hacer textos, asignar, pedir datos, agendar, recordar pagos, pedir opiniones); **Cómo viene el mes** (ventas, facturado, ticket, visitas, conversión, facturación semana a semana y de 6 meses, lo más vendido), **de dónde vienen las ventas** (web, anuncio, WhatsApp, link), embudo **Del clic a la venta** (entraron → Lo quiero → llegaron a comprar → confirmaron → pagaron, más los que pasaron de la web a WhatsApp y las ventas por WhatsApp), reporte Excel anual con la marca y tarjeta para instalar la app y activar los avisos. |
+| **Pedidos** | Pedidos por etapas con buscador, en renglones: nombre, pack, qué le falta y un anillo con el avance. Al tocar uno se abre la ficha (al lado en la compu, debajo en el celu) con los pasos **Pago → Datos → Textos → Armado → Entrega** y la **Historia** del pedido (`lib/order-steps.ts`). Se puede arrastrar un renglón a otra etapa. Lo que terminó el equipo se marca entregado con un toque. En los entregados, **Pedir opinión** abre el mensaje y guarda la fecha (`orders.review_asked_at`), así no se le pide dos veces. La ficha tiene una acción principal, botón de WhatsApp con el mensaje del paso (y "Copiar mensaje y número" para WhatsApp Business), comprobante, link privado de Canva, notas, **"Modificar venta"** (ventas de WhatsApp y, desde el 26/11, pedidos de la web que no se pagaron con tarjeta: qué compró, total, nombre y teléfono), "Link de pedido" y **bloque Equipo**: un renglón por pack con **Textos con Claude** (pide, revisa y corrige los textos; si el pack lleva otro idioma, también la versión traducida), **Asignar** (manda los textos al equipo), **Armarlo yo** (Claude lo arma en Canva) y **Reiniciar** (vuelve el pack a cero si se cargó el material de otra persona). Pestaña "Textos para el equipo": packs pagos todavía sin asignar. |
 | **Sesiones** | Agendar las sesiones 1 a 1: fecha, link de Meet y estado. |
 | **Test ATS y alertas** ("Leads" en el celu) | Arriba, **Alertas de búsquedas** (desde el 07/12): cuántos se anotaron (total, esta semana, bajas, con WhatsApp), cuántos por rubro y la lista con rubros, zona, mails enviados y, si dejaron WhatsApp, "Escribirle" con el mensaje del CV listo y "Ya le escribí". Abajo, los interesados del test ATS. |
 | **Equipo** | Ver 2.7. |
 | **Packs y precios** | Productos, precios, características, destacados, activo/inactivo, extras y e-books. |
-| **E-books** · **Cursos** · **Sakura** · **Testimonios** · **Datos de pago** | Alta y edición de cada cosa sin tocar código. |
+| **E-books** · **Cursos** · **Preguntas del chat** (Sakura) · **Testimonios** · **Datos de pago** | Alta y edición de cada cosa sin tocar código. |
 
 **Venta por WhatsApp.** Se pega la nota ("Nombre / Pack premium + express", una o varias por renglón) y `lib/whatsapp-sale.ts` reconoce cliente, fecha, productos y adicionales. El total sale del catálogo y se puede editar. Las sesiones vendidas así crean la sesión a coordinar. **Trabajo personalizado** (desde el 01/12): para lo que no viene en un pack (por ejemplo, cambios en un CV), se elige "Trabajo personalizado" en la venta o en "Modificar venta", se pone lo que se cobró y qué fue; queda en `order_items.detail` y se ve en el pedido con 📝. Nunca aparece en la web. Desde el 05/12 tiene la misma botonera que un pack de CV (`CUSTOM_WORK` dentro de `TEAM_PACKS`): formulario de datos, "Textos con Claude" (con subida del CV a corregir y el campo "Qué hay que hacer", que arranca con el detalle de la venta), "Asignar" al equipo y "Armarlo yo" en Canva.
 
@@ -217,6 +220,8 @@ Desde el 03/10/2026, los CV en Canva los arma un integrante del equipo a partir 
 
 **Pestaña Equipo del panel (solo Vale)** — `components/admin/team-admin.tsx`:
 - **Errores que encontró el equipo** (`components/admin/team-reports.tsx`), arriba de todo mientras haya alguno sin responder: **Corregir el texto** (cambia el que ve el integrante, también en otro idioma) o **Está bien así**; las dos cosas le avisan por el chat. El número de Equipo en el menú los cuenta hasta que se responden.
+- **Cómo viene el trabajo** (`components/admin/team-activity.tsx`, `lib/team-activity.ts`): qué CV se está armando ahora y el resumen de hoy, ayer o la semana (CV terminados, tiempo por CV y paso a paso). Solo está en el panel de Vale.
+- **Sin empezar**: los CV asignados de días anteriores que siguen esperando, con **Avisarle** (muestra el mensaje, y al confirmar lo manda por el chat con aviso al celular).
 - Lo que se le debe ("Le debés") y **registrar pago o adelanto**: el pago cubre los packs impagos más viejos (`admin_team_pay`).
 - **Tiempos**: por pack, cantidad, promedio y mejor tiempo; total de hoy; "⏱ N min" en cada renglón. Los CV de menos de 8 minutos no cuentan (se marcaron sin haberlos hecho en el panel).
 - Mes a mes, historial de pagos, CVs asignados con "Marcar como terminado" y "Sacar la asignación".
@@ -246,7 +251,7 @@ Para recibirlos, cada dispositivo tiene que **activar las notificaciones** desde
 
 ### 2.10 Modo oscuro
 
-Web, panel y equipo tienen modo claro y oscuro: automático según el dispositivo o elegido con el botón del encabezado (se recuerda en el dispositivo). El logo cambia a su versión blanca en oscuro.
+Web, panel y equipo tienen modo claro y oscuro: automático según el dispositivo o elegido con el botón del encabezado (se recuerda en el dispositivo). El logo cambia a su versión blanca en oscuro. El panel de Vale tiene su propia paleta oscura (ciruela y fucsia) y los paisajes pasan a la noche.
 
 ### 2.11 Sakura (asistente de preguntas frecuentes)
 
@@ -300,7 +305,7 @@ app/
   asesorias/ cursos/ gratis/
   comprar/ pedido/[token]/
   cuenta/                 Mi cuenta · pedido/[id] · curso/[id] · nueva-clave
-  admin/                  Panel de administración
+  admin/                  Panel de administración (admin.css: su paleta)
   equipo/                 Panel del equipo
   api/version/            Versión desplegada (aviso de actualización)
   terminos/ privacidad/ arrepentimiento/
@@ -315,10 +320,19 @@ components/
   team-chat.tsx           Chat Vale ↔ equipo (burbuja, ventana, no leídos)
   theme-toggle.tsx        Botón de modo claro/oscuro
   sakura*.tsx sections.tsx testimonials.tsx site-*.tsx bottom-nav.tsx …
-  admin/                  Una pestaña del panel por archivo (orders, team, dashboard…)
+  admin/                  Panel de Vale, un archivo por pestaña (dashboard, orders, team…)
+    home-hero.tsx today-list.tsx team-strip.tsx     Inicio: saludo, "Tu lista de hoy" y el equipo
+    orders-admin.tsx order-detail.tsx               Pedidos: tablero con renglones, y la ficha
+    team-activity.tsx use-team-log.ts               Equipo: cómo viene el trabajo
+    characters.tsx                                  Personajes, frases, preferencias y festejos
+    scene.tsx scene-art.ts particles.ts             Paisajes y lo que flota (canvas)
+    business-whatsapp.ts                            Links que abren WhatsApp Business
 lib/
   supabase.ts             Cliente, reparación del hash del login y errores en español
   catalog.ts cart.ts orders.ts order-stages.ts
+  today.ts                "Tu lista de hoy": qué necesita algo de Vale, por urgencia
+  order-steps.ts          Pasos e historia de un pedido
+  team-activity.ts        Resumen del trabajo del equipo
   dashboard.ts            Métricas, plazos y embudo
   team.ts                 Tiempos, marcas, racha y pagos del equipo
   whatsapp-sale.ts        Lectura de notas de venta por WhatsApp
@@ -365,6 +379,7 @@ Historial completo en `supabase/migrations/` (se aplica en orden; nunca se edita
 | `ats_checks` | Interesados del test ATS: nombre, WhatsApp, mail, puntaje, `issues`, área, y el seguimiento por mail (hasta 3 mails, nunca más). |
 | `job_alerts` | Alertas de búsquedas: nombre, mail (único), WhatsApp opcional, `topics` (slugs de `/empleos`), `zone`, `source` (desde qué página), token de baja, `welcome_sent_at`, `last_sent_at`, `checked_at` (último control semanal), `sent_count`, `contacted_at`. Solo la admin; el alta es por `job_alert_subscribe` y la baja por `job_alert_unsubscribe`. |
 | `job_openings` | Cada búsqueda que vieron las alertas (`url`, página, título, lugar, zona) con `first_seen_at` (para saber cuáles son nuevas) y `last_seen_at` (abierta si se vio en el último día y medio). La llena `job-alerts` desde `/api/empleos`. |
+| `team_sessions` · `team_activity` | Registro del trabajo en el panel del equipo (solo lo lee la administradora; el detalle se guarda 90 días). |
 | `team_payments` | Pagos y adelantos al equipo, con los packs que cubre. |
 | `team_messages` | Chat Vale ↔ equipo, con CV referido y leído; `report` (error reportado en un texto) y `fixed_at` (cuándo lo respondió Vale). |
 | `push_subscriptions` · `push_log` | Dispositivos con avisos activados (admin y equipo) y avisos enviados. |
@@ -390,6 +405,8 @@ Historial completo en `supabase/migrations/` (se aplica en orden; nunca se edita
 | `team_set_task_status` | Equipo / Admin | Empezar, haciendo, terminado (guarda inicio y fin). |
 | `admin_team_pay` | Admin | Registra un pago y cubre los packs impagos más viejos. |
 | `team_chat_mark_read` | Admin / Equipo | Marca como leídos los mensajes de la conversación. |
+| `team_event` · `team_report_progress` · `team_heartbeat` | Equipo | Registran el avance del trabajo. |
+| `admin_mark_review_asked` | Admin | Guarda cuándo se le pidió la opinión a un cliente. |
 | `admin_team_report_fixed` | Admin | Marca como respondido (o reabre) un error reportado por el equipo. |
 | `track_visit` · `track_event` | Todos | Visitas y embudo (ignoran a la admin). |
 | `mark_card_payment` · `instant_eligible` · `finish_receipt_check` · `push_config` · `cron_key` | Solo funciones del servidor | Ualá, comprobantes, claves VAPID y clave del cron. |
@@ -744,3 +761,4 @@ Revisión del 05/10/2026 con los datos propios (visitas y embudo desde el 28/09)
 | 29/12 | **Historia "Empezá enero con tu CV listo"** (aprobada por Vale, publicada el 29/12 en Instagram con botón a WhatsApp): pedidos con datos hasta el 30/12 se empiezan antes de Año Nuevo. Imagen en `public/social/historias/2026-12-29-cierre`, fuente `historia-cierre-anio.html`. |
 | 29/12 | **Respuesta automática de mensajes privados al día** (aprobada por Vale): "Links de búsquedas laborales (mensajes)" tenía una lista vieja y saltaba también con "LinkedIn", porque contiene "link". Ahora manda el mismo mensaje que los comentarios (DOTA, KFC, todas y la pregunta 1, 2 o 3) más "¿Preguntabas por LinkedIn? Decime y te cuento". El 30/12 a las 18 la tarea programada `link-temporada-30-12` suma el link de temporada en las tres respuestas. |
 | 29/12 | **Formulario de datos con link fijo** (`armadodecv.com/datos`): el mismo link para todos, sin cargar el pedido antes, para dejar de copiar y pegar desde el formulario de Google. Lo que llega aparece en Pedidos y se une a un pedido o se convierte en venta. Tabla `open_forms`; migración `20261229170000`. De paso, en el celu la fila del equipo de cada pedido baja de renglón (ensanchaba la página y cortaba las ventanas). |
+| 29/12 | **Panel nuevo** (aprobado por Vale sobre ejemplos): crema y fucsia en degradé con modo oscuro propio, botones más chicos, menú por áreas (a la izquierda en la compu, barra flotante en el celu), ambiente según el personaje (Sakura, Inuyasha o Serena) en movimiento, **Tu lista de hoy** en Inicio, Pedidos en renglones con la ficha al lado, pasos e historia de cada pedido, **Pedir opinión** con fecha, y en Equipo el resumen del trabajo y **Avisarle** por los CV sin empezar. `vale-cheer.tsx` pasó a `characters.tsx` y `team-presence.tsx` a `team-activity.tsx`; la ficha del pedido salió a `order-detail.tsx`. Migración `20261229200000`. |
