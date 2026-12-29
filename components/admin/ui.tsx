@@ -19,6 +19,7 @@ export function Field({ label, children, className = '' }: { label: string; chil
   return <label className={`block text-xs font-semibold uppercase tracking-wider text-piedra ${className}`}>{label}{children}</label>
 }
 
+/** Its size and corners follow the panel it is in (Vale's panel sets them smaller in app/admin/admin.css). */
 export function Button({ busy, variant = 'primary', className = '', children, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { busy?: boolean; variant?: 'primary' | 'secondary' | 'danger' | 'success' }) {
   const styles = {
     primary: 'bg-ciruela text-white hover:bg-rosa',
@@ -27,7 +28,7 @@ export function Button({ busy, variant = 'primary', className = '', children, ..
     success: 'bg-whatsapp text-white hover:brightness-95',
   }[variant]
   return (
-    <button {...props} disabled={busy || props.disabled} className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2 font-display text-sm font-bold transition-colors disabled:opacity-50 ${styles} ${className}`}>
+    <button {...props} disabled={busy || props.disabled} className={`inline-flex min-h-[var(--acv-control,2.5rem)] items-center justify-center gap-2 rounded-[var(--acv-control-radius,9999px)] px-4 py-2 font-display text-[length:var(--acv-control-text,0.875rem)] font-bold transition-colors disabled:opacity-50 ${styles} ${className}`}>
       {busy && <Loader2 className="h-4 w-4 animate-spin" />}{children}
     </button>
   )

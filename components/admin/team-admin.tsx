@@ -5,7 +5,8 @@ import { Check, Eye, Loader2, MessageCircle, RefreshCw, Trash2, UserPlus, X } fr
 import { TaskRow, TaskTexts } from '@/components/team-task-card'
 import { TaskStart, startedLabel } from './task-start'
 import { TaskProgress, progressShare } from './task-progress'
-import { TeamPresence } from './team-presence'
+import { TeamActivity, WaitingTasks } from './team-activity'
+import { useTeamLog } from './use-team-log'
 import { TeamReports } from './team-reports'
 import { ReportTag, useTeamReports } from '@/components/team-report'
 import { openAdminChat, useTeamUnread } from '@/components/team-chat'
@@ -242,7 +243,7 @@ function TeamPreview({ member, tasks, payments, onClose }: { member: TeamMember;
         <button type="button" onClick={onClose} className="ml-auto rounded-full bg-white/15 p-2 hover:bg-white/25" aria-label="Cerrar"><X className="h-5 w-5" /></button>
       </div>
       <div className="min-h-0 flex-1 px-2 pb-2 sm:px-4 sm:pb-4">
-        <div className="mx-auto h-full overflow-y-auto overscroll-contain rounded-[28px] bg-blanco shadow-2xl transition-[max-width] duration-300" style={{ maxWidth: width }}>
+        <div className="acv-site mx-auto h-full overflow-y-auto overscroll-contain rounded-[28px] bg-blanco shadow-2xl transition-[max-width] duration-300" style={{ maxWidth: width }}>
           <TeamView member={member} tasks={tasks} payments={payments} locked={locked} preview onChanged={() => undefined}
             headerRight={<span className="rounded-full bg-petalo-wash px-3 py-1 font-display text-[11px] font-bold text-rosa-deep">Vista previa</span>} />
         </div>
@@ -294,6 +295,7 @@ export function TeamAdmin() {
 
   const member = members.find((item) => item.id === selected) ?? members.find((item) => item.active) ?? members[0]
   const unread = useTeamUnread(member?.id, 'admin')
+  const log = useTeamLog(member?.id, 8)
   const { reports, reload: reloadReports } = useTeamReports(member?.id)
   const own = member ? tasks.filter((task) => task.member_id === member.id) : []
   const ownPayments = member ? payments.filter((payment) => payment.member_id === member.id) : []
@@ -313,14 +315,14 @@ export function TeamAdmin() {
         {members.map((item) => (
           <button key={item.id} type="button" onClick={() => setSelected(item.id)} className={`rounded-full px-4 py-2 font-display text-sm font-bold ${member?.id === item.id ? 'bg-ciruela text-white' : 'bg-white text-piedra hover:text-ciruela'} ${item.active ? '' : 'opacity-60'}`}>{item.name}{item.active ? '' : ' (sin acceso)'}</button>
         ))}
-        {member && <button type="button" onClick={() => setPreviewing(true)} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-rosa/40 bg-white px-4 font-display text-sm font-bold text-rosa-deep hover:bg-petalo-wash"><Eye className="h-4 w-4" />Ver como {member.name.split(' ')[0]}</button>}
+        {member && <button type="button" onClick={() => setPreviewing(true)} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-rosa/40 bg-white px-4 font-display text-[13px] font-bold text-rosa-deep hover:bg-petalo-wash"><Eye className="h-4 w-4" />Ver como {member.name.split(' ')[0]}</button>}
         {member && (
-          <button type="button" onClick={openAdminChat} className="relative inline-flex h-10 items-center gap-1.5 rounded-full bg-ciruela px-4 font-display text-sm font-bold text-white hover:bg-rosa">
+          <button type="button" onClick={openAdminChat} className="relative inline-flex h-9 items-center gap-1.5 rounded-xl bg-ciruela px-4 font-display text-[13px] font-bold text-white hover:bg-rosa">
             <MessageCircle className="h-4 w-4" />Mensajes
             {unread > 0 && <span className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-rosa px-1 text-center text-[11px] font-bold leading-5 text-white ring-2 ring-blanco">{unread}</span>}
           </button>
         )}
-        <button type="button" onClick={load} aria-label="Actualizar" className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-white px-3 font-display text-sm font-bold text-piedra hover:text-ciruela sm:px-4"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /><span className="hidden sm:inline">Actualizar</span></button>
+        <button type="button" onClick={load} aria-label="Actualizar" className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-white px-3 font-display text-[13px] font-bold text-piedra hover:text-ciruela sm:px-4"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /><span className="hidden sm:inline">Actualizar</span></button>
       </div>
       {error && <p role="alert" className="rounded-2xl bg-petalo-wash px-4 py-3 text-sm font-semibold text-rosa-deep">{error}</p>}
 
@@ -329,18 +331,19 @@ export function TeamAdmin() {
           <div className="min-w-0 space-y-4">
             {/* The mistakes he found in the texts, to correct them right here. */}
             <TeamReports reports={reports} tasks={own} name={member.name.split(' ')[0]} onChanged={() => { reloadReports(); load() }} />
-            {/* Whether he has the panel open now, and when he came in and left (only Vale sees it). */}
-            <TeamPresence memberId={member.id} name={member.name.split(' ')[0]} />
+            {/* What is being done now and what was done (only Vale sees it). */}
+            {log && <TeamActivity member={member} log={{ ...log, tasks: own }} />}
+            <WaitingTasks key={`waiting-${member.id}`} tasks={pending} name={member.name.split(' ')[0]} />
             {/* The numbers in one compact strip: two per row on the phone, four in a row from a tablet. */}
-            <div className="grid grid-cols-2 overflow-hidden rounded-2xl bg-white shadow-[0_10px_30px_-26px_rgba(67,32,44,0.6)] sm:grid-cols-4">
+            <div className="acv-card grid grid-cols-2 overflow-hidden sm:grid-cols-4">
               {[
                 { label: 'Para hacer', value: pending.length, strong: true },
                 { label: 'Haciéndolos', value: pending.filter((task) => task.status === 'haciendo').length },
                 { label: 'Este mes', value: thisMonth?.packs ?? 0 },
                 { label: 'Total hechos', value: finished.length },
               ].map(({ label, value, strong }, index) => (
-                <div key={label} className={`px-3.5 py-2.5 ${strong ? 'bg-rosa text-white' : ''} ${index % 2 ? 'border-l border-line' : ''} ${index > 1 ? 'border-t border-line sm:border-t-0' : ''} ${index === 2 ? 'sm:border-l' : ''}`}>
-                  <p className={`font-display text-[11px] font-semibold uppercase tracking-wider ${strong ? 'text-white/85' : 'text-piedra'}`}>{label}</p>
+                <div key={label} className={`px-3.5 py-2.5 ${strong ? 'acv-grad' : ''} ${index % 2 ? 'border-l border-line' : ''} ${index > 1 ? 'border-t border-line sm:border-t-0' : ''} ${index === 2 ? 'sm:border-l' : ''}`}>
+                  <p className={`text-xs ${strong ? 'text-white/85' : 'text-piedra'}`}>{label}</p>
                   <p className={`font-display text-xl font-extrabold ${strong ? '' : 'text-ciruela'}`}>{value}</p>
                 </div>
               ))}

@@ -21,7 +21,9 @@
   --color-whatsapp: var(--acv-whatsapp);
 }
 
-:root {
+/* .acv-site: a box with the brand's palette inside a screen that has its own (the team preview in Vale's panel). */
+:root,
+.acv-site {
   color-scheme: light;
   --acv-rosa: #c9506d;          /* Rosa CV: brand voice, primary buttons */
   --acv-rosa-deep: #a8435e;     /* Rosa profundo: small pink text on light */
@@ -41,7 +43,8 @@
 }
 
 /* Dark theme: the page, cards and lines go plum-dark; headings and text go light. Set by the script in <head>. */
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+:root[data-theme='dark'] .acv-site {
   color-scheme: dark;
   --acv-rosa: #c24c6a;          /* dark enough for white button text */
   --acv-rosa-deep: #b84d68;
@@ -57,6 +60,8 @@
   --acv-whatsapp: #1b9550;
   --acv-card: #211a1d;
   --acv-heading: #f4d9e0;
+  --acv-rosa-text: #ee8aa4;     /* pink texts: lighter than the pink of the buttons */
+  --acv-rosa-deep-text: #f29cb2;
 }
 
 /*
@@ -71,9 +76,9 @@
   :where(:root[data-theme='dark']) .border-ciruela,
   :where(:root[data-theme='dark']) .hover\:border-ciruela:hover { border-color: #b98597; }
   :where(:root[data-theme='dark']) .border-ciruela\/15 { border-color: rgb(185 133 151 / 0.25); }
-  :where(:root[data-theme='dark']) .text-rosa { color: #ee8aa4; }
+  :where(:root[data-theme='dark']) .text-rosa { color: var(--acv-rosa-text); }
   :where(:root[data-theme='dark']) .text-rosa-deep,
-  :where(:root[data-theme='dark']) .hover\:text-rosa-deep:hover { color: #f29cb2; }
+  :where(:root[data-theme='dark']) .hover\:text-rosa-deep:hover { color: var(--acv-rosa-deep-text); }
   :where(:root[data-theme='dark']) .text-whatsapp,
   :where(:root[data-theme='dark']) .hover\:text-whatsapp:hover { color: #4fd487; }
   :where(:root[data-theme='dark']) .bg-white,

@@ -267,6 +267,14 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
   // In the preview, an example card shows how a new CV arrives.
   const shownPending = preview && pending.length === 0 ? [EXAMPLE_TASK] : pending
   const list = view === 'pendientes' ? shownPending : finishedThisMonth
+  // Steps of the work, for the panel's records (nothing in the preview).
+  const track = useCallback((kind: 'abrio' | 'vista' | 'chat' | 'tutorial', detail: { task?: string; view?: string } = {}) => {
+    if (preview || detail.task === EXAMPLE_TASK.id) return
+    supabase.rpc('team_event', { p_kind: kind, p_task: detail.task ?? null, p_view: detail.view ?? null }).then(() => undefined, () => undefined)
+  }, [preview])
+  useEffect(() => { if (view !== 'pendientes') track('vista', { view }) }, [view, track])
+  useEffect(() => { if (chatOpen) track('chat') }, [chatOpen, track])
+  useEffect(() => { if (tutorial) track('tutorial') }, [tutorial, track])
   // Closes by itself when the CV is finished (it leaves the pending list).
   const working = workingId ? shownPending.find((task) => task.id === workingId) ?? null : null
   // "Empezar" marks it as started (Vale sees it "Haciéndolo") and opens the work mode; "Seguir" just opens it.
@@ -275,6 +283,8 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
       const { error } = await supabase.rpc('team_set_task_status', { p_task: task.id, p_status: 'haciendo', p_design_url: null })
       if (error) { setNotice({ ok: false, text: errorMessage(error) }); return }
       onChanged()
+    } else {
+      track('abrio', { task: task.id })
     }
     // With Snake, opening a CV looks like a codec call for a second (it doesn't block anything).
     if (character === 'snake') { setCodec(task); window.setTimeout(() => setCodec(null), 1100) }

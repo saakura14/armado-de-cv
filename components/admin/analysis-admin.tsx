@@ -138,7 +138,7 @@ function AnalysisView({ data, loading, error, meta, onReload, onSync }: { data: 
         </div>
         <div className="flex items-center gap-2">
           <HideMoneyButton />
-          <button type="button" onClick={onReload} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-white px-4 font-display text-sm font-bold text-piedra hover:text-ciruela" aria-label="Actualizar"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /><span className="hidden sm:inline">Actualizar</span></button>
+          <button type="button" onClick={onReload} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-white px-4 font-display text-[13px] font-bold text-piedra hover:text-ciruela" aria-label="Actualizar"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /><span className="hidden sm:inline">Actualizar</span></button>
         </div>
       </div>
       <div className="flex items-center justify-between gap-3">

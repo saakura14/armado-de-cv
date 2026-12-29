@@ -1,26 +1,32 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { CheerCard, type Character } from '@/components/cheer-card'
-import { dayKey } from '@/lib/dashboard'
-import { supabase } from '@/lib/supabase'
+import { useCallback, useEffect, useState } from 'react'
 
-type Mood = { today: number; month: number }
-type CharacterId = 'sakura' | 'inuyasha' | 'serena'
+export type CharacterId = 'sakura' | 'inuyasha' | 'serena'
+/** Her sales of today and of this month (only how many: no money and no goals). */
+export type Mood = { today: number; month: number }
 
+const KEY = 'acv-cheer-vale'
 const sales = (count: number) => `${count} ${count === 1 ? 'venta' : 'ventas'}`
+const things = (count: number) => `${count} ${count === 1 ? 'cosa' : 'cosas'}`
 
 /**
- * Vale's favorite characters cheer her up with phrases in their style (short catchphrases, no lyrics) and her sales of
- * today and this month. It is only for encouragement: no money and no goals. The drawings are original chibis, not anime art.
+ * Vale's favorite characters: each one dresses the panel (the landscape is in scene-art.ts), says what to do first and
+ * cheers her up in its own style (short catchphrases, no lyrics). The drawings are original chibis, not anime art.
  */
-const CHARACTERS: Record<CharacterId, Character<Mood>> = {
+export const CHARACTERS: Record<CharacterId, {
+  name: string
+  /** What to do first: how many things are on today's list and the first one. */
+  next: (count: number, first: string) => string
+  clear: string
+  cheer: (mood: Mood) => string[]
+}> = {
   sakura: {
-    name: '🌸 Sakura', figure: <Figure id="sakura" />, card: 'bg-[radial-gradient(120%_90%_at_20%_0%,#ff9ec4_0%,#d9468f_45%,#7a1f55_100%)]',
-    overlay: 'bg-[radial-gradient(circle_at_85%_20%,rgba(255,255,255,0.35)_0_2px,transparent_3px),radial-gradient(circle_at_70%_70%,rgba(255,255,255,0.25)_0_1.5px,transparent_2.5px),radial-gradient(circle_at_30%_85%,rgba(255,255,255,0.3)_0_1.5px,transparent_2.5px)]',
-    accent: 'text-[#fff2a8]', bar: '', chip: 'bg-[#fff2a8] text-[#7a1f55]', bubble: 'bg-[#fff0f6] text-[#7a1f55]',
-    lines: ({ today, month }) => [
-      '¡Todo va a estar bien! ✨ Hoy es un gran día para vender.',
+    name: 'Sakura',
+    next: (count, first) => `Hoy tenés ${things(count)} en la lista. Empezá por ${first}. 🌸`,
+    clear: '¡Hoeee! No quedó nada pendiente. ¡Qué bárbaro! 🌸',
+    cheer: ({ today, month }) => [
+      '¡Todo va a estar bien! ✨ Un pedido a la vez.',
       today ? `¡Hoeee! ¿${sales(today)} hoy? ¡Qué bárbaro! 🌸` : '¡Hoeee! Todavía no hay ventas hoy… ¡la primera carta está por aparecer! 🃏',
       `Cada venta es una carta capturada: este mes ya van ${month}. 🃏`,
       'La carta Fuerza está de tu lado hoy. 💪',
@@ -28,9 +34,10 @@ const CHARACTERS: Record<CharacterId, Character<Mood>> = {
     ],
   },
   inuyasha: {
-    name: '⚔️ Inuyasha', figure: <Figure id="inuyasha" />, card: 'bg-[linear-gradient(160deg,#3a0f14_0%,#1c0a10_55%,#2b1838_100%)]',
-    accent: 'text-[#f2c14e]', bar: '', chip: 'bg-[#e9e6f2] text-[#3a0f14]', bubble: 'bg-[#f5efe6] text-[#3a0f14]',
-    lines: ({ today, month }) => [
+    name: 'Inuyasha',
+    next: (count, first) => `Keh. ${count === 1 ? 'Queda' : 'Quedan'} ${things(count)}. Primero, ${first}. ⚔️`,
+    clear: 'Keh. No quedó nada pendiente. Nada mal, humana.',
+    cheer: ({ today, month }) => [
       `¡Viento cortante! ⚔️ Y van ${sales(month)} este mes.`,
       'Juntando los fragmentos de la perla: cada clienta es uno. 💎',
       today ? `Keh. ¿${sales(today)} hoy? Nada mal, humana.` : 'Keh. Todavía no vendiste hoy… pero yo sé que vas a poder.',
@@ -39,10 +46,10 @@ const CHARACTERS: Record<CharacterId, Character<Mood>> = {
     ],
   },
   serena: {
-    name: '🌙 Serena', figure: <Figure id="serena" />, card: 'bg-[linear-gradient(170deg,#1b2a6b_0%,#121a45_55%,#3b1d5c_100%)]',
-    overlay: 'bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.5)_0_1.5px,transparent_2.5px),radial-gradient(circle_at_60%_55%,rgba(255,255,255,0.35)_0_1px,transparent_2px),radial-gradient(circle_at_92%_70%,rgba(255,255,255,0.4)_0_1px,transparent_2px)]',
-    accent: 'text-[#ffd84d]', bar: '', chip: 'bg-[#ffd84d] text-[#121a45]', bubble: 'bg-[#fff6fb] text-[#121a45]',
-    lines: ({ today, month }) => [
+    name: 'Serena',
+    next: (count, first) => `¡${things(count)} para hoy, guerrera! Arrancá por ${first}. 🌙`,
+    clear: '¡Misión cumplida! No quedó nada pendiente. 💖',
+    cheer: ({ today, month }) => [
       '¡En el nombre de la Luna, te castigaré!… si no cargás tus ventas. 🌙',
       `¡Por el poder del prisma lunar! ${sales(month)} este mes. ✨`,
       '¡Tiara lunar, acción! Hoy brillás vos. 💫',
@@ -50,6 +57,58 @@ const CHARACTERS: Record<CharacterId, Character<Mood>> = {
       'Luna dice que hoy te toca brillar. 🐈‍⬛',
     ],
   },
+}
+export const CHARACTER_IDS = Object.keys(CHARACTERS) as CharacterId[]
+
+/** A choice remembered on this device and shared by everything on the screen that uses it. */
+function useSaved(key: string, event: string) {
+  const [value, setValue] = useState<string | null>(null)
+  useEffect(() => {
+    const read = () => { try { setValue(localStorage.getItem(key)) } catch { /* private mode */ } }
+    read()
+    window.addEventListener(event, read)
+    return () => window.removeEventListener(event, read)
+  }, [key, event])
+  const save = useCallback((next: string) => {
+    try { localStorage.setItem(key, next) } catch { /* private mode */ }
+    setValue(next)
+    window.dispatchEvent(new Event(event))
+  }, [key, event])
+  return [value, save] as const
+}
+
+export function useCharacter() {
+  const [saved, save] = useSaved(KEY, 'acv-character')
+  const id: CharacterId = CHARACTER_IDS.find((item) => item === saved) ?? 'sakura'
+  return [id, save as (id: CharacterId) => void] as const
+}
+
+/** Whether the background moves: on by default, unless the device asks for less motion. */
+export function useMotion() {
+  const [saved, save] = useSaved('acv-panel-motion', 'acv-motion')
+  const [reduced, setReduced] = useState(false)
+  useEffect(() => { setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches) }, [])
+  const moving = saved ? saved === 'on' : !reduced
+  return [moving, () => save(moving ? 'off' : 'on')] as const
+}
+
+/** Something went forward (an order delivered, a payment in): the background and the character celebrate it. */
+export const celebrate = (text: string) => { window.dispatchEvent(new CustomEvent('acv-celebrate', { detail: text })) }
+
+/** The last celebration of the last seconds, for the character to say it. */
+export function useCelebration() {
+  const [last, setLast] = useState<{ text: string; at: number } | null>(null)
+  useEffect(() => {
+    const onCelebrate = (event: Event) => setLast({ text: (event as CustomEvent<string>).detail, at: Date.now() })
+    window.addEventListener('acv-celebrate', onCelebrate)
+    return () => window.removeEventListener('acv-celebrate', onCelebrate)
+  }, [])
+  useEffect(() => {
+    if (!last) return
+    const timer = window.setTimeout(() => setLast(null), 9000)
+    return () => window.clearTimeout(timer)
+  }, [last])
+  return last
 }
 
 const LINE = '#3a2230'
@@ -74,7 +133,7 @@ function Eyes({ color, y = 56 }: { color: string; y?: number }) {
 
 /** Original chibi drawings: a girl with a winged star wand and a card, a silver-haired half-demon with dog ears and a big
  *  sword, a guardian with long blonde pigtails and a crescent moon. */
-function Figure({ id }: { id: CharacterId }) {
+export function Figure({ id }: { id: CharacterId }) {
   if (id === 'sakura') return (
     <svg viewBox="0 0 120 140" className="h-full w-full" aria-hidden>
       <path d="M14 26 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z M22 120 l1.4 3.4 3.4 1.4 -3.4 1.4 -1.4 3.4 -1.4 -3.4 -3.4 -1.4 3.4 -1.4z" fill="#fff" opacity="0.85" />
@@ -175,17 +234,16 @@ function Figure({ id }: { id: CharacterId }) {
   )
 }
 
-/** Vale's card on the home screen: phrases to cheer her up with her sales of today and this month. */
-export function ValeCheer() {
-  const [mood, setMood] = useState<Mood | null>(null)
-  useEffect(() => {
-    const today = dayKey(new Date())
-    const monthStart = new Date(`${today.slice(0, 7)}-01T00:00:00-03:00`).toISOString()
-    supabase.from('orders').select('paid_at').gte('paid_at', monthStart).neq('status', 'cancelled').lt('number', 90000).then(({ data }) => {
-      const paid = ((data as { paid_at: string }[] | null) ?? []).map((row) => dayKey(row.paid_at))
-      setMood({ today: paid.filter((day) => day === today).length, month: paid.length })
-    })
-  }, [])
-  if (!mood) return null
-  return <CheerCard characters={CHARACTERS} storageKey="acv-cheer-vale" mood={mood} />
+/** The character standing by with its bubble: it says `line`, or what was just achieved. Tapping it moves it. */
+export function CharacterPeek({ line }: { line: string }) {
+  const [id] = useCharacter()
+  const party = useCelebration()
+  const [taps, setTaps] = useState(0)
+  return (
+    <div className="flex items-end gap-2">
+      <button key={`${party?.at ?? 0}-${taps}`} type="button" onClick={() => setTaps((count) => count + 1)} aria-label={CHARACTERS[id].name}
+        className={`h-16 w-14 shrink-0 ${party || taps ? 'animate-[acv-jump_0.7s]' : ''}`}><Figure id={id} /></button>
+      <p key={party?.at ?? line} role="status" className="acv-card mb-1.5 min-w-0 animate-[goal-in_0.35s_ease-out] !rounded-bl-sm px-3 py-2 text-[13px] font-semibold leading-snug">{party?.text ?? line}</p>
+    </div>
+  )
 }

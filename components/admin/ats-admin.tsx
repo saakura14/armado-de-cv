@@ -7,7 +7,7 @@ import { CHECK_LABELS, type CheckId } from '@/lib/ats-check'
 import { ROLE_AREAS } from '@/lib/ats-roles'
 import { errorMessage, supabase } from '@/lib/supabase'
 import { yearEndLine } from '@/lib/year-end'
-import { openBusinessWhatsapp, waLink } from './orders-admin'
+import { openBusinessWhatsapp, waLink } from './business-whatsapp'
 import { cardClass, useFlash } from './ui'
 
 type Lead = { id: string; created_at: string; name: string; phone: string; score: number; issues: CheckId[]; has_job_ad: boolean; area: string | null; email: string | null; followup_sent_at: string | null; unsubscribed_at: string | null; attempts: number; contacted_at: string | null }
@@ -73,8 +73,8 @@ export function AtsAdmin() {
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
-                {link && <a href={link} onClick={(event) => openBusinessWhatsapp(event, link)} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-whatsapp px-4 py-2 font-display text-sm font-bold text-white"><WhatsAppIcon className="h-4 w-4" />Escribirle</a>}
-                <button type="button" onClick={() => toggleContacted(lead)} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line px-4 py-2 font-display text-sm font-bold text-ciruela hover:border-ciruela"><Check className="h-4 w-4" />{lead.contacted_at ? 'Marcar sin escribir' : 'Ya le escribí'}</button>
+                {link && <a href={link} onClick={(event) => openBusinessWhatsapp(event, link)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-whatsapp px-4 py-2 font-display text-[13px] font-bold text-white"><WhatsAppIcon className="h-4 w-4" />Escribirle</a>}
+                <button type="button" onClick={() => toggleContacted(lead)} className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-line px-4 py-2 font-display text-[13px] font-bold text-ciruela hover:border-ciruela"><Check className="h-4 w-4" />{lead.contacted_at ? 'Marcar sin escribir' : 'Ya le escribí'}</button>
               </div>
             </li>
           )

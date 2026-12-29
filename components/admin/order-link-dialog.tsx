@@ -97,7 +97,7 @@ export function OrderLinkDialog({ onClose }: { onClose: () => void }) {
               <p className="flex items-center gap-2 font-display font-bold text-ciruela"><Check className="h-5 w-5 text-whatsapp" />Link listo · {formatARS(total)}</p>
               <p className="mt-2 break-all rounded-xl bg-white px-3 py-2 font-mono text-xs text-ink">{linkUrl(created)}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <a href={whatsappTo(phone, shareText(created))} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-whatsapp px-4 py-2 font-display text-sm font-bold text-white"><WhatsAppIcon className="h-4 w-4" />Enviar por WhatsApp</a>
+                <a href={whatsappTo(phone, shareText(created))} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-whatsapp px-4 py-2 font-display text-[13px] font-bold text-white"><WhatsAppIcon className="h-4 w-4" />Enviar por WhatsApp</a>
                 <Button variant="secondary" onClick={() => copy(created)}>{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied ? 'Copiado' : 'Copiar link'}</Button>
                 <Button variant="secondary" onClick={() => { setCreated(null); setItems([{ productId: null, extras: [] }]); setName(''); setPhone(''); setMessage(''); setCustomTotal('') }}>Armar otro</Button>
               </div>
