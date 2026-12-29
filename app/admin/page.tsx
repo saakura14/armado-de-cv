@@ -267,7 +267,7 @@ export default function AdminPage() {
       </aside>
 
       {/* Phone: logo and account on top (the sections are in the bottom bar) */}
-      <header className="sticky top-0 z-40 border-b border-line bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-40 border-b border-line bg-blanco/95 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
         <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6">
           <AdminLogo />
           <div className="flex items-center gap-3">
@@ -309,7 +309,7 @@ export default function AdminPage() {
           {BAR.slice(0, 2).map((id) => <BarButton key={id} tab={TABS.find((item) => item.id === id)!} active={tab === id} badge={badge(id)} onClick={() => select(id)} />)}
           <li className="flex justify-center">
             <button type="button" onClick={newSale} aria-label="Nueva venta" className="mb-1.5 flex flex-col items-center gap-0.5 font-display text-[11px] font-bold text-rosa-deep">
-              <span className="acv-grad -mt-5 flex h-12 w-12 items-center justify-center rounded-full shadow-lg ring-4 ring-white"><Plus className="h-6 w-6" /></span>
+              <span className="acv-grad -mt-5 flex h-12 w-12 items-center justify-center rounded-full shadow-lg ring-4 ring-[var(--acv-card)]"><Plus className="h-6 w-6" /></span>
               Venta
             </button>
           </li>

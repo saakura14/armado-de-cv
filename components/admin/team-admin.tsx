@@ -438,7 +438,7 @@ export function TeamAdmin() {
       )}
 
       {members.length === 0 ? <AddMember onSaved={load} /> : (
-        <details className="rounded-2xl bg-white/60 p-3">
+        <details className="rounded-2xl bg-white p-3">
           <summary className="cursor-pointer text-sm font-semibold text-piedra">Sumar a alguien más al equipo</summary>
           <div className="mt-3"><AddMember onSaved={load} /></div>
         </details>
