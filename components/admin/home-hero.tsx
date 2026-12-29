@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { Pause, Play } from 'lucide-react'
-import { CHARACTERS, CHARACTER_IDS, Figure, useCelebration, useCharacter, useMotion, type Mood } from './characters'
-import { HeroScene } from './scene'
+import { HeroScene, MotionButton } from '@/components/scenes/scene'
+import { CHARACTERS, CHARACTER_IDS, Figure, useCelebration, useCharacter, type Mood } from './characters'
+import { SCENES } from './scene-art'
 
 /**
  * The greeting on Inicio, inside the world of the character she picked. The character says what to do first; tapping it
@@ -11,7 +11,6 @@ import { HeroScene } from './scene'
  */
 export function HomeHero({ greeting, encouragement, count, firstTask, mood }: { greeting: string; encouragement: string; count: number | null; firstTask: string | null; mood: Mood | null }) {
   const [id, pick] = useCharacter()
-  const [moving, toggleMotion] = useMotion()
   const [line, setLine] = useState(0)
   const party = useCelebration()
   const character = CHARACTERS[id]
@@ -27,8 +26,8 @@ export function HomeHero({ greeting, encouragement, count, firstTask, mood }: { 
 
   return (
     <section aria-label="Saludo" className="acv-grad relative isolate grid grid-cols-[minmax(0,1fr)_104px] gap-x-2 overflow-hidden rounded-[26px] px-4 pt-4 sm:min-h-56 sm:grid-cols-[minmax(0,1fr)_150px] sm:content-end sm:px-6 sm:pt-6">
-      <HeroScene character={id} />
-      <button type="button" onClick={toggleMotion} aria-label={moving ? 'Frenar el fondo' : 'Mover el fondo'} title={moving ? 'Frenar el fondo' : 'Mover el fondo'} className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#50002d]/40 hover:bg-[#50002d]/60">{moving ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}</button>
+      <HeroScene id={id} {...SCENES[id]} />
+      <MotionButton />
       <div>
         <h1 className="font-script text-[2.1rem] font-normal leading-none sm:text-[2.6rem]">{greeting}</h1>
         <button key={text} type="button" onClick={next} aria-live="polite" className="acv-card mt-2.5 max-w-md animate-[goal-in_0.35s_ease-out] !rounded-2xl !rounded-br-sm px-3 py-2 text-left text-[13px] font-semibold leading-snug text-ink sm:text-sm">{text}</button>

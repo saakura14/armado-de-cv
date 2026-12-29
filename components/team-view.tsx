@@ -4,16 +4,23 @@ import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, CalendarClock, CheckCircle2, ChevronRight, ListTodo, Lock, MessageCircle, PlayCircle, Trophy, Wallet, X } from 'lucide-react'
 import { TaskRow, TaskTexts, TaskWorkspace } from '@/components/team-task-card'
 import { progressShare } from '@/components/admin/task-progress'
-import { FinishCheer, PanelNews, TeamCelebration, TeamCheer, useCheerCharacter } from '@/components/team-cheer'
-import { CodecCall, PANEL_THEMES, ThemeBackdrop, ThemeStrip } from '@/components/team-theme'
+import { PageScene, celebrate } from '@/components/scenes/scene'
+import { FinishCheer, PanelNews, TeamCelebration, useCheerCharacter } from '@/components/team-cheer'
+import { TeamHero } from '@/components/team-hero'
+import { TEAM_SCENES } from '@/components/team-scene'
+import { CodecCall, PANEL_THEMES, ThemeStrip } from '@/components/team-theme'
 import { TeamChat, TeamChatBubble, TeamChatWindow, useTeamUnread, type ChatTask } from '@/components/team-chat'
 import { ReportSheet, ReportStatus, ReportTag, useTeamReports } from '@/components/team-report'
-import { Button, cardClass, inputClass, useFlash } from '@/components/admin/ui'
+import { Button, Segmented, inputClass, useFlash } from '@/components/admin/ui'
 import { formatARS, whatsappUrl } from '@/lib/catalog'
 import { monthKey, monthLabel, shiftMonth } from '@/lib/dashboard'
 import { formatDate } from '@/lib/orders'
 import { errorMessage, supabase } from '@/lib/supabase'
 import { MIN_WORK_MINUTES, batchStats, formatMinutes, monthBatch, monthReports, recordCheck, sortTasks, streakDays, timesByPack, todayWork, workMinutes, type LockedWork, type MonthReport, type TeamMember, type TeamPayment, type TeamTask } from '@/lib/team'
+import './team.css'
+
+const cardClass = 'acv-card p-4'
+const sectionTitle = 'px-1 text-[11px] font-bold uppercase tracking-wider text-rosa-deep'
 
 export function TeamLogo() {
   return (
@@ -105,7 +112,7 @@ function FinishedDetail({ task, status, onReport }: { task: TeamTask; status?: R
       {task.design_url && <a href={task.design_url} target="_blank" rel="noreferrer" className="inline-block text-sm font-semibold text-rosa-deep hover:underline">Ver tu diseño en Canva</a>}
       {status}
       <TaskTexts task={task} />
-      <button type="button" onClick={onReport} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[#ffe9c2] px-4 font-display text-sm font-bold text-[#5c3700] hover:brightness-95"><AlertTriangle className="h-4 w-4" />Reportar un error</button>
+      <button type="button" onClick={onReport} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#ffe9c2] px-4 font-display text-sm font-bold text-[#5c3700] hover:brightness-95"><AlertTriangle className="h-4 w-4" />Reportar un error</button>
     </div>
   )
 }
@@ -127,7 +134,7 @@ const dayFormat = new Intl.DateTimeFormat('es-AR', { weekday: 'short', day: 'num
 
 /** "Mis meses": one card per month, the one in course first, with what he made, earned and his marks of that month. */
 function MonthCards({ months, currentKey }: { months: MonthReport[]; currentKey: string }) {
-  if (!months.length) return <p className="mt-3 rounded-2xl bg-white p-6 text-center text-sm text-piedra">Cuando termines tu primer CV, acá vas a ver tu resumen de cada mes.</p>
+  if (!months.length) return <p className="acv-card mt-3 p-6 text-center text-sm text-piedra">Cuando termines tu primer CV, acá vas a ver tu resumen de cada mes.</p>
   return (
     <ul className="mt-3 grid items-start gap-3 @5xl:grid-cols-2">
       {months.map((month) => {
@@ -170,11 +177,11 @@ function MonthCards({ months, currentKey }: { months: MonthReport[]; currentKey:
 }
 
 /** What is coming: paid CVs Vale didn't assign yet. Name and pack only, nothing to open; each one unlocks when she assigns it. */
-function LockedList({ items, labelClass }: { items: LockedWork[]; labelClass: string }) {
+function LockedList({ items, font }: { items: LockedWork[]; font: string }) {
   return (
     <section className="mt-5 scroll-mt-20" aria-labelledby="locked-title" id="por-desbloquear">
-      <h2 id="locked-title" className={`flex items-center gap-1.5 px-1 font-display text-[11px] font-bold uppercase tracking-wider ${labelClass}`}><Lock aria-hidden className="h-3.5 w-3.5" />Por desbloquear · {items.length}</h2>
-      <p className={`mb-2 mt-0.5 px-1 text-xs ${labelClass}`}>Lo que viene. Se desbloquea cuando Vale te lo asigna.</p>
+      <h2 id="locked-title" className={`flex items-center gap-1.5 ${sectionTitle} ${font}`}><Lock aria-hidden className="h-3.5 w-3.5" />Por desbloquear · {items.length}</h2>
+      <p className="mb-2 mt-0.5 px-1 text-xs text-piedra">Lo que viene. Se desbloquea cuando Vale te lo asigna.</p>
       <ul className="grid gap-2 @xl:grid-cols-2">
         {items.map((item) => (
           <li key={item.id} className="flex items-center gap-3 rounded-2xl border border-dashed border-line bg-white/80 px-3 py-2.5">
@@ -196,8 +203,8 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
   headerRight?: React.ReactNode; setup?: React.ReactNode; onChanged: () => void
 }) {
   const [view, setView] = useState<'pendientes' | 'terminados' | 'meses'>('pendientes')
-  // The panel dresses as the character he picked on his cheering card (background, titles, animations).
-  const character = useCheerCharacter()
+  // The panel dresses as the character he picked on the greeting (landscape, colors, titles, animations).
+  const [character] = useCheerCharacter()
   const theme = PANEL_THEMES[character]
   const [codec, setCodec] = useState<TeamTask | null>(null)
   // The CV open in work mode (full screen, next to Canva).
@@ -239,13 +246,13 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
   const batch = batchStats(member, tasks, payments)
   // A party when he completes the CVs of a payment: once per batch on his device (the batch is named by its last CV).
   // In the preview Vale can try it with a button.
-  const [celebrate, setCelebrate] = useState(false)
+  const [party, setParty] = useState(false)
   const completing = batch.size > 0 && batch.count >= batch.size ? batch.unpaid[batch.covered + batch.size - 1]?.id : undefined
   useEffect(() => {
     if (preview || !completing) return
     const key = `acv-festejo-${completing}`
     try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1') } catch { return }
-    setCelebrate(true)
+    setParty(true)
   }, [preview, completing])
   // Every month starts from zero: "Terminados" shows this month's, and each month (closed or in course) has its card in "Mis meses".
   const months = monthReports(tasks, payments)
@@ -308,6 +315,7 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
         : first ? `⏱ Primer ${done.pack_name}: ${formatMinutes(minutes)}. ¡Esa es tu marca a superar!`
         : `✅ Listo en ${formatMinutes(minutes)} · tu marca: ${formatMinutes(best!)}.`
     }
+    celebrate(mark)
     // His character congratulates him with a phrase of its own, plus his time and what comes next.
     setFinishNote({ at: Date.now(), text: following
       ? `${mark} Seguimos con el #${following.order_number}: ${following.pack_name} de ${following.client_name}.`
@@ -322,15 +330,16 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
   const todayDone = todayWork(tasks)
 
   const stats = [
-    { icon: ListTodo, label: 'Para hacer', value: String(pending.length), strong: true },
-    { icon: CalendarClock, label: 'Urgentes', value: String(urgent) },
-    { icon: CheckCircle2, label: 'Este mes', value: String(thisMonth?.packs ?? 0) },
-    { icon: Wallet, label: 'A cobrar', value: formatARS(money.owed) },
+    { icon: ListTodo, label: 'Para hacer', value: String(pending.length), hint: urgent ? 'Primero, lo urgente' : pending.length ? 'En orden' : 'Todo al día' },
+    { icon: CalendarClock, label: 'Urgentes', value: String(urgent), hint: urgent ? 'Express 24 hs' : 'Ninguno', hot: urgent > 0 },
+    { icon: CheckCircle2, label: 'Este mes', value: String(thisMonth?.packs ?? 0), hint: `${formatARS(thisMonth?.earned ?? 0)} ganados` },
+    { icon: Wallet, label: 'A cobrar', value: formatARS(money.owed), hint: `${money.count} de ${money.size} CVs` },
   ]
+  const summary = `${pending.length ? `Tenés ${pending.length} ${pending.length === 1 ? 'CV' : 'CVs'} para armar${urgent ? `, ${urgent} ${urgent === 1 ? 'urgente' : 'urgentes'}` : ''}.` : 'No tenés CVs pendientes. ¡Todo al día!'}${locked.length ? ` ${locked.length === 1 ? 'Hay 1 más' : `Hay ${locked.length} más`} por desbloquear.` : ''}`
 
   return (
-    <div className={`relative isolate @container min-h-full ${theme.page}`}>
-      <ThemeBackdrop id={character} />
+    <div data-character={character} className="acv-team relative isolate @container min-h-full">
+      <PageScene id={character} {...TEAM_SCENES[character]} boxed={preview} />
       <header className="sticky top-0 z-30 border-b border-line/70 bg-blanco/95 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 @3xl:px-6">
           <TeamLogo />
@@ -339,17 +348,18 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
       </header>
 
       <main className="mx-auto max-w-6xl space-y-4 px-4 pb-24 pt-5 @3xl:px-6 @3xl:pt-6">
-        <div>
-          <h1 className={`font-script text-3xl leading-none ${theme.hello}`}>¡Hola, {member.name.split(' ')[0]}!</h1>
-          <p className={`mt-1 text-sm ${theme.text}`}>{pending.length ? `Tenés ${pending.length} ${pending.length === 1 ? 'CV para armar' : 'CVs para armar'}${urgent ? `, ${urgent} ${urgent === 1 ? 'urgente' : 'urgentes'}` : ''}.` : 'No tenés CVs pendientes. ¡Todo al día!'}{locked.length ? ` ${locked.length === 1 ? 'Hay 1 más' : `Hay ${locked.length} más`} por desbloquear.` : ''}</p>
-        </div>
+        <TeamHero greeting={`¡Hola, ${member.name.split(' ')[0]}!`} summary={summary} mood={{ pending: pending.length, today: todayDone.count, month: thisMonth?.earned ?? 0, count: money.count, size: money.size }} />
 
-        {/* The numbers in one compact strip: two per row on a phone, four in a row from a small tablet. */}
-        <div className="grid grid-cols-2 overflow-hidden rounded-2xl bg-white shadow-[0_10px_30px_-26px_rgba(67,32,44,0.6)] @lg:grid-cols-4">
-          {stats.map(({ icon: Icon, label, value, strong }, index) => (
-            <div key={label} className={`px-3.5 py-2.5 ${strong ? 'bg-rosa text-white' : ''} ${index % 2 ? 'border-l border-line' : ''} ${index > 1 ? 'border-t border-line @lg:border-t-0' : ''} ${index === 2 ? '@lg:border-l' : ''}`}>
-              <p className={`flex items-center gap-1.5 font-display text-[11px] font-semibold uppercase tracking-wider ${strong ? 'text-white/85' : 'text-piedra'}`}><Icon className="h-3.5 w-3.5" />{label}</p>
-              <p className={`font-display text-xl font-extrabold ${strong ? '' : 'text-ciruela'}`}>{value}</p>
+        {/* The numbers: two per row on a phone, four in a row from a small tablet. */}
+        <div className="grid grid-cols-2 gap-2.5 @lg:grid-cols-4">
+          {stats.map(({ icon: Icon, label, value, hint, hot }) => (
+            <div key={label} className="acv-card flex items-center gap-3 px-3.5 py-3">
+              <span aria-hidden className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl @2xl:flex ${hot ? 'bg-[#d6342c] text-[#fff]' : 'bg-petalo-wash text-rosa-deep'}`}><Icon className="h-4 w-4" /></span>
+              <span className="min-w-0">
+                <span className="block text-xs text-piedra">{label}</span>
+                <span className="block font-display text-xl font-extrabold leading-tight text-ciruela">{value}</span>
+                <span className={`block truncate text-[11px] ${hot ? 'font-bold text-[#d6342c]' : 'text-piedra'}`}>{hint}</span>
+              </span>
             </div>
           ))}
         </div>
@@ -357,7 +367,7 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
         {/* What is coming, in sight without scrolling on every screen size; it goes to the list. */}
         {locked.length > 0 && (
           <button type="button" onClick={() => { setView('pendientes'); window.setTimeout(() => document.getElementById('por-desbloquear')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50) }}
-            className="-mt-1 flex min-h-11 w-full items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2 text-left shadow-[0_10px_30px_-26px_rgba(67,32,44,0.6)] hover:bg-petalo-wash">
+            className="acv-card -mt-1.5 flex min-h-11 w-full items-center gap-2.5 px-3.5 py-2 text-left">
             <Lock aria-hidden className="h-4 w-4 shrink-0 text-rosa" />
             <span className="min-w-0 flex-1 text-sm text-ink"><b className="font-display text-ciruela">{locked.length} por desbloquear</b> <span className="hidden text-piedra @lg:inline">· se abren cuando Vale te los asigna</span></span>
             <span className="inline-flex shrink-0 items-center font-display text-xs font-bold text-rosa-deep">Ver<ChevronRight className="h-4 w-4" /></span>
@@ -366,10 +376,10 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
 
         {/* The first time, the tutorial is offered at the top (then it stays under "¿Cómo se usa?"). */}
         {!preview && tutorialSeen === false && (
-          <div className="flex items-center gap-3 rounded-2xl bg-petalo-wash/70 p-3">
+          <div className="flex items-center gap-3 rounded-2xl bg-petalo-wash p-3">
             <PlayCircle className="h-6 w-6 shrink-0 text-rosa" />
             <p className="flex-1 text-sm text-ink"><b>¿Primera vez?</b> Mirá el tutorial: en 1 minuto te muestra cómo armar un CV acá.</p>
-            <button type="button" onClick={() => { setTutorial(true); markTutorialSeen() }} className="shrink-0 rounded-full bg-ciruela px-3.5 py-2 font-display text-xs font-bold text-white hover:bg-rosa">Ver</button>
+            <button type="button" onClick={() => { setTutorial(true); markTutorialSeen() }} className="shrink-0 rounded-xl bg-ciruela px-3.5 py-2 font-display text-xs font-bold text-white">Ver</button>
             <button type="button" onClick={markTutorialSeen} aria-label="Ya lo vi" className="shrink-0 rounded-full p-1 text-piedra hover:text-ciruela"><X className="h-4 w-4" /></button>
           </div>
         )}
@@ -384,20 +394,17 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
                 <ChevronRight className="h-5 w-5 shrink-0" />
               </button>
             )}
-            {/* On a phone the three tabs share the whole width, so they fit without a scrollbar. */}
-            <div role="tablist" className="flex w-full rounded-full bg-white p-1 shadow-sm @lg:inline-flex @lg:w-auto">
-              {(['pendientes', 'terminados', 'meses'] as const).map((id) => (
-                <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)} className={`flex-auto whitespace-nowrap rounded-full px-1 py-2 text-center font-display text-[11px] font-bold transition-colors @xs:px-1.5 @xs:text-xs @sm:text-[13px] @lg:px-4 @lg:py-1.5 @lg:text-sm ${view === id ? 'bg-ciruela text-white' : 'text-piedra hover:text-ciruela'}`}>
-                  {id === 'pendientes' ? `Para hacer (${pending.length})` : id === 'terminados' ? `Este mes (${finishedThisMonth.length})` : 'Mis meses'}
-                </button>
-              ))}
-            </div>
+            <Segmented label="Tus CVs" className="flex w-full @lg:inline-flex @lg:w-auto" value={view} onChange={setView} options={[
+              { id: 'pendientes', label: 'Para hacer', count: pending.length },
+              { id: 'terminados', label: 'Este mes', count: finishedThisMonth.length },
+              { id: 'meses', label: 'Mis meses' },
+            ]} />
             {view === 'pendientes' && <ThemeStrip id={character} urgent={pending.filter(isUrgent)} pending={pending} />}
-            {preview && view === 'pendientes' && pending.length === 0 && <p className={`mt-3 text-xs font-semibold ${theme.label}`}>Ejemplo: así le llega un CV cuando se lo asignás (no es un pedido real).</p>}
+            {preview && view === 'pendientes' && pending.length === 0 && <p className="mt-3 text-xs font-semibold text-rosa-deep">Ejemplo: así le llega un CV cuando se lo asignás (no es un pedido real).</p>}
             {view === 'meses' ? (
               <MonthCards months={months} currentKey={currentKey} />
             ) : list.length === 0 ? (
-              <p className="mt-3 rounded-2xl bg-white p-6 text-center text-sm text-piedra">{view === 'pendientes' ? theme.empty : 'Todavía no terminaste ningún CV este mes. Los de meses anteriores están en "Mis meses".'}</p>
+              <p className="acv-card mt-3 p-6 text-center text-sm text-piedra">{view === 'pendientes' ? theme.empty : 'Todavía no terminaste ningún CV este mes. Los de meses anteriores están en "Mis meses".'}</p>
             ) : view === 'pendientes' ? (
               // The urgent ones first, apart, so it's clear what to do today.
               <div className="mt-3 space-y-4">
@@ -406,12 +413,12 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
                   { title: theme.groups[1], items: list.filter((task) => !isUrgent(task)), dim: character === 'ezio' && urgent > 0 },
                 ].filter((group) => group.items.length).map((group) => (
                   <div key={group.title}>
-                    <p className={`mb-1.5 px-1 font-display text-[11px] font-bold uppercase tracking-wider ${theme.label}`}>{group.title} · {group.items.length}</p>
+                    <p className={`mb-1.5 ${sectionTitle} ${theme.font}`}>{group.title} · {group.items.length}</p>
                     {/* Ezio's "eagle vision": while there are urgent ones, the rest fade a little (they light up again on touch). */}
                     <ul className={`grid items-start gap-2 @5xl:grid-cols-2 ${group.dim ? '[&>li]:opacity-70 [&>li]:grayscale [&>li]:transition [&>li:hover]:opacity-100 [&>li:hover]:grayscale-0' : ''}`}>
                       {group.items.map((task) => (
                         <TaskRow key={task.id} task={task} reported={preview ? progressShare(task) : undefined} onOpen={() => openTask(task)} tag={<ReportTag reports={reportsOf(task)} />}
-                          action={<button type="button" onClick={() => openTask(task)} className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 font-display text-xs font-bold text-white ${task.status === 'haciendo' ? 'bg-rosa hover:bg-rosa-deep' : 'bg-ciruela hover:bg-rosa'}`}>{task.status === 'haciendo' ? 'Seguir' : 'Empezar'}<ChevronRight className="h-4 w-4" /></button>} />
+                          action={<button type="button" onClick={() => openTask(task)} className={`inline-flex h-10 shrink-0 items-center gap-1 rounded-xl pl-3.5 pr-2.5 font-display text-xs font-bold text-white ${task.status === 'haciendo' ? 'bg-rosa hover:bg-rosa-deep' : 'bg-ciruela'}`}>{task.status === 'haciendo' ? 'Seguir' : 'Empezar'}<ChevronRight className="h-4 w-4" /></button>} />
                       ))}
                     </ul>
                   </div>
@@ -422,15 +429,13 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
                 {list.map((task) => <TaskRow key={task.id} task={task} tag={<ReportTag reports={reportsOf(task)} />} action={<span className="shrink-0 text-right text-[11px] leading-tight text-piedra">{formatDate(task.finished_at!, true)}{workMinutes(task) !== null ? ` · ⏱ ${formatMinutes(workMinutes(task)!)}` : ''}<br /><b className={task.paid_in ? 'text-whatsapp' : 'text-ciruela'}>{task.paid_in ? 'cobrado' : 'a cobrar'}</b></span>}><FinishedDetail task={task} status={<ReportStatus reports={reportsOf(task)} />} onReport={() => setReporting({ task })} /></TaskRow>)}
               </ul>
             )}
-            {view === 'pendientes' && locked.length > 0 && <LockedList items={locked} labelClass={theme.label} />}
+            {view === 'pendientes' && locked.length > 0 && <LockedList items={locked} font={theme.font} />}
           </section>
 
           {/* Money and history: beside the CVs on a tablet, under them on a phone. */}
           <aside className="space-y-4 @3xl:sticky @3xl:top-20">
-            {/* One of his favorite characters cheers him up, with what he made this month. */}
-            <TeamCheer pending={pending.length} today={todayDone.count} month={thisMonth?.earned ?? 0} count={money.count} size={money.size} />
-            {preview && <button type="button" onClick={() => setCelebrate(true)} className="-mt-2 w-full rounded-2xl border border-dashed border-rosa/50 bg-white/90 px-3 py-2 text-xs font-bold text-rosa-deep hover:bg-petalo-wash">🎉 Probar el festejo de los {batch.size} CVs</button>}
-            {preview && <button type="button" onClick={() => setFinishNote({ at: Date.now(), text: '✅ Listo en 1 h 05 min · tu marca: 15 min. Seguimos con el próximo.' })} className="-mt-2 w-full rounded-2xl border border-dashed border-rosa/50 bg-white/90 px-3 py-2 text-xs font-bold text-rosa-deep hover:bg-petalo-wash">💬 Probar el mensaje al terminar un CV</button>}
+            {preview && <button type="button" onClick={() => setParty(true)} className="w-full rounded-xl border border-dashed border-rosa/50 bg-white/90 px-3 py-2 text-xs font-bold text-rosa-deep hover:bg-petalo-wash">🎉 Probar el festejo de los {batch.size} CVs</button>}
+            {preview && <button type="button" onClick={() => setFinishNote({ at: Date.now(), text: '✅ Listo en 1 h 05 min · tu marca: 15 min. Seguimos con el próximo.' })} className="w-full rounded-xl border border-dashed border-rosa/50 bg-white/90 px-3 py-2 text-xs font-bold text-rosa-deep hover:bg-petalo-wash">💬 Probar el mensaje al terminar un CV</button>}
             {/* His own marks, game style: streak of days, today's count and his best time per pack (no averages: those are Vale's). */}
             {records.length > 0 && (
               <section className={cardClass} aria-labelledby="marks-title">
@@ -479,10 +484,10 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
             <section className={cardClass} aria-labelledby="help-title">
               <h2 id="help-title" className="font-display text-base font-bold text-ciruela">¿Cómo se usa?</h2>
               <div className="mt-2 grid gap-2">
-                <button type="button" onClick={() => setTutorial(true)} className="flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-ciruela px-4 font-display text-sm font-bold text-white hover:bg-rosa"><PlayCircle className="h-4 w-4" />Ver el tutorial</button>
+                <button type="button" onClick={() => setTutorial(true)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ciruela px-4 font-display text-sm font-bold text-white"><PlayCircle className="h-4 w-4" />Ver el tutorial</button>
                 {preview
-                  ? <a href={whatsappUrl('Hola Vale, tengo una consulta con el panel: ')} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-line px-4 font-display text-sm font-bold text-ciruela hover:border-ciruela"><MessageCircle className="h-4 w-4 text-whatsapp" />Escribile a Vale</a>
-                  : <button type="button" onClick={() => setChatOpen(true)} className="flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-line px-4 font-display text-sm font-bold text-ciruela hover:border-ciruela"><MessageCircle className="h-4 w-4 text-rosa" />Escribile a Vale</button>}
+                  ? <a href={whatsappUrl('Hola Vale, tengo una consulta con el panel: ')} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line px-4 font-display text-sm font-bold text-ciruela hover:border-ciruela"><MessageCircle className="h-4 w-4 text-whatsapp" />Escribile a Vale</a>
+                  : <button type="button" onClick={() => setChatOpen(true)} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line px-4 font-display text-sm font-bold text-ciruela hover:border-ciruela"><MessageCircle className="h-4 w-4 text-rosa" />Escribile a Vale</button>}
               </div>
             </section>
           </aside>
@@ -494,10 +499,10 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
       {codec && <CodecCall task={codec} />}
       {reporting && <ReportSheet task={reporting.task} section={reporting.section} quote={reporting.quote} preview={preview} memberId={member.id} onClose={closeReport}
         onSent={() => { closeReport(); reloadReports(); setFinishNote({ at: Date.now(), moment: 'report', text: preview ? 'Es la vista previa: no se mandó nada. A vos te llegaría el aviso.' : 'Le llegó a Vale. Te avisa cuando esté corregido.' }) }} />}
-      {finishNote && !celebrate && <FinishCheer key={finishNote.at} text={finishNote.text} moment={finishNote.moment} />}
-      {celebrate && <TeamCelebration count={batch.size} onClose={() => setCelebrate(false)} />}
+      {finishNote && !party && <FinishCheer key={finishNote.at} text={finishNote.text} moment={finishNote.moment} />}
+      {party && <TeamCelebration count={batch.size} onClose={() => setParty(false)} />}
       {/* What is new in the panel, once per device. */}
-      {!celebrate && <PanelNews />}
+      {!party && <PanelNews />}
       {/* Chat with Vale: a bubble in the corner (hidden in the work mode, which has its own "¿Una duda?" button). */}
       {!preview && !working && <TeamChatBubble open={chatOpen} unread={unread} onClick={() => (chatOpen ? closeChat() : setChatOpen(true))} label="Chat con Vale" className="bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4" />}
       {chatOpen && !preview && (

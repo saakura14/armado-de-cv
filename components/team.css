@@ -1,0 +1,121 @@
+/*
+ * The team's screen, dressed as the character picked there: the same tokens as the site (app/globals.css) with the colors
+ * of each one. Everything hangs from .acv-team, so it looks the same in /equipo and in Vale's "Ver como él".
+ */
+.acv-team {
+  /* Smaller corners and even controls, like Vale's panel, a bit larger here for the tablet. */
+  --radius-3xl: 1.125rem;
+  --radius-2xl: 0.875rem;
+  --acv-control: 2.5rem;
+  --acv-control-radius: 0.75rem;
+  --acv-control-text: 0.8125rem;
+  --acv-card: #ffffff;
+  --acv-shadow: 0 14px 34px -26px rgb(60 20 20 / 0.55);
+  color: var(--acv-ink);
+}
+.acv-team[data-character='kenshin'] {
+  --acv-rosa: #c9406a;
+  --acv-rosa-deep: #a8284f;
+  --acv-petalo: #f0a3b4;
+  --acv-petalo-wash: #fde9e8;
+  --acv-ciruela: #3a1c22;
+  --acv-heading: #3a1c22;
+  --acv-papel: #fbf1e6;
+  --acv-arena: #f3e3d3;
+  --acv-blanco: #fffaf5;
+  --acv-piedra: #6f5a5a;
+  --acv-ink: #3a2226;
+  --acv-line: #eedccf;
+  --acv-grad: linear-gradient(120deg, #7d1426, #c2384f);
+}
+.acv-team[data-character='snake'] {
+  --acv-rosa: #4d7a1c;
+  --acv-rosa-deep: #3c6414;
+  --acv-petalo: #b4d98a;
+  --acv-petalo-wash: #eaf5df;
+  --acv-ciruela: #14321f;
+  --acv-heading: #14321f;
+  --acv-papel: #eff5ea;
+  --acv-arena: #dfeadb;
+  --acv-blanco: #fbfdf9;
+  --acv-piedra: #55665a;
+  --acv-ink: #1a2e20;
+  --acv-line: #d5e3d3;
+  --acv-grad: linear-gradient(120deg, #0f3d25, #2b7a4b);
+}
+.acv-team[data-character='ezio'] {
+  --acv-rosa: #a8541f;
+  --acv-rosa-deep: #8a3f14;
+  --acv-petalo: #e7b27f;
+  --acv-petalo-wash: #f9ecdb;
+  --acv-ciruela: #3b201c;
+  --acv-heading: #3b201c;
+  --acv-papel: #f8f0e2;
+  --acv-arena: #eee1cb;
+  --acv-blanco: #fffcf5;
+  --acv-piedra: #685b51;
+  --acv-ink: #33231f;
+  --acv-line: #e8dac4;
+  --acv-grad: linear-gradient(120deg, #5a1f1a, #b03a2c);
+}
+
+:root[data-theme='dark'] .acv-team { --acv-shadow: 0 14px 34px -24px rgb(0 0 0 / 0.9); }
+:root[data-theme='dark'] .acv-team[data-character='kenshin'] {
+  --acv-rosa: #c23a5e;
+  --acv-rosa-deep: #b03052;
+  --acv-petalo-wash: #421a24;
+  --acv-ciruela: #7d1d33;
+  --acv-heading: #ffd9d2;
+  --acv-papel: #2e1b20;
+  --acv-arena: #3a2329;
+  --acv-blanco: #1b1013;
+  --acv-piedra: #c4abab;
+  --acv-ink: #f7e9e6;
+  --acv-line: #462c32;
+  --acv-card: #25161a;
+  --acv-rosa-text: #ff93a8;
+  --acv-rosa-deep-text: #ffa9b8;
+  --acv-grad: linear-gradient(120deg, #7a1528, #b23052);
+}
+:root[data-theme='dark'] .acv-team[data-character='snake'] {
+  --acv-rosa: #4f7d22;
+  --acv-rosa-deep: #456e1c;
+  --acv-petalo-wash: #1b3318;
+  --acv-ciruela: #17512f;
+  --acv-heading: #b9ffd0;
+  --acv-papel: #14261b;
+  --acv-arena: #1b3224;
+  --acv-blanco: #08130c;
+  --acv-piedra: #9db8a5;
+  --acv-ink: #e0f2e4;
+  --acv-line: #234030;
+  --acv-card: #0f1f15;
+  --acv-rosa-text: #b5e86f;
+  --acv-rosa-deep-text: #c3ef86;
+  --acv-grad: linear-gradient(120deg, #0e4a2a, #237544);
+}
+:root[data-theme='dark'] .acv-team[data-character='ezio'] {
+  --acv-rosa: #a85a24;
+  --acv-rosa-deep: #984e1d;
+  --acv-petalo-wash: #3d2716;
+  --acv-ciruela: #7a2a22;
+  --acv-heading: #ffe0c2;
+  --acv-papel: #2a211d;
+  --acv-arena: #362b25;
+  --acv-blanco: #171214;
+  --acv-piedra: #bfb0a4;
+  --acv-ink: #f3e9de;
+  --acv-line: #43352d;
+  --acv-card: #211a1a;
+  --acv-rosa-text: #f2ab6b;
+  --acv-rosa-deep-text: #f7ba82;
+  --acv-grad: linear-gradient(120deg, #6e231c, #a43a2b);
+}
+
+/* Main buttons, the active tab and the headers: the gradient of the character. */
+.acv-team .bg-ciruela { background-image: var(--acv-grad); }
+.acv-team button.bg-ciruela:hover { filter: brightness(1.1); }
+.acv-team .acv-grad { background-image: var(--acv-grad); color: #fff; }
+.acv-team .acv-card { border-radius: var(--radius-3xl); background-color: var(--acv-card); box-shadow: var(--acv-shadow); }
+/* At night the backdrop of the windows is dark, not the color of the character. */
+:root[data-theme='dark'] .acv-team [role$='dialog'][class*='bg-ciruela/'] { background-color: rgb(10 6 8 / 0.75); }

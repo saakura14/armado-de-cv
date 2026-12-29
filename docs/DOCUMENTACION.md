@@ -176,7 +176,7 @@ Plazo: 4 días hábiles desde el pago (Express 1). Después de las 17 hs o en fi
 - **App en el celu** ("Armado de CV - Admin", `public/admin.webmanifest`): encabezado propio, barra flotante abajo (Inicio, Pedidos, Venta, Sesiones, Más), botón Atrás que navega dentro del panel, número de pendientes en el ícono, aviso de versión nueva.
 - **Ocultar montos**: tapa facturación y montos (para mostrar el panel sin exponer números).
 - **Menú por áreas** (desde el 29/12): **Día a día** (Inicio, Pedidos, Sesiones, Equipo), **Plata** (Análisis, Ahorro, Finanzas, Cobros), **Tienda** (Precios, E-books, Cursos, Opiniones) y **Clientes** (Formulario, Leads, Preguntas). En la compu va a la izquierda, con "Nueva venta" arriba; en el celu, lo diario en la barra de abajo y el resto en "Más".
-- **Estética**: crema y fucsia en degradé, botones chicos y parejos, solo dentro del panel (`app/admin/admin.css`); la web y la pantalla del equipo conservan la paleta de la marca. Tiene modo oscuro propio.
+- **Estética**: crema y fucsia en degradé, botones chicos y parejos, solo dentro del panel (`app/admin/admin.css`); la web conserva la paleta de la marca y la pantalla del equipo usa la de cada personaje. Tiene modo oscuro propio.
 - **Ambiente según el personaje**: Vale elige en Inicio a **Sakura** (parque con cerezo y pétalos), **Inuyasha** (árbol sagrado y pozo, con hojas y luciérnagas) o **Serena** (ciudad de noche, con estrellas). El paisaje se ve fuerte en el saludo y suave detrás de todo el panel, se mueve con el mouse o el dedo y festeja cuando entra un pago o se entrega un pedido. En modo oscuro se hace de noche. El botón de pausa del saludo lo deja quieto (y arranca quieto si el dispositivo pide menos movimiento). Dibujos propios.
 - **Burbuja de chat con el equipo** en todas las secciones.
 
@@ -214,7 +214,7 @@ Desde el 03/10/2026, los CV en Canva los arma un integrante del equipo a partir 
 - **Modo trabajo**: un CV a pantalla completa para usar al lado de Canva. Los textos se separan por **sección** (título y contenido en la misma burbuja; la carta va en un solo bloque). Dos modos: **"Tocar copia el renglón"** y **"Seleccionar texto"** + "Copiar lo seleccionado". Lo copiado queda tildado y el texto no desaparece. Copiar marca el CV como "Haciéndolo".
 - **Versiones en otro idioma**: pestañas propias ("CV moderno en Inglés", "CV ATS en Inglés"), con el aviso de que van en páginas aparte y de copiar también los títulos (la plantilla los tiene en español). En la lista, el CV muestra "🌎 + Inglés".
 - **⚠️ Reportar un error**: en el modo trabajo (arriba, al final y al seleccionar una parte del texto) y en los CV terminados. Se elige el texto, qué pasa (ortografía, un dato no coincide, falta información, repetido o cortado, otra cosa) y la parte que está mal. A Vale le llega como mensaje del chat con aviso push; el CV queda con la marca "Error reportado" y después "Revisado" (`components/team-report.tsx`).
-- **Personaje y tema del panel**: Kenshin (desde el 28/12, en lugar de Freddie), Snake o Ezio (dibujos y frases propios). Del 19 al 30/11 hay un cuarto tema temporal, **Ciudad Neón** (guiño a GTA 6, sin logo ni arte del juego), que se activa solo una vez con un cartel de bienvenida y desaparece después de `NEON_UNTIL` (`components/team-cheer.tsx`), devolviéndole el personaje que tenía.
+- **Ambiente según el personaje** (desde el 29/12, con el mismo formato que el panel de Vale): el saludo es el paisaje del personaje elegido, que lo alienta con sus frases. **Kenshin** (dojo y torii entre cerezos, con pétalos), **Snake** (base en la nieve, con copos y señales de radar) o **Ezio** (Florencia al atardecer, con hojas y plumas). El mismo paisaje, suave, queda detrás de todo el panel, se mueve con el dedo y se frena con el botón de pausa. Cada personaje trae sus colores, con modo oscuro (`components/team.css`). Se mantienen la línea de estado (radar de Snake, vista de águila de Ezio), la llamada codec, las marcas de urgente, el festejo del cobro y los mensajes al terminar. Dibujos propios.
 - **Terminé este CV**: confirmación en la misma pantalla, limpia el link de Canva y abre solo el siguiente.
 - **Tus marcas 🏆**: racha de días con CVs terminados (los fines de semana no la cortan), tiempo de hoy y mejor tiempo por pack; al terminar avisa si fue una **nueva marca**.
 - Mes a mes, cobros recibidos, **video tutorial** (`public/tutorial-equipo.mp4`) y chat con Vale.
@@ -317,9 +317,12 @@ components/
   product-grid.tsx        Tarjetas de productos (Lo quiero / Pedilo por WhatsApp)
   visit-tracker.tsx       Visitas, pasos del embudo y origen (anuncio/web)
   team-view.tsx           Pantalla del equipo (también "Ver como él")
+  team-hero.tsx team-scene.ts team.css  Saludo, paisajes y colores de cada personaje del equipo
+  team-cheer.tsx team-theme.tsx  Personajes del equipo: figuras, frases, festejos y línea de estado
   team-task-card.tsx      CV del equipo: textos por sección, copiar, modo trabajo
   team-chat.tsx           Chat Vale ↔ equipo (burbuja, ventana, no leídos)
   theme-toggle.tsx        Botón de modo claro/oscuro
+  scenes/                 Paisajes que comparten los dos paneles: fondo, lo que flota (canvas), colores y botón de pausa
   data-form.tsx           Lo que ve el cliente en /datos (lo usan la página y la vista previa del panel)
   sakura*.tsx sections.tsx testimonials.tsx site-*.tsx bottom-nav.tsx …
   admin/                  Panel de Vale, un archivo por pestaña (dashboard, orders, team…)
@@ -327,8 +330,8 @@ components/
     orders-admin.tsx stage-tabs.tsx order-detail.tsx  Pedidos: etapas, renglones y la ficha
     form-admin.tsx                                  Formulario: editor con borrador y vista previa
     team-activity.tsx use-team-log.ts               Equipo: cómo viene el trabajo
-    characters.tsx                                  Personajes, frases, preferencias y festejos
-    scene.tsx scene-art.ts particles.ts             Paisajes y lo que flota (canvas)
+    characters.tsx                                  Personajes, frases y festejos
+    scene.tsx scene-art.ts                          Paisajes de los personajes de Vale
     business-whatsapp.ts                            Links que abren WhatsApp Business
 lib/
   supabase.ts             Cliente, reparación del hash del login y errores en español
@@ -769,3 +772,4 @@ Revisión del 05/10/2026 con los datos propios (visitas y embudo desde el 28/09)
 | 29/12 | **Panel nuevo** (aprobado por Vale sobre ejemplos): crema y fucsia en degradé con modo oscuro propio, botones más chicos, menú por áreas (a la izquierda en la compu, barra flotante en el celu), ambiente según el personaje (Sakura, Inuyasha o Serena) en movimiento, **Tu lista de hoy** en Inicio, Pedidos en renglones con la ficha al lado, pasos e historia de cada pedido, **Pedir opinión** con fecha, y en Equipo el resumen del trabajo y **Avisarle** por los CV sin empezar. `vale-cheer.tsx` pasó a `characters.tsx` y `team-presence.tsx` a `team-activity.tsx`; la ficha del pedido salió a `order-detail.tsx`. Migración `20261229200000`. |
 | 29/12 | **Solapa Formulario, etapas a la vista y más pétalos** (pedido de Vale): `components/admin/form-admin.tsx` edita el formulario de datos con borrador, vista previa y publicación (tabla `form_versions`, migración `20261229210000`; la página y la vista previa usan las mismas piezas, `components/data-form.tsx`). Las etapas de Pedidos pasan a un tablero con todas las cantidades (`stage-tabs.tsx`) y las solapas chicas del panel comparten formato (`Segmented`). En la compu caen más pétalos, hojas y estrellas, según el tamaño de la pantalla. Los datos recibidos sin pedido se pueden borrar para siempre, con sus archivos. |
 | 29/12 | **Condiciones en el formulario de datos** (pedido de Vale): recuadro "Antes de empezar" y casilla obligatoria para aceptar las condiciones y los términos antes de enviar. Se guardan la fecha y el texto aceptado (`terms_at`, `terms_text`; migración `20261229220000`) y se ven en "Ver datos". El texto se edita en Panel → Formulario. Los términos suman el horario de atención y que la demora depende de responder rápido. |
+| 29/12 | **Panel del equipo con el formato nuevo** (pedido de Vale): saludo con el paisaje y los colores de Kenshin, Snake o Ezio, fondo en movimiento con pausa, modo oscuro de cada uno, contadores en tarjetas, solapas y botones parejos, y cartel de novedades. Los paisajes pasan a `components/scenes/`, compartidos con el panel de Vale. Se retira el código de Ciudad Neón (terminó el 30/11). |
