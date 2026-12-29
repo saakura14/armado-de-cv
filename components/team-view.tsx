@@ -152,7 +152,7 @@ function MonthCards({ months, currentKey }: { months: MonthReport[]; currentKey:
               {month.key === currentKey ? <span className="rounded-full bg-papel px-2.5 py-0.5 font-display text-[11px] font-bold text-piedra">En curso</span>
                 : month.record ? <span className="rounded-full bg-rosa px-2.5 py-0.5 font-display text-[11px] font-bold text-white">🏆 Tu mejor mes</span> : null}
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-2 @lg:grid-cols-4 @5xl:grid-cols-2">
+            <div className="mt-2 grid grid-cols-2 gap-2 @2xl:grid-cols-4 @3xl:grid-cols-2">
               {figures.map((figure) => (
                 <div key={figure.label} className="rounded-2xl bg-petalo-wash/50 px-3 py-2">
                   <p className="font-display text-[11px] font-bold uppercase tracking-wider text-piedra">{figure.label}</p>

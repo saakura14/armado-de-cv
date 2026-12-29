@@ -406,7 +406,7 @@ export function TeamAdmin() {
               {months.length === 0 ? <p className="mt-1 text-sm text-piedra">Todavía no hay CVs terminados ni pagos.</p> : (
                 <table className="mt-2 w-full text-sm">
                   <thead><tr className="text-left text-[11px] uppercase tracking-wider text-piedra"><th className="pb-1.5 font-semibold">Mes</th><th className="pb-1.5 text-right font-semibold">CVs</th><th className="pb-1.5 text-right font-semibold">Generó</th><th className="pb-1.5 text-right font-semibold">Pagado</th></tr></thead>
-                  <tbody>{months.map((row) => <tr key={row.key} className="border-t border-line"><td className="py-1.5 font-semibold text-ink">{row.label}</td><td className="py-1.5 text-right">{row.packs}</td><td className="py-1.5 text-right">{money(row.earned)}</td><td className="py-1.5 text-right">{money(row.paid)}</td></tr>)}</tbody>
+                  <tbody>{months.map((row) => <tr key={row.key} className="border-t border-line"><td className="py-1.5 font-semibold text-ink">{row.label}</td><td className="py-1.5 text-right">{row.packs}</td><td className="py-1.5 pl-2 text-right">{money(row.earned)}</td><td className="py-1.5 pl-2 text-right">{money(row.paid)}</td></tr>)}</tbody>
                 </table>
               )}
             </section>
