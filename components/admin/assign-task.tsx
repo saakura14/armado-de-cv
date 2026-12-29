@@ -648,7 +648,7 @@ export function TeamRow({ order, tasks, drafts = [], builds = [], firstName, cli
             <li key={item.id} className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5 text-sm">
               <span className="font-semibold text-ink">{label}</span>
               {task ? (
-                <span className="flex items-center gap-2 text-xs text-piedra">
+                <span className="flex flex-wrap items-center gap-2 text-xs text-piedra">
                   {member?.name ?? 'Equipo'}
                   <span className={`rounded-full px-2 py-0.5 font-display text-[11px] font-bold ${TASK_STATUS[task.status].tone}`}>{TASK_STATUS[task.status].label}</span>
                   {/* The texts he got, to check the finished CV against them. */}
