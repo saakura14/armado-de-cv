@@ -10,7 +10,7 @@ import {
   type Due, type PersonalItem, type PersonalMove,
 } from '@/lib/finances'
 import { errorMessage, supabase } from '@/lib/supabase'
-import { Button, Field, cardClass, inputClass, useFlash } from './ui'
+import { Button, Field, Segmented, cardClass, inputClass, useFlash } from './ui'
 import { MoneyOverview } from './money-overview'
 
 const short = (day: string) => `${day.slice(8)}/${day.slice(5, 7)}`
@@ -372,9 +372,7 @@ function MoveForm({ onSaved }: { onSaved: () => void }) {
   }
   return (
     <div className="mt-3 space-y-2">
-      <div className="inline-flex rounded-full bg-papel p-1">
-        {(['gasto', 'ingreso'] as const).map((id) => <button key={id} type="button" onClick={() => setKind(id)} className={`rounded-full px-4 py-1.5 font-display text-sm font-bold ${kind === id ? 'bg-ciruela text-white' : 'text-piedra'}`}>{id === 'gasto' ? 'Gasto' : 'Ingreso'}</button>)}
-      </div>
+      <Segmented label="Tipo de movimiento" options={[{ id: 'gasto', label: 'Gasto' }, { id: 'ingreso', label: 'Ingreso' }]} value={kind} onChange={setKind} />
       <div className="grid gap-2 sm:grid-cols-[9rem_1fr_1fr]">
         <input value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" placeholder="$" aria-label="Monto" className={`${inputClass} mt-0`} />
         <input value={concept} onChange={(event) => setConcept(event.target.value)} placeholder="Qué fue" aria-label="Concepto" className={`${inputClass} mt-0`} />

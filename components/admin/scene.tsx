@@ -20,15 +20,15 @@ function useDarkTheme() {
   return dark
 }
 
-/** The petals, leaves or stars over a landscape. They move with the pointer, jump with a tap and celebrate with her. */
-function Particles({ character, amount, onDark }: { character: CharacterId; amount: number; onDark: boolean }) {
+/** The petals, leaves or stars over a landscape (`density`: how many every 100,000 px²). They move with the pointer, jump with a tap and celebrate with her. */
+function Particles({ character, density, onDark }: { character: CharacterId; density: number; onDark: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [moving] = useMotion()
 
   useEffect(() => {
     const element = canvas.current
     if (!element) return
-    const field = new ParticleField(element, character, amount, onDark)
+    const field = new ParticleField(element, character, density, onDark)
     if (!moving) {
       const observer = new ResizeObserver(() => field.frame(false))
       observer.observe(element)
@@ -62,7 +62,7 @@ function Particles({ character, amount, onDark }: { character: CharacterId; amou
       window.removeEventListener('pointerdown', onTap)
       window.removeEventListener('acv-celebrate', onCelebrate)
     }
-  }, [character, amount, onDark, moving])
+  }, [character, density, onDark, moving])
 
   return <canvas ref={canvas} className="pointer-events-none absolute inset-0 h-full w-full" />
 }
@@ -74,7 +74,7 @@ export const PageScene = memo(function PageScene() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
       <div data-character={character} className="acv-scene acv-scene-page absolute inset-0" dangerouslySetInnerHTML={{ __html: pageArt(character) }} />
-      <Particles character={character} amount={26} onDark={dark} />
+      <Particles character={character} density={4.3} onDark={dark} />
     </div>
   )
 })
@@ -84,7 +84,7 @@ export const HeroScene = memo(function HeroScene({ character }: { character: Cha
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
       <div data-character={character} className="acv-scene acv-scene-hero absolute inset-0" dangerouslySetInnerHTML={{ __html: heroArt(character) }} />
-      <Particles character={character} amount={20} onDark />
+      <Particles character={character} density={11} onDark />
     </div>
   )
 })

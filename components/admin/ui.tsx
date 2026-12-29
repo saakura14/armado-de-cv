@@ -51,3 +51,16 @@ export function slugify(value: string) {
 
 /** One item per line <-> array. */
 export const linesToArray = (value: string) => value.split('\n').map((line) => line.trim()).filter(Boolean)
+
+/** Two to four options side by side, one chosen: the same look everywhere in the panel. */
+export function Segmented<T extends string>({ label, options, value, onChange, className = '' }: { label: string; options: readonly { id: T; label: string; count?: number }[]; value: T; onChange: (id: T) => void; className?: string }) {
+  return (
+    <div role="tablist" aria-label={label} className={`inline-flex max-w-full gap-0.5 rounded-xl border border-line bg-white p-1 ${className}`}>
+      {options.map(({ id, label: text, count }) => (
+        <button key={id} type="button" role="tab" aria-selected={value === id} onClick={() => onChange(id)} className={`inline-flex min-h-8 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 font-display text-xs font-bold transition-colors ${value === id ? 'acv-grad' : 'text-piedra hover:text-ink'}`}>
+          {text}{count !== undefined && <span className={`rounded-full px-1.5 py-0.5 text-[11px] leading-none ${value === id ? 'bg-[#fff]/25' : 'bg-papel'}`}>{count}</span>}
+        </button>
+      ))}
+    </div>
+  )
+}

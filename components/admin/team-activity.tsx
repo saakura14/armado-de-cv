@@ -8,7 +8,7 @@ import { errorMessage, supabase } from '@/lib/supabase'
 import { formatMinutes, type TeamMember, type TeamTask } from '@/lib/team'
 import { clock, dayName, daySteps, lastDays, screenLabel, summarize, teamStatus, type Log, type Step } from '@/lib/team-activity'
 import { LiveDot } from './team-strip'
-import { useFlash } from './ui'
+import { Segmented, useFlash } from './ui'
 
 const ICONS: Record<Step['icon'], LucideIcon> = { entro: LogIn, salio: LogOut, abrio: FileText, copio: Copy, termino: Check, chat: MessageCircle, error: AlertTriangle, miro: Eye }
 const TONES: Partial<Record<Step['icon'], string>> = { termino: 'bg-whatsapp/15 text-whatsapp', error: 'acv-hot', miro: 'bg-arena text-piedra', salio: 'bg-arena text-piedra' }
@@ -61,9 +61,7 @@ export function TeamActivity({ member, log }: { member: TeamMember; log: Log }) 
       <section aria-labelledby="activity-title">
         <div className="mb-2 flex items-center justify-between gap-2">
           <h2 id="activity-title" className="font-display text-base font-bold text-ciruela">Qué hizo</h2>
-          <div role="group" aria-label="Período" className="inline-flex rounded-xl bg-white p-1">
-            {PERIODS.map(({ id, label }) => <button key={id} type="button" aria-pressed={period === id} onClick={() => setPeriod(id)} className={`min-h-8 rounded-lg px-3 font-display text-xs font-bold ${period === id ? 'acv-grad' : 'text-piedra hover:text-ciruela'}`}>{label}</button>)}
-          </div>
+          <Segmented label="Período" options={PERIODS} value={period} onChange={setPeriod} />
         </div>
         <div className="acv-card p-4">
           <dl className="grid grid-cols-3 gap-2 border-b border-line pb-3">

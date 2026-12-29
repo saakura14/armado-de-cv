@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, Check, ClipboardList, Copy, ExternalLink, FileText, Link2, Receipt, X } from 'lucide-react'
-import { clientFormUrl, formFileLabel, formNeeds, formTarget, formatAnswers, oneForm, questionsFor, takesForm, unseenForm, type ClientForm, type FormNeeds } from '@/lib/client-form'
+import { answeredQuestions, clientFormUrl, formFileLabel, formNeeds, formTarget, formatAnswers, oneForm, takesForm, unseenForm, type ClientForm } from '@/lib/client-form'
+import { ORIGINAL, usePublishedSetup, type FormNeeds, type FormSetup } from '@/lib/form-setup'
 import { formatDate, type Order } from '@/lib/orders'
 import { sourceLabel } from '@/lib/source-files'
 import { errorMessage, supabase } from '@/lib/supabase'
@@ -11,8 +12,8 @@ import { Button, useBackdropClose, useFlash } from './ui'
 type FormContentData = Pick<ClientForm, 'answers' | 'files' | 'photo' | 'receipt'>
 
 /** The customer's files and answers, as Vale reads them (on an order's form and on the ones still without an order). */
-export function FormContent({ form, needs, onOpen }: { form: FormContentData; needs: FormNeeds; onOpen: (path: string) => void }) {
-  const answered = questionsFor(needs).filter((question) => form.answers[question.id]?.trim())
+export function FormContent({ form, needs, setup, onOpen }: { form: FormContentData; needs: FormNeeds; setup: FormSetup; onOpen: (path: string) => void }) {
+  const answered = answeredQuestions(form.answers, needs, setup)
   return (
     <>
       {(form.files.length > 0 || form.photo || form.receipt) && (
@@ -37,15 +38,16 @@ export function FormContent({ form, needs, onOpen }: { form: FormContentData; ne
 }
 
 /** Everything they answered, as text to copy. */
-export function formText(form: FormContentData, needs: FormNeeds) {
+export function formText(form: FormContentData, needs: FormNeeds, setup: FormSetup) {
   const target = formTarget(form.answers)
-  return [target ? `PUESTO OBJETIVO\n${target}` : '', formatAnswers(form.answers, needs)].filter(Boolean).join('\n\n')
+  return [target ? `PUESTO OBJETIVO\n${target}` : '', formatAnswers(form.answers, needs, setup)].filter(Boolean).join('\n\n')
 }
 
 /** What the customer answered in their form (armadodecv.com/datos/…), to read it, open the files and copy it all. */
 function ClientFormDialog({ order, firstName, onClose, onSeen }: { order: Order; firstName: string; onClose: () => void; onSeen: () => void }) {
   const backdrop = useBackdropClose(onClose)
   const [form, setForm] = useState<ClientForm | null | undefined>(undefined)
+  const setup = usePublishedSetup() ?? ORIGINAL
   const [copied, setCopied] = useState(false)
   const flash = useFlash()
   const needs = formNeeds(order.order_items.map((item) => item.product_id))
@@ -77,10 +79,10 @@ function ClientFormDialog({ order, firstName, onClose, onSeen }: { order: Order;
 
   function copyAll() {
     if (!form) return
-    navigator.clipboard.writeText(formText(form, needs)).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500) }, () => flash.show('error', 'No se pudo copiar.'))
+    navigator.clipboard.writeText(formText(form, needs, setup)).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500) }, () => flash.show('error', 'No se pudo copiar.'))
   }
 
-  const answered = form ? questionsFor(needs).filter((question) => form.answers[question.id]?.trim()) : []
+  const answered = form ? answeredQuestions(form.answers, needs, setup) : []
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ciruela/55 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="client-form-title" {...backdrop}>
       <div className="flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-blanco shadow-2xl sm:max-w-2xl sm:rounded-[28px]">
@@ -94,7 +96,7 @@ function ClientFormDialog({ order, firstName, onClose, onSeen }: { order: Order;
         <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7">
           {form === undefined && <p className="text-sm text-piedra">Cargando…</p>}
           {form && <p className="rounded-2xl bg-papel px-4 py-3 text-sm text-ink">Estas respuestas y el CV que subió vienen cargados solos en <b>Textos con Claude</b> (si todavía no los pediste para este pack).</p>}
-          {form && <FormContent form={form} needs={needs} onOpen={open} />}
+          {form && <FormContent form={form} needs={needs} setup={setup} onOpen={open} />}
         </div>
         <div className="border-t border-line bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 sm:px-7 sm:pb-5">
           {flash.node && <div className="mb-2">{flash.node}</div>}
