@@ -37,6 +37,7 @@ export function PackPicker({ setup, busy = null, error = '', unsent = false, onS
 
       <div className={formCard}>
         <h2 className="font-display text-lg font-bold text-ciruela">¿Qué pack elegiste?</h2>
+        <p className="mt-1 text-sm text-piedra">Según el pack, te pido solo lo que hace falta.</p>
         <ul className="mt-4 space-y-2">
           {FORM_PACKS.map((pack) => (
             <li key={pack.id}>
