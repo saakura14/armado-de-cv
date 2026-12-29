@@ -13,6 +13,7 @@ import { HideMoneyButton } from './hide-money-button'
 import { OpenForms, type FormSale } from './open-forms'
 import { OrderDetail, type AdminOrder, type Buyer } from './order-detail'
 import { OrderLinkDialog } from './order-link-dialog'
+import { StageTabs } from './stage-tabs'
 import { useFlash } from './ui'
 
 const ADMIN_ORDER_SELECT = `${ORDER_SELECT}, card_payments(uala_order_id, status, amount), order_links(created_at), order_private(canva_url), team_tasks(id, order_item_id, status, assigned_at, started_at, finished_at, due_on, team_members(name)), cv_drafts(order_item_id, status, error), cv_builds(order_item_id, status, edit_url, error), linkedin_drafts(order_item_id, status, error), sessions(id, title, status, scheduled_at), client_forms(token, submitted_at, seen_at, updated_at, files)`
@@ -271,7 +272,9 @@ export function OrdersAdmin({ initialFilter = 'hoy', initialSearch = '', onNewSa
   )
 
   const stageInfo = STAGES.find((item) => item.id === stage)!
-  const visibleStages = STAGES.filter((item) => item.id !== 'nuevos' || byStage.nuevos.length > 0 || stage === 'nuevos')
+  const tabs = STAGES.filter((item) => item.id !== 'nuevos' || byStage.nuevos.length > 0 || stage === 'nuevos')
+    // Texts waiting for the client can't be written yet: they don't count.
+    .map(({ id, label }) => ({ id, label, count: id === 'textos' ? byStage.textos.filter((order) => !order.waiting_since).length : byStage[id].length }))
 
   return (
     <div ref={top} className="scroll-mt-24">
@@ -288,27 +291,9 @@ export function OrdersAdmin({ initialFilter = 'hoy', initialSearch = '', onNewSa
         <button type="button" onClick={() => setSearch('')} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-rosa-deep hover:underline">{exact ? `Mostrando el pedido ${search.trim()}` : `${matches.length} ${matches.length === 1 ? 'pedido encontrado' : 'pedidos encontrados'} en todas las etapas`} · Volver al tablero</button>
       ) : (
         <>
-          {/* Stages in the order of the work. On the phone it is one swipeable row; cards can be dropped on a stage on a computer. */}
-          <div role="tablist" aria-label="Etapas de los pedidos" className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
-            {visibleStages.map((item) => {
-              // Texts waiting for the client can't be written yet: they don't count.
-              const count = item.id === 'textos' ? byStage.textos.filter((order) => !order.waiting_since).length : byStage[item.id].length
-              const active = stage === item.id
-              const target = dragging && moveTo(dragging, item.id)
-              return (
-                <button key={item.id} type="button" role="tab" aria-selected={active} onClick={() => setStage(item.id)}
-                  onDragOver={(event) => { if (dragging) { event.preventDefault(); setOver(item.id) } }}
-                  onDragLeave={() => setOver((currentOver) => (currentOver === item.id ? null : currentOver))}
-                  onDrop={(event) => { event.preventDefault(); drop(item.id) }}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-display text-xs font-bold transition-all ${active ? 'bg-ciruela text-white' : 'bg-white text-piedra hover:text-ciruela'} ${dragging && target ? 'ring-2 ring-whatsapp/60' : ''} ${over === item.id && target ? 'scale-105 bg-whatsapp text-white' : ''}`}>
-                  {item.label}
-                  <span className={`min-w-5 rounded-full px-1.5 py-0.5 text-[11px] ${active ? 'bg-white/20' : (item.id === 'hoy' || item.id === 'prioridad' || item.id === 'textos') && count ? 'bg-rosa text-white' : item.id === 'nuevos' ? 'bg-rosa text-white' : 'bg-papel text-piedra'}`}>{count}</span>
-                </button>
-              )
-            })}
-          </div>
+          <StageTabs tabs={tabs} stage={stage} over={over} canDrop={(id) => Boolean(dragging && moveTo(dragging, id))} onPick={setStage} onOver={setOver} onDrop={drop} />
           <div className="mt-2 flex flex-wrap items-center gap-2 lg:mt-3">
-            <div className="order-last min-w-0 basis-full lg:order-none lg:flex-1 lg:basis-0"><CharacterPeek line={wide ? `${stageInfo.hint} Para mover un pedido de etapa, arrastralo hasta el botón de arriba.` : stageInfo.hint} /></div>
+            <div className="order-last min-w-0 basis-full lg:order-none lg:flex-1 lg:basis-0"><CharacterPeek line={wide ? `${stageInfo.hint} Para mover un pedido de etapa, arrastralo hasta la etapa, arriba.` : stageInfo.hint} /></div>
             <select value={kind} onChange={(event) => setKind(event.target.value as Kind | 'todos')} aria-label="Producto" className={filterSelect}>{KINDS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select>
             <select value={channel} onChange={(event) => setChannel(event.target.value as 'todos' | 'web' | 'whatsapp')} aria-label="Canal" className={filterSelect}>{CHANNELS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select>
             {(kind !== 'todos' || channel !== 'todos') && <button type="button" onClick={() => { setKind('todos'); setChannel('todos') }} className="text-xs font-semibold text-rosa-deep hover:underline">Quitar filtros</button>}

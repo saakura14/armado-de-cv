@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, BarChart3, BookOpen, CreditCard, ExternalLink, FileSearch, Home, Loader2, HelpCircle, LogOut, Menu, PiggyBank, PlayCircle, Plus, ShoppingBag, Star, Tag, UserRound, Users, Video, Wallet, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, BarChart3, BookOpen, ClipboardList, CreditCard, ExternalLink, FileSearch, Home, Loader2, HelpCircle, LogOut, Menu, PiggyBank, PlayCircle, Plus, ShoppingBag, Star, Tag, UserRound, Users, Video, Wallet, X, type LucideIcon } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import { Avatar } from '@/components/avatar'
 import { AppSetup } from '@/components/admin/app-setup'
@@ -23,6 +23,7 @@ import { CoursesAdmin } from '@/components/admin/courses-admin'
 import { DashboardAdmin, type OpenTarget } from '@/components/admin/dashboard-admin'
 import { EbooksAdmin } from '@/components/admin/ebooks-admin'
 import { FaqsAdmin } from '@/components/admin/faqs-admin'
+import { FormAdmin } from '@/components/admin/form-admin'
 import { OrdersAdmin, type Filter } from '@/components/admin/orders-admin'
 import { PageScene } from '@/components/admin/scene'
 import { PaymentAdmin } from '@/components/admin/payment-admin'
@@ -36,7 +37,7 @@ import { countSessionsToSchedule } from '@/lib/sessions'
 import { supabase } from '@/lib/supabase'
 import { useSession } from '@/lib/use-session'
 
-type TabId = 'inicio' | 'pedidos' | 'sesiones' | 'equipo' | 'analisis' | 'ahorro' | 'finanzas' | 'pago' | 'productos' | 'ebooks' | 'cursos' | 'testimonios' | 'test-ats' | 'sakura'
+type TabId = 'inicio' | 'pedidos' | 'sesiones' | 'equipo' | 'analisis' | 'ahorro' | 'finanzas' | 'pago' | 'productos' | 'ebooks' | 'cursos' | 'testimonios' | 'formulario' | 'test-ats' | 'sakura'
 type Tab = { id: TabId; label: string; short: string; icon: LucideIcon }
 // The menu, by area. `short` is used in the menus; `label` in the title of the section.
 const GROUPS: { title: string; tabs: Tab[] }[] = [
@@ -59,6 +60,7 @@ const GROUPS: { title: string; tabs: Tab[] }[] = [
     { id: 'testimonios', label: 'Testimonios', short: 'Opiniones', icon: Star },
   ] },
   { title: 'Clientes', tabs: [
+    { id: 'formulario', label: 'Formulario de datos', short: 'Formulario', icon: ClipboardList },
     { id: 'test-ats', label: 'Test ATS y alertas', short: 'Leads', icon: FileSearch },
     { id: 'sakura', label: 'Preguntas del chat', short: 'Preguntas', icon: HelpCircle },
   ] },
@@ -293,6 +295,7 @@ export default function AdminPage() {
           {tab === 'ahorro' && <SavingsAdmin />}
           {tab === 'finanzas' && <FinancesAdmin />}
           {tab === 'equipo' && <TeamAdmin />}
+          {tab === 'formulario' && <FormAdmin />}
           {tab === 'test-ats' && <div className="space-y-8"><AlertsAdmin /><AtsAdmin /></div>}
           {tab === 'productos' && <ProductsAdmin />}
           {tab === 'ebooks' && <EbooksAdmin />}

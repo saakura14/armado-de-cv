@@ -11,7 +11,7 @@ import {
   type AdRow, type AnalysisSale, type Expense, type ExpenseCategory, type FxRow, type MetaPayRow, type Period, type PeriodKind, type TeamCostRow, type AnalysisData, metaCostByDay,
 } from '@/lib/analysis'
 import { errorMessage, supabase } from '@/lib/supabase'
-import { Button, Field, cardClass, inputClass, useFlash } from './ui'
+import { Button, Field, Segmented, cardClass, inputClass, useFlash } from './ui'
 import { WeeklyWithdrawal } from './weekly-withdrawal'
 
 export type Data = AnalysisData
@@ -131,11 +131,7 @@ function AnalysisView({ data, loading, error, meta, onReload, onSync }: { data: 
     <div className="space-y-6">
       {/* Period picker */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 rounded-full bg-white p-1 shadow-sm">
-          {KINDS.map((kind) => (
-            <button key={kind.id} type="button" onClick={() => setPeriod(periodOf(kind.id, isCurrent ? today() : period.start))} className={`rounded-full px-4 py-1.5 font-display text-sm font-bold ${period.kind === kind.id ? 'bg-ciruela text-white' : 'text-piedra hover:text-ciruela'}`}>{kind.label}</button>
-          ))}
-        </div>
+        <Segmented label="Período" options={KINDS} value={period.kind} onChange={(kind) => setPeriod(periodOf(kind, isCurrent ? today() : period.start))} />
         <div className="flex items-center gap-2">
           <HideMoneyButton />
           <button type="button" onClick={onReload} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-white px-4 font-display text-[13px] font-bold text-piedra hover:text-ciruela" aria-label="Actualizar"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /><span className="hidden sm:inline">Actualizar</span></button>

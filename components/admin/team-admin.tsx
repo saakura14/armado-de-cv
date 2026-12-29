@@ -17,7 +17,7 @@ import { useHideMoney } from '@/lib/hide-money'
 import { formatDate } from '@/lib/orders'
 import { errorMessage, supabase } from '@/lib/supabase'
 import { MIN_WORK_MINUTES, TASK_SELECT, TASK_STATUS, batchStats, formatMinutes, monthlyStats, sortTasks, timesByPack, todayWork, workMinutes, type LockedWork, type TeamMember, type TeamPayment, type TeamTask } from '@/lib/team'
-import { Button, Field, cardClass, inputClass, useFlash } from './ui'
+import { Button, Field, Segmented, cardClass, inputClass, useFlash } from './ui'
 
 /** Add someone to the team with the Gmail they sign in with. */
 function AddMember({ onSaved }: { onSaved: () => void }) {
@@ -312,9 +312,7 @@ export function TeamAdmin() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        {members.map((item) => (
-          <button key={item.id} type="button" onClick={() => setSelected(item.id)} className={`rounded-full px-4 py-2 font-display text-sm font-bold ${member?.id === item.id ? 'bg-ciruela text-white' : 'bg-white text-piedra hover:text-ciruela'} ${item.active ? '' : 'opacity-60'}`}>{item.name}{item.active ? '' : ' (sin acceso)'}</button>
-        ))}
+        {members.length > 1 && <Segmented label="Equipo" options={members.map((item) => ({ id: item.id, label: `${item.name}${item.active ? '' : ' (sin acceso)'}` }))} value={member?.id ?? ''} onChange={setSelected} />}
         {member && <button type="button" onClick={() => setPreviewing(true)} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-rosa/40 bg-white px-4 font-display text-[13px] font-bold text-rosa-deep hover:bg-petalo-wash"><Eye className="h-4 w-4" />Ver como {member.name.split(' ')[0]}</button>}
         {member && (
           <button type="button" onClick={openAdminChat} className="relative inline-flex h-9 items-center gap-1.5 rounded-xl bg-ciruela px-4 font-display text-[13px] font-bold text-white hover:bg-rosa">
@@ -351,13 +349,7 @@ export function TeamAdmin() {
 
             <section>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div role="tablist" className="inline-flex rounded-full bg-white p-1 shadow-sm">
-                  {(['pendientes', 'terminados'] as const).map((id) => (
-                    <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)} className={`rounded-full px-4 py-1.5 font-display text-sm font-bold transition-colors ${view === id ? 'bg-ciruela text-white' : 'text-piedra hover:text-ciruela'}`}>
-                      {id === 'pendientes' ? `Para hacer (${pending.length})` : `Terminados (${finished.length})`}
-                    </button>
-                  ))}
-                </div>
+                <Segmented label="CVs del equipo" options={[{ id: 'pendientes', label: 'Para hacer', count: pending.length }, { id: 'terminados', label: 'Terminados', count: finished.length }]} value={view} onChange={setView} />
                 <p className="text-xs text-piedra">Se asignan desde <b>Pedidos</b>, en la ficha, con &quot;Asignar&quot;.</p>
               </div>
               {list.length === 0

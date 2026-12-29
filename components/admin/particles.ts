@@ -17,6 +17,8 @@ const KINDS: Record<CharacterId, Kind[]> = {
   serena: ['star', 'star', 'star', 'spark'],
 }
 const WIND_REACH = 110
+/** From here on it is a computer: more of them and a bit larger, since the cards cover most of the landscape. */
+const WIDE = 900
 
 /** What floats over a landscape: petals, leaves and fireflies, or stars. It draws on a canvas and answers to the pointer. */
 export class ParticleField {
@@ -26,29 +28,30 @@ export class ParticleField {
   private height = 0
   private time = 0
 
-  constructor(private canvas: HTMLCanvasElement, private character: CharacterId, private amount: number, private onDark: boolean) {}
+  constructor(private canvas: HTMLCanvasElement, private character: CharacterId, private density: number, private onDark: boolean) {}
 
   /** Follows the size of its box; false while it isn't on screen. */
   private fit() {
     const { clientWidth: width, clientHeight: height } = this.canvas
     if (!width || !height) return false
     if (width !== this.width || height !== this.height) {
-      const first = !this.width
+      // The phone's address bar only changes the height: they stay where they are.
+      const resized = width !== this.width
       this.canvas.width = this.width = width
       this.canvas.height = this.height = height
-      if (first) this.fill()
+      if (resized) this.fill()
     }
     return true
   }
 
   private fill() {
-    const count = Math.round(this.amount * Math.min(1.3, Math.max(0.6, this.width / 700)))
+    const count = Math.min(170, Math.round((this.width * this.height * this.density * (this.width >= WIDE ? 2.2 : 1)) / 100000))
     this.particles = Array.from({ length: count }, (_, index) => this.create(index, Math.random() * this.width, Math.random() * this.height))
   }
 
   private create(index: number, x: number, y: number): Particle {
     const kinds = KINDS[this.character]
-    return { kind: kinds[index % kinds.length], x, y, size: 0.7 + Math.random() * 0.8, angle: Math.random() * 6.28, phase: Math.random() * 6.28, vx: 0, vy: 0, life: Infinity }
+    return { kind: kinds[index % kinds.length], x, y, size: (0.7 + Math.random() * 0.8) * (this.width >= WIDE ? 1.3 : 1), angle: Math.random() * 6.28, phase: Math.random() * 6.28, vx: 0, vy: 0, life: Infinity }
   }
 
   /** A handful that jumps out from a point. */

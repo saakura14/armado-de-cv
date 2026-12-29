@@ -1,6 +1,7 @@
 // "Tus datos para el CV" (armadodecv.com/datos/<token>): the questions of Vale's old Google form, shared by the
 // customer's page and the panel, and the text that goes to "Textos con Claude".
 import { SITE_URL } from './catalog'
+import { publishedSetup, type FormNeeds, type FormSetup, type Question, type QuestionId } from './form-setup'
 import { supabase } from './supabase'
 import { ATS_ONLY_PACKS, LINKEDIN_PACKS, PACKS_WITH_LETTER, TEAM_PACKS } from './team'
 
@@ -18,9 +19,6 @@ export type ClientForm = {
   updated_at?: string | null
 }
 
-/** What the order needs: a CV pack (with or without the modern design and the letter) and/or the LinkedIn profile. */
-export type FormNeeds = { cv: boolean; modern: boolean; letter: boolean; linkedin: boolean }
-
 export function formNeeds(productIds: string[]): FormNeeds {
   const cvPacks = productIds.filter((id) => TEAM_PACKS.includes(id))
   return {
@@ -31,14 +29,14 @@ export function formNeeds(productIds: string[]): FormNeeds {
   }
 }
 
-/** What they can pick on the fixed link (client_form_start only takes these ids; "no-se" is a form without a pack). */
+/** What they can pick on the fixed link (client_form_start only takes these ids; "no-se" is a form without a pack). What each one says is in lib/form-setup.ts. */
 export const FORM_PACKS = [
-  { id: 'cv-primer-empleo', name: 'Pack Primer Empleo', text: 'Tu primer CV' },
-  { id: 'cv-simple', name: 'Pack Simple', text: 'CV moderno + CV ATS' },
-  { id: 'cv-medium', name: 'Pack Medium', text: 'CV moderno + CV ATS + carta de presentación' },
-  { id: 'cv-premium', name: 'Pack Premium', text: 'CV moderno + CV ATS + carta + perfil de LinkedIn' },
-  { id: 'linkedin', name: 'Perfil de LinkedIn', text: 'Solo tu perfil de LinkedIn' },
-  { id: 'no-se', name: 'Todavía no sé', text: 'Dejame tus datos y lo vemos por mensaje' },
+  { id: 'cv-primer-empleo', name: 'Pack Primer Empleo' },
+  { id: 'cv-simple', name: 'Pack Simple' },
+  { id: 'cv-medium', name: 'Pack Medium' },
+  { id: 'cv-premium', name: 'Pack Premium' },
+  { id: 'linkedin', name: 'Perfil de LinkedIn' },
+  { id: 'no-se', name: 'Todavía no sé' },
 ]
 
 /** The form started from the fixed link on this device, to go on with it later. */
@@ -53,61 +51,26 @@ export const takesForm = (productIds: string[]) => {
   return needs.cv || needs.linkedin
 }
 
-type QuestionId = 'full_name' | 'phone' | 'email' | 'city' | 'target' | 'about' | 'experience' | 'education' | 'courses' | 'languages' | 'tools' | 'strengths' | 'letter_for' | 'linkedin_url' | 'linkedin_goal' | 'extra'
+/** What is asked for these needs. */
+export const questionsFor = (needs: FormNeeds, setup: FormSetup) => setup.questions.filter((question) => !question.hidden && (!question.when || needs[question.when]))
 
-export type Question = {
-  id: QuestionId
-  label: string
-  help?: string
-  placeholder?: string
-  /** Short answers go on one line; the rest are boxes. */
-  short?: boolean
-  inputMode?: 'tel' | 'email' | 'url'
-  required?: boolean
-  /** Only for orders that need it. */
-  when?: keyof FormNeeds
-  section: 'contacto' | 'perfil' | 'experiencia' | 'pack'
-}
-
-export const SECTIONS: { id: Question['section']; title: string; text?: string }[] = [
-  { id: 'contacto', title: 'Tus datos de contacto', text: 'Van en el encabezado del CV.' },
-  { id: 'perfil', title: 'Qué buscás', text: 'Con esto armo tu perfil y elijo las palabras clave para los filtros ATS.' },
-  { id: 'experiencia', title: 'Tu recorrido', text: 'Contame todo con detalle: después yo elijo qué va y cómo se escribe. Si ya me subís tu CV actual, completá solo lo que no esté ahí o lo que cambió.' },
-  { id: 'pack', title: 'Para tu pack' },
-]
-
-export const QUESTIONS: Question[] = [
-  { id: 'full_name', section: 'contacto', label: 'Nombre y apellido', short: true, required: true },
-  { id: 'phone', section: 'contacto', label: 'Teléfono', short: true, inputMode: 'tel', required: true },
-  { id: 'email', section: 'contacto', label: 'Email', short: true, inputMode: 'email', required: true },
-  { id: 'city', section: 'contacto', label: 'Localidad', placeholder: 'Ej.: San Martín, Buenos Aires', short: true, required: true },
-  { id: 'target', section: 'perfil', label: '¿Para qué puesto o rubro querés el CV?', help: 'Si apuntás a un público en particular o es general. Ej.: IT, abogacía, comunicación, cadenas de comida, primer empleo. Si tenés un aviso que te interesa, pegá el link.', required: true },
-  { id: 'about', section: 'perfil', label: 'Una breve descripción sobre vos', help: 'Cómo sos trabajando, qué te gusta hacer y qué te diferencia.' },
-  { id: 'strengths', section: 'perfil', label: 'Tus fortalezas', help: '¿Por qué alguien debería contratarte?' },
-  { id: 'experience', section: 'experiencia', label: 'Experiencia laboral', help: 'Por cada trabajo: empresa, puesto, desde y hasta (mes y año), qué hacías y algún logro. Valen también changas, trabajos por tu cuenta, pasantías y voluntariado.', placeholder: 'Ej.: Supermercado Día · Cajera · mar 2022 a hoy · Cobro, cierre de caja, atención al cliente. Me eligieron para capacitar a las chicas nuevas.' },
-  { id: 'education', section: 'experiencia', label: 'Estudios', help: 'Secundario, terciario, universidad: institución, título y años (o en qué año vas).', required: true },
-  { id: 'courses', section: 'experiencia', label: 'Cursos y certificaciones', help: 'Nombre del curso, dónde lo hiciste y el año.' },
-  { id: 'languages', section: 'experiencia', label: 'Idiomas', help: 'Y tu nivel: básico, intermedio, avanzado o nativo.' },
-  { id: 'tools', section: 'experiencia', label: 'Herramientas informáticas', help: 'Excel, Word, sistemas de gestión, programas de diseño, redes sociales… y qué tan bien los manejás.' },
-  { id: 'letter_for', section: 'pack', when: 'letter', label: 'Carta de presentación: ¿para quién es?', help: 'Si es para una empresa o búsqueda puntual, contame cuál (o pegá el aviso). Si no, la armo general para tu rubro.' },
-  { id: 'linkedin_url', section: 'pack', when: 'linkedin', label: 'Link de tu perfil de LinkedIn (si ya tenés)', short: true, inputMode: 'url', placeholder: 'linkedin.com/in/…' },
-  { id: 'linkedin_goal', section: 'pack', when: 'linkedin', label: 'LinkedIn: ¿qué te gustaría que te ofrezcan los reclutadores?', help: 'Puestos, modalidad (presencial, híbrido, remoto) y zona.' },
-  { id: 'extra', section: 'pack', label: '¿Algo más que quieras contarme?', help: 'Lo que no entró arriba: licencia de conducir, disponibilidad horaria, si no querés foto en el CV, colores que te gustan…' },
-]
-
-export const questionsFor = (needs: FormNeeds) => QUESTIONS.filter((question) => !question.when || needs[question.when])
+/** What they answered, to read it: also the questions that were taken out of the form later. */
+export const answeredQuestions = (answers: Answers, needs: FormNeeds, setup: FormSetup) =>
+  setup.questions.filter((question) => (!question.when || needs[question.when]) && filled(answers[question.id]))
 
 const filled = (value: string | undefined) => Boolean(value?.trim())
 
 /** What still has to be answered before sending (experience can be skipped by a first job). */
-export function missingAnswers(answers: Answers, needs: FormNeeds): Question[] {
-  return questionsFor(needs).filter((question) => question.required && !filled(answers[question.id]))
-    .concat(needs.cv && !answers.first_job && !filled(answers.experience) ? QUESTIONS.filter((question) => question.id === 'experience') : [])
+export function missingAnswers(answers: Answers, needs: FormNeeds, setup: FormSetup): Question[] {
+  return questionsFor(needs, setup).filter((question) => question.id === 'experience'
+    // Somebody looking for their first job has none to tell.
+    ? needs.cv && !answers.first_job && !filled(answers.experience)
+    : question.required && !filled(answers[question.id]))
 }
 
 /** The answers as Claude and Vale read them: one block per question, in the form's order. */
-export function formatAnswers(answers: Answers, needs: FormNeeds): string {
-  const blocks = questionsFor(needs).flatMap((question) => {
+export function formatAnswers(answers: Answers, needs: FormNeeds, setup: FormSetup): string {
+  const blocks = setup.questions.filter((question) => !question.when || needs[question.when]).flatMap((question) => {
     if (question.id === 'target') return []
     const value = answers[question.id]?.trim() ?? ''
     const text = question.id === 'experience' && answers.first_job ? [value, 'Busca su primer empleo (sin experiencia laboral formal).'].filter(Boolean).join('\n') : value
@@ -152,10 +115,10 @@ export const FORM_MAX_BYTES = 15 * 1024 * 1024
  * the CV they uploaded. null when they haven't written anything yet. The photo stays out (it is for the design).
  */
 export async function formMaterial(orderId: string, productIds: string[]): Promise<{ source: string; target: string; files: string[] } | null> {
-  const { data } = await supabase.from('client_forms').select('answers, files').eq('order_id', orderId).maybeSingle()
+  const [{ data }, setup] = await Promise.all([supabase.from('client_forms').select('answers, files').eq('order_id', orderId).maybeSingle(), publishedSetup()])
   const form = data as Pick<ClientForm, 'answers' | 'files'> | null
   if (!form) return null
-  const source = formatAnswers(form.answers ?? {}, formNeeds(productIds))
+  const source = formatAnswers(form.answers ?? {}, formNeeds(productIds), setup)
   const files = form.files ?? []
   return source || files.length ? { source, target: formTarget(form.answers ?? {}), files } : null
 }

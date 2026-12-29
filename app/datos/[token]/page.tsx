@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'next/navigation'
-import { Camera, Check, FileText, Loader2, Receipt, ShieldCheck, Upload, X } from 'lucide-react'
+import { Camera, Check, FileText, Loader2, Receipt, Upload } from 'lucide-react'
+import { DataForm, PrivacyNote, UploadSlot, formCard } from '@/components/data-form'
 import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import { whatsappUrl } from '@/lib/catalog'
-import { FORM_CV_ACCEPT, FORM_MAX_BYTES, LAST_FORM_KEY, SECTIONS, formFileLabel, formNeeds, looseNeeds, missingAnswers, questionsFor, takesForm, type Answers, type Question } from '@/lib/client-form'
+import { FORM_CV_ACCEPT, FORM_MAX_BYTES, LAST_FORM_KEY, formNeeds, looseNeeds, missingAnswers, takesForm, type Answers } from '@/lib/client-form'
+import { ORIGINAL, usePublishedSetup } from '@/lib/form-setup'
 import { notifyClientForm } from '@/lib/push'
 import { errorMessage, supabase } from '@/lib/supabase'
 
@@ -30,17 +32,16 @@ const TYPES: Record<string, string> = { pdf: 'application/pdf', doc: 'applicatio
 const typeOf = (file: File) => file.type || TYPES[file.name.split('.').pop()?.toLowerCase() ?? ''] || undefined
 const safeName = (name: string) => name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '_').slice(-80)
 
-const input = 'mt-1.5 w-full rounded-xl border border-line bg-white px-3 py-3 text-base font-normal outline-none focus:border-rosa'
-
 /**
  * "Tus datos para el CV": the private link Vale sends after the payment (armadodecv.com/datos/<token>), or the one the
  * fixed link (armadodecv.com/datos) opens for customers without an order in the panel yet. The customer
- * answers the questions of the old Google form and uploads their CV and photo; everything stays on the order and comes
+ * answers the questions of Panel → Formulario and uploads their CV and photo; everything stays on the order and comes
  * loaded in "Textos con Claude". A draft is kept on this device and can be saved to go on later.
  */
 export default function ClientFormPage() {
   const { token } = useParams<{ token: string }>()
   const [form, setForm] = useState<FormData | null | undefined>(undefined)
+  const setup = usePublishedSetup()
   const [answers, setAnswers] = useState<Answers>({})
   const [files, setFiles] = useState<string[]>([])
   const [photo, setPhoto] = useState<string | null>(null)
@@ -77,8 +78,7 @@ export default function ClientFormPage() {
   }, [answers, draftKey])
 
   const needs = useMemo(() => (form?.loose ? looseNeeds(form.items[0]?.product_id) : formNeeds((form?.items ?? []).map((item) => item.product_id))), [form])
-  const questions = useMemo(() => questionsFor(needs), [needs])
-  const missing = missingAnswers(answers, needs)
+  const missing = missingAnswers(answers, needs, setup ?? ORIGINAL)
 
   const save = useCallback(async (submit: boolean, next?: { files?: string[]; photo?: string | null; receipt?: string | null }) => {
     const { data, error: failure } = await supabase.rpc('client_form_save', {
@@ -152,7 +152,7 @@ export default function ClientFormPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  if (form === undefined) return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-rosa" /></div>
+  if (form === undefined || !setup) return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-rosa" /></div>
 
   const firstName = (answers.full_name || form?.customer_name || '').trim().split(/\s+/)[0]
   const packs = (form?.items ?? []).filter((item) => takesForm([item.product_id])).map((item) => item.product_name)
@@ -196,115 +196,27 @@ export default function ClientFormPage() {
     )
   }
 
-  const field = (question: Question) => {
-    const value = answers[question.id] ?? ''
-    const invalid = tried && missing.some((row) => row.id === question.id)
-    const onChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setAnswers((current) => ({ ...current, [question.id]: event.target.value }))
-    return (
-      <label key={question.id} className="block text-sm font-semibold text-ciruela">
-        {question.label}{question.required && <span className="text-rosa"> *</span>}
-        {question.help && <span className="mt-0.5 block text-xs font-normal leading-relaxed text-piedra">{question.help}</span>}
-        {question.short
-          ? <input value={value} onChange={onChange} type={question.inputMode === 'email' ? 'email' : question.inputMode === 'tel' ? 'tel' : 'text'} inputMode={question.inputMode} maxLength={200} placeholder={question.placeholder} aria-invalid={invalid} className={`${input} ${invalid ? 'border-rosa' : ''}`} />
-          : <textarea value={value} onChange={onChange} rows={question.id === 'experience' ? 8 : 4} maxLength={6000} placeholder={question.placeholder} aria-invalid={invalid} className={`${input} ${invalid ? 'border-rosa' : ''}`} />}
-      </label>
-    )
-  }
-
   return (
     <section className="bg-arena/40 px-4 py-10 sm:px-6 lg:py-16">
       <form onSubmit={send} className="mx-auto max-w-2xl space-y-5">
-        <div className="rounded-[28px] bg-ciruela p-6 text-white sm:p-8">
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-white/70">{[form.number ? `Pedido #${form.number}` : 'Tus datos', packs.join(' + ')].filter(Boolean).join(' · ')}</p>
-          <p className="mt-2 font-script text-5xl leading-none text-petalo">{firstName ? `¡Hola, ${firstName}!` : '¡Hola!'}</p>
-          <p className="mt-3 text-sm leading-relaxed text-white/85">Estos son los datos que necesito para armar tu {needs.cv ? 'CV' : 'perfil de LinkedIn'}. Te lleva unos 10 minutos: contame con detalle, que después yo elijo qué va y cómo se escribe. Lo que escribas queda guardado en este celu, y podés tocar &quot;Guardar y seguir después&quot; para terminarlo en otro momento.</p>
-        </div>
+        <DataForm
+          setup={setup}
+          needs={needs}
+          eyebrow={[form.number ? `Pedido #${form.number}` : 'Tus datos', packs.join(' + ')].filter(Boolean).join(' · ')}
+          firstName={firstName}
+          answers={answers}
+          missing={tried ? missing.map((question) => question.id) : []}
+          loose={form.loose}
+          onAnswer={(id, value) => setAnswers((current) => ({ ...current, [id]: value }))}
+          onFirstJob={(value) => setAnswers((current) => ({ ...current, first_job: value }))}
+          uploads={{
+            cv: <UploadSlot icon={FileText} button={Upload} files={files} label="Subir mi CV" accept={FORM_CV_ACCEPT} multiple uploading={busy === 'upload'} disabled={Boolean(busy)} onPick={(list) => upload(list, 'cv')} onRemove={removeFile} />,
+            photo: <UploadSlot icon={Camera} files={photo ? [photo] : []} label="Subir mi foto" accept="image/*" uploading={busy === 'photo'} disabled={Boolean(busy)} onPick={(list) => upload(list, 'photo')} onRemove={removePhoto} />,
+            receipt: <UploadSlot icon={Receipt} files={receipt ? [receipt] : []} label="Subir el comprobante" accept="image/*,application/pdf" uploading={busy === 'receipt'} disabled={Boolean(busy)} onPick={(list) => upload(list, 'receipt')} onRemove={removeReceipt} />,
+          }}
+        />
 
-        {/* The base CV first: with it, many answers can be short. */}
-        {needs.cv && (
-          <div className="rounded-[28px] bg-white p-6 shadow-[0_22px_44px_-30px_rgba(67,32,44,0.55)] sm:p-8">
-            <p className="font-display text-lg font-bold text-ciruela">¿Tenés un CV actual?</p>
-            <p className="mt-1 text-sm text-piedra">Subilo para que lo evalúe: PDF, Word o fotos. Si no tenés, no pasa nada, completá las preguntas de abajo.</p>
-            {files.length > 0 && (
-              <ul className="mt-3 space-y-1.5">
-                {files.map((path) => (
-                  <li key={path} className="flex items-center justify-between gap-2 rounded-xl bg-papel/70 px-3 py-2 text-sm">
-                    <span className="flex min-w-0 items-center gap-1.5"><FileText className="h-4 w-4 shrink-0 text-rosa" /><span className="truncate">{formFileLabel(path)}</span></span>
-                    <button type="button" onClick={() => removeFile(path)} className="rounded-full p-1 text-piedra hover:bg-white" aria-label={`Quitar ${formFileLabel(path)}`}><X className="h-4 w-4" /></button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <label className={`mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-rosa/40 px-5 font-display text-sm font-bold text-rosa-deep hover:bg-petalo-wash ${busy ? 'pointer-events-none opacity-60' : 'cursor-pointer'}`}>
-              {busy === 'upload' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}{busy === 'upload' ? 'Subiendo…' : files.length ? 'Subir otro archivo' : 'Subir mi CV'}
-              <input type="file" multiple accept={FORM_CV_ACCEPT} className="sr-only" onChange={(event) => { upload(event.target.files, 'cv'); event.target.value = '' }} />
-            </label>
-          </div>
-        )}
-
-        {SECTIONS.map((section) => {
-          const list = questions.filter((question) => question.section === section.id)
-          if (!list.length) return null
-          return (
-            <fieldset key={section.id} className="rounded-[28px] bg-white p-6 shadow-[0_22px_44px_-30px_rgba(67,32,44,0.55)] sm:p-8">
-              <legend className="sr-only">{section.title}</legend>
-              <p className="font-display text-lg font-bold text-ciruela">{section.title}</p>
-              {section.text && <p className="mt-1 text-sm text-piedra">{section.text}</p>}
-              <div className="mt-5 space-y-5">
-                {list.map((question) => (
-                  <div key={question.id}>
-                    {field(question)}
-                    {question.id === 'experience' && (
-                      <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-ink">
-                        <input type="checkbox" checked={Boolean(answers.first_job)} onChange={(event) => setAnswers((current) => ({ ...current, first_job: event.target.checked }))} className="accent-rosa" />
-                        Busco mi primer empleo (todavía no trabajé)
-                      </label>
-                    )}
-                  </div>
-                ))}
-                {/* The photo goes with the pack questions: only the modern CV has one. */}
-                {section.id === 'pack' && needs.modern && (
-                  <div>
-                    <p className="text-sm font-semibold text-ciruela">Foto para el CV (opcional)</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-piedra">De frente, con buena luz, fondo liso y ropa como para una entrevista. Si no querés foto en el CV, contámelo arriba.</p>
-                    {photo ? (
-                      <p className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-papel/70 px-3 py-2 text-sm">
-                        <span className="flex min-w-0 items-center gap-1.5"><Camera className="h-4 w-4 shrink-0 text-rosa" /><span className="truncate">{formFileLabel(photo)}</span></span>
-                        <button type="button" onClick={removePhoto} className="rounded-full p-1 text-piedra hover:bg-white" aria-label="Quitar la foto"><X className="h-4 w-4" /></button>
-                      </p>
-                    ) : (
-                      <label className={`mt-2 inline-flex min-h-11 items-center gap-2 rounded-full border border-rosa/40 px-5 font-display text-sm font-bold text-rosa-deep hover:bg-petalo-wash ${busy ? 'pointer-events-none opacity-60' : 'cursor-pointer'}`}>
-                        {busy === 'photo' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}{busy === 'photo' ? 'Subiendo…' : 'Subir mi foto'}
-                        <input type="file" accept="image/*" className="sr-only" onChange={(event) => { upload(event.target.files, 'photo'); event.target.value = '' }} />
-                      </label>
-                    )}
-                  </div>
-                )}
-              </div>
-            </fieldset>
-          )
-        })}
-
-        {/* On the fixed link Vale doesn't have the order yet: the receipt tells her it is paid. */}
-        {form.loose && (
-          <div className="rounded-[28px] bg-white p-6 shadow-[0_22px_44px_-30px_rgba(67,32,44,0.55)] sm:p-8">
-            <p className="font-display text-lg font-bold text-ciruela">¿Ya pagaste? (opcional)</p>
-            <p className="mt-1 text-sm text-piedra">Subí el comprobante de la transferencia. Si ya me lo mandaste por el chat, no hace falta.</p>
-            {receipt ? (
-              <p className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-papel/70 px-3 py-2 text-sm">
-                <span className="flex min-w-0 items-center gap-1.5"><Receipt className="h-4 w-4 shrink-0 text-rosa" /><span className="truncate">{formFileLabel(receipt)}</span></span>
-                <button type="button" onClick={removeReceipt} className="rounded-full p-1 text-piedra hover:bg-white" aria-label="Quitar el comprobante"><X className="h-4 w-4" /></button>
-              </p>
-            ) : (
-              <label className={`mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-rosa/40 px-5 font-display text-sm font-bold text-rosa-deep hover:bg-petalo-wash ${busy ? 'pointer-events-none opacity-60' : 'cursor-pointer'}`}>
-                {busy === 'receipt' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Receipt className="h-4 w-4" />}{busy === 'receipt' ? 'Subiendo…' : 'Subir el comprobante'}
-                <input type="file" accept="image/*,application/pdf" className="sr-only" onChange={(event) => { upload(event.target.files, 'receipt'); event.target.value = '' }} />
-              </label>
-            )}
-          </div>
-        )}
-
-        <div className="rounded-[28px] bg-white p-6 shadow-[0_22px_44px_-30px_rgba(67,32,44,0.55)] sm:p-8">
+        <div className={formCard}>
           {error && <p role="alert" className="mb-4 rounded-xl bg-petalo-wash px-3 py-2 text-sm font-semibold text-rosa-deep">{error}</p>}
           {notice && <p role="status" className="mb-4 rounded-xl bg-whatsapp/10 px-3 py-2 text-sm font-semibold text-whatsapp">{notice}</p>}
           <div className="grid gap-2 sm:grid-cols-[1fr_1.4fr]">
@@ -315,7 +227,7 @@ export default function ClientFormPage() {
               {busy === 'send' && <Loader2 className="h-4 w-4 animate-spin" />}Enviar mis datos
             </button>
           </div>
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-piedra"><ShieldCheck className="h-4 w-4 shrink-0" />Tus datos y archivos los uso solo para armar tu pedido.</p>
+          <PrivacyNote className="mt-3" />
         </div>
       </form>
     </section>

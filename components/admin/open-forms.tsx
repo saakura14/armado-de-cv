@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Camera, Check, ClipboardList, Copy, FileText, Link2, Plus, Receipt, Search, Trash2, X } from 'lucide-react'
 import { FIXED_FORM_URL, FORM_PACKS, hasContent, looseNeeds, oneForm, takesForm, type ClientForm } from '@/lib/client-form'
+import { ORIGINAL, usePublishedSetup } from '@/lib/form-setup'
 import { formatDate } from '@/lib/orders'
 import { errorMessage, supabase } from '@/lib/supabase'
 import type { LooseForm } from '@/lib/today'
@@ -176,6 +177,7 @@ function Dialog({ title, text, onClose, footer, children }: { title: string; tex
 }
 
 function ViewDialog({ form, onClose }: { form: OpenForm; onClose: () => void }) {
+  const setup = usePublishedSetup() ?? ORIGINAL
   const [copied, setCopied] = useState(false)
   const flash = useFlash()
   const needs = looseNeeds(form.pack)
@@ -186,15 +188,28 @@ function ViewDialog({ form, onClose }: { form: OpenForm; onClose: () => void }) 
     else window.open(data.signedUrl, '_blank', 'noopener')
   }
 
+  // For good, files included: for tests and for people who won't buy.
+  async function remove() {
+    if (!window.confirm(`¿Borrar para siempre los datos y archivos de ${nameOf(form)}? No se pueden recuperar.`)) return
+    const paths = [...form.files, form.photo, form.receipt].filter((path): path is string => Boolean(path))
+    const { error: filesError } = paths.length ? await supabase.storage.from('cv-sources').remove(paths) : { error: null }
+    const { error } = filesError ? { error: filesError } : await supabase.from('open_forms').delete().eq('token', form.token)
+    if (error) flash.show('error', errorMessage(error))
+    else onClose()
+  }
+
   function copyAll() {
-    navigator.clipboard.writeText(formText(form, needs)).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500) }, () => flash.show('error', 'No se pudo copiar.'))
+
+    navigator.clipboard.writeText(formText(form, needs, setup)).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500) }, () => flash.show('error', 'No se pudo copiar.'))
   }
 
   return (
     <Dialog title={`Datos de ${nameOf(form)}`} text={`${packName(form.pack) ?? 'No sabe qué pack'} · ${form.submitted_at ? `enviados el ${formatDate(form.submitted_at, true)}` : 'todavía no los envió'}`} onClose={onClose}
       footer={<>{flash.node && <div className="mb-2">{flash.node}</div>}<Button className="w-full" onClick={copyAll}>{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied ? '¡Copiado!' : 'Copiar todas las respuestas'}</Button></>}>
       <p className="rounded-2xl bg-papel px-4 py-3 text-sm text-ink">Al unirlos a un pedido, las respuestas y el CV vienen cargados solos en <b>Textos con Claude</b>.</p>
-      <FormContent form={form} needs={needs} onOpen={open} />
+      <FormContent form={form} needs={needs} setup={setup} onOpen={open} />
+      <button type="button" onClick={remove} className="inline-flex items-center gap-1.5 text-sm font-semibold text-rosa-deep hover:underline"><Trash2 className="h-4 w-4" />Borrar estos datos para siempre</button>
+
     </Dialog>
   )
 }
