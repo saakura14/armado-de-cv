@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import './admin.css'
 
 // Its own manifest so the panel installs on the phone as a separate app ("Armado de CV - Admin") that opens in /admin.
 export const metadata: Metadata = {

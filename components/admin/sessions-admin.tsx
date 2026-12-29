@@ -62,7 +62,7 @@ function SessionCard({ session, onChanged }: { session: Session; onChanged: () =
         <Button busy={busy} onClick={() => save()}>Guardar</Button>
         {session.status !== 'done' && <Button variant="secondary" onClick={() => save('done')}>Marcar realizada</Button>}
         {session.status !== 'cancelled' && <Button variant="danger" onClick={() => save('cancelled')}>Cancelar</Button>}
-        {session.meet_url && <a href={session.meet_url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line px-4 py-2 font-display text-sm font-bold text-ciruela"><Video className="h-4 w-4" />Abrir Meet</a>}
+        {session.meet_url && <a href={session.meet_url} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-line px-4 py-2 font-display text-[13px] font-bold text-ciruela"><Video className="h-4 w-4" />Abrir Meet</a>}
       </div>
       {session.scheduled_at && <p className="mt-2 text-xs text-piedra">Agendada para el {formatDate(session.scheduled_at, true)} (hora Argentina)</p>}
       {flash.node && <div className="mt-3">{flash.node}</div>}

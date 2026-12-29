@@ -286,9 +286,9 @@ export function AdminTeamChat() {
   return (
     <>
       {/* Above the bottom bar on a phone, above the WhatsApp sale button on a computer. */}
-      <TeamChatBubble open={open} unread={unread} onClick={() => setOpen((value) => !value)} label={`Chat con ${first}`} className="bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 lg:bottom-24 lg:right-6" />
+      <TeamChatBubble open={open} unread={unread} onClick={() => setOpen((value) => !value)} label={`Chat con ${first}`} className="bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 lg:bottom-6 lg:right-6" />
       {open && (
-        <TeamChatWindow title={`Chat con ${first}`} onClose={close} className="sm:bottom-[calc(9.5rem+env(safe-area-inset-bottom))] sm:right-4 lg:bottom-[10.5rem] lg:right-6"
+        <TeamChatWindow title={`Chat con ${first}`} onClose={close} className="sm:bottom-[calc(10rem+env(safe-area-inset-bottom))] sm:right-4 lg:bottom-24 lg:right-6"
           header={members.length > 1 ? (
             <select value={memberId} onChange={(event) => setMemberId(event.target.value)} aria-label="Con quién" className="w-full rounded-full border border-line bg-white px-3 py-1.5 font-display text-sm font-bold text-ciruela">
               {members.map((item) => <option key={item.id} value={item.id}>Chat con {item.name}</option>)}

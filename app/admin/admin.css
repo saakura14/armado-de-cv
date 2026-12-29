@@ -1,0 +1,107 @@
+/*
+ * Vale's panel: cream and fuchsia, over the same tokens as the site (app/globals.css). Everything hangs from .acv-admin,
+ * so the public site and the team's screen keep the brand palette.
+ */
+.acv-admin {
+  --acv-rosa: #d92b76;
+  --acv-rosa-deep: #b8146c;
+  --acv-petalo: #f08db8;
+  --acv-petalo-wash: #fce7f1;
+  --acv-ciruela: #33202a;       /* headings; as a background it is the gradient below */
+  --acv-papel: #fbf5e9;
+  --acv-arena: #f1e6d2;
+  --acv-blanco: #fffcf6;
+  --acv-piedra: #6b5c63;
+  --acv-ink: #33202a;
+  --acv-line: #ecdfcb;
+  --acv-whatsapp: #17874a;
+  --acv-card: #ffffff;
+  --acv-heading: #33202a;
+  --acv-grad: linear-gradient(120deg, #b01070, #d92b76);
+  --acv-hot: #8a3d05;           /* what is due now */
+  --acv-hot-bg: #fde7c8;
+  --acv-shadow: 0 14px 34px -26px rgb(110 20 70 / 0.55);
+  /* Smaller corners and controls than the site. */
+  --radius-3xl: 1.125rem;
+  --radius-2xl: 0.875rem;
+  --acv-control: 2.25rem;
+  --acv-control-radius: 0.75rem;
+  --acv-control-text: 0.8125rem;
+  color: var(--acv-ink);
+}
+:root[data-theme='dark'] .acv-admin {
+  --acv-rosa: #cf2a70;
+  --acv-rosa-deep: #b8286a;
+  --acv-petalo-wash: #42182f;
+  --acv-ciruela: #8f1759;
+  --acv-papel: #2d1d29;
+  --acv-arena: #38242f;
+  --acv-blanco: #1c1119;
+  --acv-piedra: #c0aab6;
+  --acv-ink: #f5e8ee;
+  --acv-line: #422c3a;
+  --acv-whatsapp: #1b8a4c;
+  --acv-card: #241721;
+  --acv-heading: #ffdcea;
+  --acv-rosa-text: #ff8fc2;
+  --acv-rosa-deep-text: #ffa3cc;
+  --acv-grad: linear-gradient(120deg, #97105f, #c42a6c);
+  --acv-hot: #ffc98a;
+  --acv-hot-bg: #4a2c12;
+  --acv-shadow: 0 14px 34px -24px rgb(0 0 0 / 0.9);
+}
+/* "Ver como él": the team's screen inside the panel, exactly as the team sees it. */
+.acv-admin .acv-site {
+  --radius-3xl: 1.5rem;
+  --radius-2xl: 1rem;
+  --acv-control: initial;
+  --acv-control-radius: initial;
+  --acv-control-text: initial;
+  color: var(--acv-ink);
+}
+
+/* Main buttons, active tabs and the headers of the windows: the fuchsia gradient. */
+.acv-admin .bg-ciruela:not(.acv-site *) { background-image: var(--acv-grad); }
+.acv-admin button.bg-ciruela:not(.acv-site *):hover { filter: brightness(1.08); }
+.acv-admin .acv-grad { background-image: var(--acv-grad); color: #fff; }
+.acv-admin .acv-hot { background-color: var(--acv-hot-bg); color: var(--acv-hot); }
+.acv-admin .acv-card { border-radius: var(--radius-3xl); background-color: var(--acv-card); box-shadow: var(--acv-shadow); }
+
+/* ---- The character's world ---- */
+.acv-scene { background: var(--sky); }
+.acv-scene[data-character='sakura'] { --sky: linear-gradient(#ffb9d3, #ffe3e6 55%, #fff0d6); --page: linear-gradient(#ffe9f0, #fdf3e6); }
+.acv-scene[data-character='inuyasha'] { --sky: linear-gradient(#251942, #6d3560 50%, #e0875a); --page: linear-gradient(#f6e6f0, #fdebdc); }
+.acv-scene[data-character='serena'] { --sky: linear-gradient(#121845, #46307f 50%, #d873b4); --page: linear-gradient(#e9e6fb, #fce6f3); }
+/* At night: the same places under the moon. */
+:root[data-theme='dark'] .acv-scene[data-character='sakura'] { --sky: linear-gradient(#1b1236, #4d2255 55%, #93406d); --page: linear-gradient(#1f1020, #1a1018); }
+:root[data-theme='dark'] .acv-scene[data-character='inuyasha'] { --sky: linear-gradient(#0f0b22, #35193c 50%, #83462f); --page: linear-gradient(#170f20, #1c1216); }
+:root[data-theme='dark'] .acv-scene[data-character='serena'] { --sky: linear-gradient(#090c28, #281b55 50%, #7a3a70); --page: linear-gradient(#10112a, #1b1124); }
+.acv-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+:root[data-theme='dark'] .acv-scene[data-character='sakura'] svg { filter: brightness(0.62) saturate(0.95); }
+:root[data-theme='dark'] .acv-scene:not([data-character='sakura']) svg { filter: brightness(0.85); }
+/* Behind the whole page it is only a hint, so the texts read well. */
+.acv-scene-page { background: var(--page); }
+.acv-scene-page svg { opacity: 0.2; }
+:root[data-theme='dark'] .acv-scene-page svg { opacity: 0.24; }
+/* On the greeting, the fuchsia fades into the landscape. */
+.acv-scene-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #b01070 0%, rgb(176 16 112 / 0.88) 34%, rgb(200 30 115 / 0.25) 66%, transparent 82%);
+}
+@media (min-width: 640px) {
+  .acv-scene-hero::after { background: linear-gradient(90deg, #b01070 0%, rgb(176 16 112 / 0.9) 30%, rgb(200 30 115 / 0.2) 56%, transparent 68%); }
+}
+:root[data-theme='dark'] .acv-scene-hero::after { filter: brightness(0.8); }
+
+@keyframes acv-jump {
+  0%, 100% { transform: none }
+  30% { transform: translateY(-14px) rotate(-5deg) }
+  60% { transform: rotate(4deg) }
+  80% { transform: translateY(-5px) }
+}
+@keyframes acv-live { 50% { box-shadow: 0 0 0 6px rgb(26 154 77 / 0.18) } }
+
+/* The open order beside the list: its windows go over the menu and the bars. */
+.acv-detail:has([role='dialog']) { z-index: 60; }

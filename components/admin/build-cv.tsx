@@ -143,14 +143,14 @@ export function BuildButton({ build, onOpen }: { build: BuildState | undefined; 
   if (build?.status === 'listo' && build.edit_url) {
     return (
       <span className="inline-flex items-center gap-1">
-        <a href={build.edit_url} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-8 items-center gap-1 rounded-full px-3 font-display text-xs font-bold ${BUILD_STATE.listo.tone}`}><ExternalLink className="h-3.5 w-3.5" />Abrir en Canva</a>
-        <button type="button" onClick={onOpen} className="inline-flex min-h-8 items-center rounded-full border border-line px-2.5 font-display text-xs font-bold text-ciruela hover:bg-papel" title="Volver a armarlo con otros textos">Rehacer</button>
+        <a href={build.edit_url} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-8 items-center gap-1 rounded-xl px-3 font-display text-xs font-bold ${BUILD_STATE.listo.tone}`}><ExternalLink className="h-3.5 w-3.5" />Abrir en Canva</a>
+        <button type="button" onClick={onOpen} className="inline-flex min-h-8 items-center rounded-xl border border-line px-2.5 font-display text-xs font-bold text-ciruela hover:bg-papel" title="Volver a armarlo con otros textos">Rehacer</button>
       </span>
     )
   }
   return (
     <button type="button" onClick={onOpen} title={build?.status === 'error' ? build.error ?? undefined : undefined}
-      className={`inline-flex min-h-8 items-center gap-1 rounded-full px-3 font-display text-xs font-bold ${build ? BUILD_STATE[build.status].tone : 'border border-line text-ciruela hover:bg-papel'}`}>
+      className={`inline-flex min-h-8 items-center gap-1 rounded-xl px-3 font-display text-xs font-bold ${build ? BUILD_STATE[build.status].tone : 'border border-line text-ciruela hover:bg-papel'}`}>
       {build ? BUILD_STATE[build.status].label : <><Palette className="h-3.5 w-3.5 text-rosa" />Armarlo yo</>}
     </button>
   )

@@ -140,8 +140,8 @@ export function ClientFormRow({ order, firstName, onChanged }: { order: Order; f
           <span className={`rounded-full px-2 py-0.5 normal-case tracking-normal ${state.tone}`}>{state.label}</span>
         </p>
         <span className="flex flex-wrap gap-1.5">
-          <button type="button" onClick={copyLink} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-line px-3 font-display text-xs font-bold text-ciruela hover:bg-papel"><Link2 className="h-3.5 w-3.5 text-rosa" />Copiar link</button>
-          {(form.submitted_at || form.updated_at || shared > 0) && <button type="button" onClick={() => setViewing(true)} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-rosa/40 px-3 font-display text-xs font-bold text-rosa-deep hover:bg-petalo-wash"><FileText className="h-3.5 w-3.5" />Ver datos</button>}
+          <button type="button" onClick={copyLink} className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-line px-3 font-display text-xs font-bold text-ciruela hover:bg-papel"><Link2 className="h-3.5 w-3.5 text-rosa" />Copiar link</button>
+          {(form.submitted_at || form.updated_at || shared > 0) && <button type="button" onClick={() => setViewing(true)} className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-rosa/40 px-3 font-display text-xs font-bold text-rosa-deep hover:bg-petalo-wash"><FileText className="h-3.5 w-3.5" />Ver datos</button>}
         </span>
       </div>
       {flash.node && <div className="mt-2">{flash.node}</div>}

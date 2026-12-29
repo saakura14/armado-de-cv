@@ -58,6 +58,8 @@ export type Order = {
   data_received_at?: string | null
   /** CV delivered but the LinkedIn profile still to do: the order is delivered (no clock) and stays in sight until it is done. */
   linkedin_pending?: boolean
+  /** When Vale asked for the testimonial (admin). */
+  review_asked_at?: string | null
   /** Private token for the guide downloads and the gift card links. */
   download_token?: string
   order_items: OrderItem[]

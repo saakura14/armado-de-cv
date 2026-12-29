@@ -5,6 +5,7 @@ import { Camera, Check, ClipboardList, Copy, FileText, Link2, Plus, Receipt, Sea
 import { FIXED_FORM_URL, FORM_PACKS, hasContent, looseNeeds, oneForm, takesForm, type ClientForm } from '@/lib/client-form'
 import { formatDate } from '@/lib/orders'
 import { errorMessage, supabase } from '@/lib/supabase'
+import type { LooseForm } from '@/lib/today'
 import { FormContent, formText } from './client-form-row'
 import { Button, inputClass, useBackdropClose, useFlash } from './ui'
 
@@ -25,9 +26,15 @@ type Candidate = {
 }
 
 const packName = (pack: string | null) => FORM_PACKS.find((row) => row.id === pack)?.name ?? null
-const nameOf = (form: OpenForm) => form.answers.full_name?.trim() || 'Sin nombre'
+const nameOf = (form: { answers: { full_name?: string } }) => form.answers.full_name?.trim() || 'Sin nombre'
 const plain = (text: string | null | undefined) => (text ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const lastDigits = (phone: string | null | undefined) => { const digits = (phone ?? '').replace(/\D/g, ''); return digits.length >= 8 ? digits.slice(-8) : '' }
+
+/** The sale to load for somebody who sent their data by the fixed link: their name, the pack they chose and their phone. */
+export function saleFromForm(form: LooseForm): FormSale {
+  const pack = form.pack === 'linkedin' ? 'servicio de linkedin' : packName(form.pack) ?? ''
+  return { token: form.token, text: `${nameOf(form).replace(/[/\n]/g, ' ')} / ${pack}`, phone: form.answers.phone?.trim() ?? '' }
+}
 
 /** Joins the data to an order; returns the error, if any. */
 export async function attachForm(token: string, number: number): Promise<string | null> {
@@ -84,11 +91,6 @@ export function OpenForms({ onNewSale, onAttached }: { onNewSale: (sale: FormSal
     if (!form.seen_at) await supabase.from('open_forms').update({ seen_at: new Date().toISOString() }).eq('token', form.token)
   }
 
-  function sell(form: OpenForm) {
-    const pack = form.pack === 'linkedin' ? 'servicio de linkedin' : packName(form.pack) ?? ''
-    onNewSale({ token: form.token, text: `${nameOf(form).replace(/[/\n]/g, ' ')} / ${pack}`, phone: form.answers.phone?.trim() ?? '' })
-  }
-
   async function discard(form: OpenForm) {
     if (!window.confirm(`¿Sacar de la lista los datos de ${nameOf(form)}? No se borran, pero dejan de aparecer acá.`)) return
     const { error } = await supabase.from('open_forms').update({ archived_at: new Date().toISOString() }).eq('token', form.token)
@@ -112,21 +114,21 @@ export function OpenForms({ onNewSale, onAttached }: { onNewSale: (sale: FormSal
         {form.photo && <span className="inline-flex items-center gap-1 rounded-full bg-papel px-2 py-0.5 text-piedra"><Camera className="h-3 w-3" />Foto</span>}
       </p>
       <div className="mt-3 flex flex-wrap gap-1.5">
-        <button type="button" onClick={() => view(form)} className="inline-flex min-h-9 items-center gap-1 rounded-full border border-line px-3 font-display text-xs font-bold text-ciruela hover:bg-papel"><FileText className="h-3.5 w-3.5 text-rosa" />Ver datos</button>
-        {form.submitted_at && <button type="button" onClick={() => setJoining(form)} className="inline-flex min-h-9 items-center gap-1 rounded-full border border-rosa/40 px-3 font-display text-xs font-bold text-rosa-deep hover:bg-petalo-wash"><Link2 className="h-3.5 w-3.5" />Unir a un pedido</button>}
-        {form.submitted_at && <button type="button" onClick={() => sell(form)} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-whatsapp px-3 font-display text-xs font-bold text-white hover:brightness-95"><Plus className="h-3.5 w-3.5" />Crear la venta</button>}
+        <button type="button" onClick={() => view(form)} className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-line px-3 font-display text-xs font-bold text-ciruela hover:bg-papel"><FileText className="h-3.5 w-3.5 text-rosa" />Ver datos</button>
+        {form.submitted_at && <button type="button" onClick={() => setJoining(form)} className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-rosa/40 px-3 font-display text-xs font-bold text-rosa-deep hover:bg-petalo-wash"><Link2 className="h-3.5 w-3.5" />Unir a un pedido</button>}
+        {form.submitted_at && <button type="button" onClick={() => onNewSale(saleFromForm(form))} className="inline-flex min-h-9 items-center gap-1 rounded-xl bg-whatsapp px-3 font-display text-xs font-bold text-white hover:brightness-95"><Plus className="h-3.5 w-3.5" />Crear la venta</button>}
       </div>
     </li>
   )
 
   return (
-    <section aria-labelledby="open-forms-title" className={`mt-3 rounded-3xl p-4 ${sent.length ? 'bg-petalo-wash' : 'bg-white'}`}>
+    <section aria-labelledby="open-forms-title" className={`acv-card mt-3 px-4 py-3`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h2 id="open-forms-title" className="flex items-center gap-1.5 font-display text-sm font-bold text-ciruela"><ClipboardList className="h-4 w-4 text-rosa" />{sent.length ? `Datos recibidos sin pedido (${sent.length})` : 'Link para pedir los datos'}</h2>
           <p className="text-xs text-piedra">armadodecv.com/datos · el mismo para todos, sin cargar el pedido antes</p>
         </div>
-        <button type="button" onClick={copyLink} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-ciruela px-4 font-display text-xs font-bold text-white hover:bg-rosa"><Copy className="h-3.5 w-3.5" />Copiar link</button>
+        <button type="button" onClick={copyLink} className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-ciruela px-4 font-display text-xs font-bold text-white hover:bg-rosa"><Copy className="h-3.5 w-3.5" />Copiar link</button>
       </div>
       {flash.node && <div className="mt-2">{flash.node}</div>}
       {sent.length > 0 && <ul className="mt-3 grid gap-2 md:grid-cols-2">{sent.map(row)}</ul>}

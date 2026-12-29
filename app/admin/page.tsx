@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, BarChart3, BookOpen, CreditCard, ExternalLink, FileSearch, Home, Loader2, HelpCircle, LogOut, Menu, PiggyBank, PlayCircle, ShoppingBag, Star, Tag, UserRound, Users, Video, Wallet, X } from 'lucide-react'
+import { ArrowRight, BarChart3, BookOpen, CreditCard, ExternalLink, FileSearch, Home, Loader2, HelpCircle, LogOut, Menu, PiggyBank, PlayCircle, Plus, ShoppingBag, Star, Tag, UserRound, Users, Video, Wallet, X, type LucideIcon } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import { Avatar } from '@/components/avatar'
 import { AppSetup } from '@/components/admin/app-setup'
@@ -24,6 +24,7 @@ import { DashboardAdmin, type OpenTarget } from '@/components/admin/dashboard-ad
 import { EbooksAdmin } from '@/components/admin/ebooks-admin'
 import { FaqsAdmin } from '@/components/admin/faqs-admin'
 import { OrdersAdmin, type Filter } from '@/components/admin/orders-admin'
+import { PageScene } from '@/components/admin/scene'
 import { PaymentAdmin } from '@/components/admin/payment-admin'
 import { ProductsAdmin } from '@/components/admin/products-admin'
 import { SessionsAdmin } from '@/components/admin/sessions-admin'
@@ -35,24 +36,34 @@ import { countSessionsToSchedule } from '@/lib/sessions'
 import { supabase } from '@/lib/supabase'
 import { useSession } from '@/lib/use-session'
 
-const TABS = [
-  // `short` fits the one-line tab bar on the computer; `label` is used in titles and the "Más" menu.
-  { id: 'inicio', label: 'Inicio', short: 'Inicio', icon: Home },
-  { id: 'pedidos', label: 'Pedidos', short: 'Pedidos', icon: ShoppingBag },
-  { id: 'sesiones', label: 'Sesiones', short: 'Sesiones', icon: Video },
-  { id: 'analisis', label: 'Análisis', short: 'Análisis', icon: BarChart3 },
-  { id: 'ahorro', label: 'Ahorro', short: 'Ahorro', icon: PiggyBank },
-  { id: 'finanzas', label: 'Mis finanzas', short: 'Finanzas', icon: Wallet },
-  { id: 'equipo', label: 'Equipo', short: 'Equipo', icon: Users },
-  { id: 'test-ats', label: 'Test ATS y alertas', short: 'Leads', icon: FileSearch },
-  { id: 'productos', label: 'Packs y precios', short: 'Precios', icon: Tag },
-  { id: 'ebooks', label: 'E-books', short: 'E-books', icon: BookOpen },
-  { id: 'cursos', label: 'Cursos', short: 'Cursos', icon: PlayCircle },
-  { id: 'sakura', label: 'Sakura (preguntas)', short: 'Sakura', icon: HelpCircle },
-  { id: 'testimonios', label: 'Testimonios', short: 'Testimonios', icon: Star },
-  { id: 'pago', label: 'Datos de pago', short: 'Cobros', icon: CreditCard },
-] as const
-type TabId = (typeof TABS)[number]['id']
+type TabId = 'inicio' | 'pedidos' | 'sesiones' | 'equipo' | 'analisis' | 'ahorro' | 'finanzas' | 'pago' | 'productos' | 'ebooks' | 'cursos' | 'testimonios' | 'test-ats' | 'sakura'
+type Tab = { id: TabId; label: string; short: string; icon: LucideIcon }
+// The menu, by area. `short` is used in the menus; `label` in the title of the section.
+const GROUPS: { title: string; tabs: Tab[] }[] = [
+  { title: 'Día a día', tabs: [
+    { id: 'inicio', label: 'Inicio', short: 'Inicio', icon: Home },
+    { id: 'pedidos', label: 'Pedidos', short: 'Pedidos', icon: ShoppingBag },
+    { id: 'sesiones', label: 'Sesiones', short: 'Sesiones', icon: Video },
+    { id: 'equipo', label: 'Equipo', short: 'Equipo', icon: Users },
+  ] },
+  { title: 'Plata', tabs: [
+    { id: 'analisis', label: 'Análisis', short: 'Análisis', icon: BarChart3 },
+    { id: 'ahorro', label: 'Ahorro', short: 'Ahorro', icon: PiggyBank },
+    { id: 'finanzas', label: 'Mis finanzas', short: 'Finanzas', icon: Wallet },
+    { id: 'pago', label: 'Datos de pago', short: 'Cobros', icon: CreditCard },
+  ] },
+  { title: 'Tienda', tabs: [
+    { id: 'productos', label: 'Packs y precios', short: 'Precios', icon: Tag },
+    { id: 'ebooks', label: 'E-books', short: 'E-books', icon: BookOpen },
+    { id: 'cursos', label: 'Cursos', short: 'Cursos', icon: PlayCircle },
+    { id: 'testimonios', label: 'Testimonios', short: 'Opiniones', icon: Star },
+  ] },
+  { title: 'Clientes', tabs: [
+    { id: 'test-ats', label: 'Test ATS y alertas', short: 'Leads', icon: FileSearch },
+    { id: 'sakura', label: 'Preguntas del chat', short: 'Preguntas', icon: HelpCircle },
+  ] },
+]
+const TABS = GROUPS.flatMap((group) => group.tabs)
 const isTab = (value: unknown): value is TabId => TABS.some((item) => item.id === value)
 // On the phone the bottom bar holds the daily sections; the rest live under "Más".
 const BAR: TabId[] = ['inicio', 'pedidos', 'sesiones']
@@ -179,8 +190,7 @@ export default function AdminPage() {
   }, [tab])
 
   const openFromHome = useCallback((target: OpenTarget) => {
-    if (target.tab === 'sesiones') { select('sesiones'); return }
-    if (target.tab === 'analisis') { select('analisis'); return }
+    if (target.tab !== 'pedidos') { select(target.tab); return }
     select('pedidos', target.order ? { filter: 'todos', search: `#${target.order}` } : { filter: target.filter ?? 'activos', search: '' })
   }, [select])
 
@@ -193,6 +203,9 @@ export default function AdminPage() {
     if (history.state?.acv === 'overlay') history.back()
     else { setMore(false); setAccount(false); setSale(null); setSaleForm(null) }
   }
+
+  const newSale = () => openOverlay(() => setSale(''))
+  const saleFromData = (form: FormSale) => openOverlay(() => { setSaleForm(form); setSale(form.text) })
 
   // The sale came from a customer's data: join them, so the answers are on the new order.
   async function saleSaved(numbers: number[]) {
@@ -221,44 +234,60 @@ export default function AdminPage() {
   const name = profile?.full_name?.trim() || user.email || ''
 
   return (
-    <div className="min-h-dvh bg-arena/40">
-      {/* App header */}
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-blanco/95 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-16">
+    <div className="acv-admin relative isolate min-h-dvh lg:flex">
+      <PageScene />
+
+      {/* Computer: every section on the left, by area */}
+      <aside className="sticky top-0 z-40 hidden h-dvh w-52 shrink-0 flex-col gap-4 overflow-y-auto border-r border-line bg-white px-3 py-4 lg:flex">
+        <AdminLogo className="px-1.5" />
+        <button type="button" onClick={newSale} className="acv-grad inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl font-display text-[13px] font-bold hover:brightness-110"><WhatsAppIcon className="h-4 w-4" />Nueva venta</button>
+        <nav aria-label="Secciones del panel" className="flex-1 space-y-3">
+          {GROUPS.map((group) => (
+            <div key={group.title}>
+              <p className="px-2.5 pb-1 font-display text-[11px] font-bold text-piedra">{group.title}</p>
+              <ul>
+                {group.tabs.map(({ id, short, icon: Icon }) => (
+                  <li key={id}>
+                    <button type="button" onClick={() => select(id)} aria-current={tab === id ? 'page' : undefined} className={`flex min-h-8 w-full items-center gap-2.5 rounded-xl px-2.5 text-left font-display text-[13px] font-semibold transition-colors ${tab === id ? 'bg-petalo-wash text-rosa-deep' : 'text-piedra hover:bg-papel hover:text-ink'}`}>
+                      <Icon className="h-4 w-4 shrink-0" /><span className="flex-1">{short}</span>
+                      {badge(id) > 0 && <span className="rounded-full bg-rosa px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">{badge(id)}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <div className="flex shrink-0 items-center gap-2 border-t border-line pt-3">
+          <button type="button" onClick={() => openOverlay(() => setAccount(true))} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+            <Avatar src={avatarUrl} size="h-8 w-8" /><span className="truncate font-display text-xs font-bold text-ink">{name.split(' ')[0]}</span>
+          </button>
+          <ThemeToggle className="!h-9 !w-9" />
+        </div>
+      </aside>
+
+      {/* Phone: logo and account on top (the sections are in the bottom bar) */}
+      <header className="sticky top-0 z-40 border-b border-line bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
+        <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6">
           <AdminLogo />
           <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <button type="button" onClick={() => openOverlay(() => setAccount(true))} aria-label="Tu cuenta" className="rounded-full ring-2 ring-transparent transition hover:ring-rosa/40">
-              <Avatar src={avatarUrl} size="h-9 w-9" />
-            </button>
+            <ThemeToggle className="!h-9 !w-9" />
+            <button type="button" onClick={() => openOverlay(() => setAccount(true))} aria-label="Tu cuenta" className="rounded-full ring-2 ring-transparent transition hover:ring-rosa/40"><Avatar src={avatarUrl} size="h-9 w-9" /></button>
           </div>
         </div>
-        {/* Desktop: all sections as tabs */}
-        <nav aria-label="Secciones del panel" className="mx-auto hidden max-w-6xl px-6 lg:block">
-          <ul className="-mx-3 flex gap-0.5 overflow-x-auto overflow-y-hidden xl:justify-between">
-            {TABS.map(({ id, label, short, icon: Icon }) => (
-              <li key={id}>
-                <button type="button" onClick={() => select(id)} aria-current={tab === id ? 'page' : undefined} title={label} className={`relative flex items-center gap-1.5 whitespace-nowrap px-3 pb-3 pt-1 font-display text-sm font-semibold transition-colors ${tab === id ? 'text-ciruela after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-rosa' : 'text-piedra hover:text-ciruela'}`}>
-                  <Icon className="h-4 w-4 shrink-0" />{short}
-                  {badge(id) > 0 && <span className="rounded-full bg-rosa px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">{badge(id)}</span>}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </header>
 
-      <div className="mx-auto max-w-6xl px-4 pb-4 pt-4 sm:px-6 lg:pb-12 lg:pt-8">
-        {tab !== 'inicio' && <h1 className="mb-4 flex items-center gap-2 font-display text-xl font-bold text-ciruela lg:hidden"><current.icon className="h-5 w-5 text-rosa" />{current.label}</h1>}
+      <div className="mx-auto min-w-0 max-w-6xl px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:mx-0 lg:flex-1 lg:pb-12 lg:pt-6 xl:mx-auto">
+        {tab !== 'inicio' && <h1 className="mb-4 flex items-center gap-2 font-display text-xl font-bold text-ciruela"><current.icon className="h-5 w-5 text-rosa" />{current.label}</h1>}
         <MetaAlert onOpen={() => select('analisis')} />
         <div key={refresh}>
           {tab === 'inicio' && (
             <div className="space-y-6">
+              <DashboardAdmin firstName={profile?.full_name?.trim().split(/\s+/)[0] || 'Vale'} onOpen={openFromHome} onNewSale={saleFromData} />
               <AppSetup userId={user.id} />
-              <DashboardAdmin firstName={profile?.full_name?.trim().split(/\s+/)[0] || 'Vale'} onOpen={openFromHome} />
             </div>
           )}
-          {tab === 'pedidos' && <OrdersAdmin key={`${ordersView?.filter}-${ordersView?.search}`} initialFilter={ordersView?.filter} initialSearch={ordersView?.search} onNewSale={(form) => openOverlay(() => { setSaleForm(form); setSale(form.text) })} />}
+          {tab === 'pedidos' && <OrdersAdmin key={`${ordersView?.filter}-${ordersView?.search}`} initialFilter={ordersView?.filter} initialSearch={ordersView?.search} onNewSale={saleFromData} />}
           {tab === 'sesiones' && <SessionsAdmin />}
           {tab === 'analisis' && <AnalysisAdmin />}
           {tab === 'ahorro' && <SavingsAdmin />}
@@ -274,47 +303,49 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {/* Phone: bottom bar with the daily sections and the WhatsApp sale in the middle */}
-      <nav aria-label="Secciones del panel" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-blanco/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
-        <ul className="mx-auto grid max-w-md grid-cols-5 items-end">
+      {/* Phone: floating bar with the daily sections and the new sale in the middle */}
+      <nav aria-label="Secciones del panel" className="fixed inset-x-3 bottom-[calc(0.6rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-[22px] border border-line bg-white shadow-[0_16px_40px_-16px_rgba(90,20,60,0.5)] lg:hidden">
+        <ul className="grid grid-cols-5 items-end">
           {BAR.slice(0, 2).map((id) => <BarButton key={id} tab={TABS.find((item) => item.id === id)!} active={tab === id} badge={badge(id)} onClick={() => select(id)} />)}
           <li className="flex justify-center">
-            <button type="button" onClick={() => openOverlay(() => setSale(''))} aria-label="Venta por WhatsApp" className="-mt-5 mb-1 flex flex-col items-center gap-0.5 font-display text-[10px] font-bold text-whatsapp">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-lg shadow-whatsapp/30 ring-4 ring-blanco"><WhatsAppIcon className="h-7 w-7" /></span>
+            <button type="button" onClick={newSale} aria-label="Nueva venta" className="mb-1.5 flex flex-col items-center gap-0.5 font-display text-[11px] font-bold text-rosa-deep">
+              <span className="acv-grad -mt-5 flex h-12 w-12 items-center justify-center rounded-full shadow-lg ring-4 ring-white"><Plus className="h-6 w-6" /></span>
               Venta
             </button>
           </li>
           <BarButton tab={TABS.find((item) => item.id === 'sesiones')!} active={tab === 'sesiones'} badge={badge('sesiones')} onClick={() => select('sesiones')} />
           <li>
-            <button type="button" onClick={() => openOverlay(() => setMore(true))} aria-expanded={more} className={`relative flex w-full flex-col items-center gap-0.5 py-2.5 font-display text-[11px] font-semibold ${!BAR.includes(tab) ? 'text-ciruela' : 'text-piedra'}`}>
-              <Menu className={`h-5 w-5 ${!BAR.includes(tab) ? 'text-rosa' : ''}`} />Más
+            <button type="button" onClick={() => openOverlay(() => setMore(true))} aria-expanded={more} className={`relative flex w-full flex-col items-center gap-0.5 py-2 font-display text-[11px] font-semibold ${!BAR.includes(tab) ? 'text-rosa-deep' : 'text-piedra'}`}>
+              <Menu className="h-5 w-5" />Más
               {moreBadge > 0 && <span className="absolute right-4 top-1.5 h-2 w-2 rounded-full bg-rosa" />}
             </button>
           </li>
         </ul>
       </nav>
 
-      {/* Computer: WhatsApp sale as a floating button (on the phone it sits in the middle of the bottom bar) */}
-      <button type="button" onClick={() => openOverlay(() => setSale(''))} aria-label="Venta por WhatsApp" className="group fixed bottom-6 right-6 z-30 hidden h-14 min-w-14 items-center justify-center gap-0 rounded-full bg-whatsapp px-4 font-display text-sm font-bold text-white shadow-xl shadow-whatsapp/30 transition-all hover:gap-2 hover:pr-5 focus-visible:gap-2 lg:flex">
-        <WhatsAppIcon className="h-6 w-6 shrink-0" />
-        <span className="max-w-0 overflow-hidden whitespace-nowrap transition-all duration-200 group-hover:max-w-40 group-focus-visible:max-w-40">Venta por WhatsApp</span>
-      </button>
-
-      {/* Chat with the team: a bubble on every section, above the sale button. */}
+      {/* Chat with the team: a bubble on every section. */}
       <AdminTeamChat />
 
       {/* "Más": the rest of the sections */}
       {more && (
-        <Sheet title="Más secciones" onClose={closeOverlay}>
-          <ul className="grid grid-cols-2 gap-2">
-            {TABS.filter((item) => !BAR.includes(item.id)).map(({ id, label, icon: Icon }) => (
-              <li key={id}>
-                <button type="button" onClick={() => select(id)} className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left font-display text-sm font-semibold ${tab === id ? 'border-rosa bg-petalo-wash text-ciruela' : 'border-line bg-white text-ink'}`}>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-papel text-rosa"><Icon className="h-4 w-4" /></span>{label}
-                </button>
-              </li>
+        <Sheet title="Todas las secciones" onClose={closeOverlay}>
+          <div className="max-h-[70dvh] space-y-4 overflow-y-auto">
+            {GROUPS.map((group) => (
+              <div key={group.title}>
+                <p className="mb-1.5 font-display text-xs font-bold text-piedra">{group.title}</p>
+                <ul className="grid grid-cols-4 gap-2">
+                  {group.tabs.map(({ id, short, icon: Icon }) => (
+                    <li key={id}>
+                      <button type="button" onClick={() => select(id)} aria-current={tab === id ? 'page' : undefined} className={`relative flex w-full flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 font-display text-[11px] font-semibold ${tab === id ? 'acv-grad' : 'bg-papel text-ink'}`}>
+                        <Icon className={`h-5 w-5 ${tab === id ? '' : 'text-rosa'}`} />{short}
+                        {badge(id) > 0 && <span className="absolute right-2 top-1.5 min-w-4 rounded-full bg-rosa px-1 text-center text-[10px] font-bold leading-4 text-white">{badge(id)}</span>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         </Sheet>
       )}
 
@@ -375,12 +406,12 @@ function AdminLogo({ className = '' }: { className?: string }) {
   )
 }
 
-function BarButton({ tab, active, badge, onClick }: { tab: (typeof TABS)[number]; active: boolean; badge: number; onClick: () => void }) {
+function BarButton({ tab, active, badge, onClick }: { tab: Tab; active: boolean; badge: number; onClick: () => void }) {
   const Icon = tab.icon
   return (
     <li>
-      <button type="button" onClick={onClick} aria-current={active ? 'page' : undefined} className={`relative flex w-full flex-col items-center gap-0.5 py-2.5 font-display text-[11px] font-semibold ${active ? 'text-ciruela' : 'text-piedra'}`}>
-        <Icon className={`h-5 w-5 ${active ? 'text-rosa' : ''}`} />{tab.label}
+      <button type="button" onClick={onClick} aria-current={active ? 'page' : undefined} className={`relative flex w-full flex-col items-center gap-0.5 py-2 font-display text-[11px] font-semibold ${active ? 'text-rosa-deep' : 'text-piedra'}`}>
+        <Icon className="h-5 w-5" />{tab.short}
         {badge > 0 && <span className="absolute right-3 top-1 min-w-4 rounded-full bg-rosa px-1 text-center text-[10px] font-bold leading-4 text-white">{badge}</span>}
       </button>
     </li>

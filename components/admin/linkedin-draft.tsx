@@ -169,7 +169,7 @@ function LinkedInDialog({ order, item, firstName, status, onClose, onSaved }: { 
             ))}
           </ul>
         )}
-        <label className={`mt-1.5 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-rosa/40 px-4 font-display text-sm font-bold text-rosa-deep hover:bg-petalo-wash ${busy ? 'pointer-events-none opacity-60' : 'cursor-pointer'}`}>
+        <label className={`mt-1.5 inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-rosa/40 px-4 font-display text-[13px] font-bold text-rosa-deep hover:bg-petalo-wash ${busy ? 'pointer-events-none opacity-60' : 'cursor-pointer'}`}>
           <Upload className="h-4 w-4" />{busy ? 'Subiendo…' : 'Subir archivos'}
           <input type="file" multiple accept={SOURCE_ACCEPT} className="sr-only" onChange={(event) => { upload(Array.from(event.target.files ?? [])); event.target.value = '' }} />
         </label>
@@ -226,7 +226,7 @@ function LinkedInDialog({ order, item, firstName, status, onClose, onSaved }: { 
                     ))}
                   </ul>
                 )}
-                <label className="mt-2 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-rosa/40 bg-white px-3.5 font-display text-xs font-bold text-rosa-deep hover:bg-petalo-wash">
+                <label className="mt-2 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-rosa/40 bg-white px-3.5 font-display text-xs font-bold text-rosa-deep hover:bg-petalo-wash">
                   <Upload className="h-3.5 w-3.5" />Subir imagen
                   <input type="file" multiple accept="image/*" className="sr-only" onChange={(event) => { upload(Array.from(event.target.files ?? []), true); event.target.value = '' }} />
                 </label>
@@ -274,7 +274,7 @@ export function LinkedInRow({ order, drafts, firstName, onChanged }: { order: Or
           return (
             <li key={item.id} className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5 text-sm">
               <span className="font-semibold text-ink">{item.product_name}</span>
-              <button type="button" onClick={() => setOpen(item)} className={`inline-flex min-h-8 items-center gap-1 rounded-full px-3 font-display text-xs font-bold ${draft ? STATE[draft.status].tone : 'border border-line text-ciruela hover:bg-papel'}`}>
+              <button type="button" onClick={() => setOpen(item)} className={`inline-flex min-h-8 items-center gap-1 rounded-xl px-3 font-display text-xs font-bold ${draft ? STATE[draft.status].tone : 'border border-line text-ciruela hover:bg-papel'}`}>
                 {draft ? STATE[draft.status].label : <><Sparkles className="h-3.5 w-3.5 text-rosa" />LinkedIn con Claude</>}
               </button>
             </li>

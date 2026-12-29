@@ -13,7 +13,7 @@ import { cleanTranslations, itemLanguages, missingTranslation, TranslationFields
 import { TaskStart } from './task-start'
 import { Button, Field, inputClass, useBackdropClose, useFlash } from './ui'
 
-export type OrderTask = { id: string; order_item_id: string; status: TaskStatus; started_at: string | null; due_on?: string | null; team_members: { name: string } | { name: string }[] | null }
+export type OrderTask = { id: string; order_item_id: string; status: TaskStatus; assigned_at?: string; started_at: string | null; finished_at?: string | null; due_on?: string | null; team_members: { name: string } | { name: string }[] | null }
 /** "Textos con Claude": where each pack's texts are (the scheduled task on Vale's computer writes them). */
 export type DraftState = { order_item_id: string; status: 'pedido' | 'generando' | 'corregir' | 'listo' | 'error'; error: string | null }
 type Draft = { source_text: string; target_job: string | null; files: string[]; has_letter: boolean; status: DraftState['status']; cv_modern: string | null; cv_ats: string | null; letter: string | null; translations: Translation[]; error: string | null; feedback?: string | null }
@@ -341,7 +341,7 @@ function DraftDialog({ order, item, firstName, status, onClose, onSaved, onAppro
             ))}
           </ul>
         )}
-        <label className={`mt-1.5 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-rosa/40 px-4 font-display text-sm font-bold text-rosa-deep hover:bg-petalo-wash ${busy ? 'pointer-events-none opacity-60' : 'cursor-pointer'}`}>
+        <label className={`mt-1.5 inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-rosa/40 px-4 font-display text-[13px] font-bold text-rosa-deep hover:bg-petalo-wash ${busy ? 'pointer-events-none opacity-60' : 'cursor-pointer'}`}>
           <Upload className="h-4 w-4" />{busy ? 'Subiendo…' : 'Subir archivos'}
           <input type="file" multiple accept={SOURCE_ACCEPT} className="sr-only" onChange={(event) => { upload(event.target.files); event.target.value = '' }} />
         </label>
@@ -402,7 +402,7 @@ function DraftDialog({ order, item, firstName, status, onClose, onSaved, onAppro
                     ))}
                   </ul>
                 )}
-                <label className="mt-2 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-rosa/40 bg-white px-3.5 font-display text-xs font-bold text-rosa-deep hover:bg-petalo-wash">
+                <label className="mt-2 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-rosa/40 bg-white px-3.5 font-display text-xs font-bold text-rosa-deep hover:bg-petalo-wash">
                   <Upload className="h-3.5 w-3.5" />Subir imagen
                   <input type="file" multiple accept="image/*" className="sr-only" onChange={(event) => { addShots(Array.from(event.target.files ?? [])); event.target.value = '' }} />
                 </label>
@@ -652,22 +652,22 @@ export function TeamRow({ order, tasks, drafts = [], builds = [], firstName, cli
                   {member?.name ?? 'Equipo'}
                   <span className={`rounded-full px-2 py-0.5 font-display text-[11px] font-bold ${TASK_STATUS[task.status].tone}`}>{TASK_STATUS[task.status].label}</span>
                   {/* The texts he got, to check the finished CV against them. */}
-                  <button type="button" onClick={() => setViewing(task.id)} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-line px-3 font-display text-xs font-bold text-ciruela hover:bg-papel"><FileText className="h-3.5 w-3.5 text-rosa" />Ver textos</button>
+                  <button type="button" onClick={() => setViewing(task.id)} className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-line px-3 font-display text-xs font-bold text-ciruela hover:bg-papel"><FileText className="h-3.5 w-3.5 text-rosa" />Ver textos</button>
                   {/* An urgent one the team can't get to: she builds it herself in Canva with the same texts. */}
                   <BuildButton build={build} onOpen={() => setBuilding(item)} />
-                  <button type="button" onClick={() => setResetting(item)} title="Reiniciar textos (material equivocado)" aria-label="Reiniciar textos" className="inline-flex min-h-8 items-center gap-1 rounded-full border border-line px-2.5 font-display text-xs font-bold text-piedra hover:bg-papel hover:text-ciruela"><RotateCcw className="h-3.5 w-3.5" />Reiniciar</button>
+                  <button type="button" onClick={() => setResetting(item)} title="Reiniciar textos (material equivocado)" aria-label="Reiniciar textos" className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-line px-2.5 font-display text-xs font-bold text-piedra hover:bg-papel hover:text-ciruela"><RotateCcw className="h-3.5 w-3.5" />Reiniciar</button>
                 </span>
               ) : (
                 <span className="flex flex-wrap items-center justify-end gap-1.5">
                   {/* Claude's texts: ask for them, see where they are, or fix the material. */}
-                  <button type="button" onClick={() => setDrafting(item)} className={`inline-flex min-h-8 items-center gap-1 rounded-full px-3 font-display text-xs font-bold ${draft ? DRAFT_STATE[draft.status].tone : 'border border-line text-ciruela hover:bg-papel'}`} title={draft?.status === 'error' ? draft.error ?? undefined : undefined}>
+                  <button type="button" onClick={() => setDrafting(item)} className={`inline-flex min-h-8 items-center gap-1 rounded-xl px-3 font-display text-xs font-bold ${draft ? DRAFT_STATE[draft.status].tone : 'border border-line text-ciruela hover:bg-papel'}`} title={draft?.status === 'error' ? draft.error ?? undefined : undefined}>
                     {draft ? DRAFT_STATE[draft.status].label : <><Sparkles className="h-3.5 w-3.5 text-rosa" />Textos con Claude</>}
                   </button>
-                  <button type="button" onClick={() => setAssigning(item)} className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-rosa/40 px-3 font-display text-xs font-bold text-rosa-deep hover:bg-petalo-wash">
+                  <button type="button" onClick={() => setAssigning(item)} className="inline-flex min-h-8 items-center gap-1.5 rounded-xl border border-rosa/40 px-3 font-display text-xs font-bold text-rosa-deep hover:bg-petalo-wash">
                     Asignar
                   </button>
                   <BuildButton build={build} onOpen={() => setBuilding(item)} />
-                  {(draft || build) && <button type="button" onClick={() => setResetting(item)} title="Reiniciar textos (material equivocado)" aria-label="Reiniciar textos" className="inline-flex min-h-8 items-center gap-1 rounded-full border border-line px-2.5 font-display text-xs font-bold text-piedra hover:bg-papel hover:text-ciruela"><RotateCcw className="h-3.5 w-3.5" />Reiniciar</button>}
+                  {(draft || build) && <button type="button" onClick={() => setResetting(item)} title="Reiniciar textos (material equivocado)" aria-label="Reiniciar textos" className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-line px-2.5 font-display text-xs font-bold text-piedra hover:bg-papel hover:text-ciruela"><RotateCcw className="h-3.5 w-3.5" />Reiniciar</button>}
                 </span>
               )}
               {/* When he started it, and a reset in case it was a mistaken tap. */}

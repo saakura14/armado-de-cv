@@ -5,7 +5,7 @@ import { BellRing, Check } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import { errorMessage, supabase } from '@/lib/supabase'
 import { yearEndLine } from '@/lib/year-end'
-import { openBusinessWhatsapp, waLink } from './orders-admin'
+import { openBusinessWhatsapp, waLink } from './business-whatsapp'
 import { cardClass, useFlash } from './ui'
 
 type Alert = { id: string; created_at: string; name: string; email: string; phone: string | null; topics: string[]; zone: string | null; source: string | null; unsubscribed_at: string | null; welcome_sent_at: string | null; last_sent_at: string | null; sent_count: number; contacted_at: string | null }
@@ -75,8 +75,8 @@ export function AlertsAdmin() {
               <p className="mt-1 text-xs text-piedra">Se anotó el {day(alert.created_at)}{alert.source ? ` desde /${alert.source === 'empleos' ? 'empleos' : `empleos/${alert.source}`}` : ''} · {alert.sent_count === 0 ? 'el primer mail sale en unos minutos' : `${alert.sent_count} ${alert.sent_count === 1 ? 'mail' : 'mails'}, el último el ${day(alert.last_sent_at ?? alert.created_at)}`}</p>
               {link && (
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <a href={link} onClick={(event) => openBusinessWhatsapp(event, link)} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-whatsapp px-4 py-2 font-display text-sm font-bold text-white"><WhatsAppIcon className="h-4 w-4" />Escribirle</a>
-                  <button type="button" onClick={() => toggleContacted(alert)} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line px-4 py-2 font-display text-sm font-bold text-ciruela hover:border-ciruela"><Check className="h-4 w-4" />{alert.contacted_at ? 'Marcar sin escribir' : 'Ya le escribí'}</button>
+                  <a href={link} onClick={(event) => openBusinessWhatsapp(event, link)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-whatsapp px-4 py-2 font-display text-[13px] font-bold text-white"><WhatsAppIcon className="h-4 w-4" />Escribirle</a>
+                  <button type="button" onClick={() => toggleContacted(alert)} className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-line px-4 py-2 font-display text-[13px] font-bold text-ciruela hover:border-ciruela"><Check className="h-4 w-4" />{alert.contacted_at ? 'Marcar sin escribir' : 'Ya le escribí'}</button>
                 </div>
               )}
             </li>
