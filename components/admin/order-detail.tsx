@@ -187,8 +187,8 @@ function OrderSteps({ order }: { order: AdminOrder }) {
 
 // Same height and width for every action button on the card.
 const action = 'w-full px-3 text-center !text-[13px] leading-tight'
-/** Everything about one order: where it is, what was bought, the texts, the team and the next step. */
-export function OrderDetail({ order, buyer, onChanged }: { order: AdminOrder; buyer?: Buyer; onChanged: () => void }) {
+/** Everything about one order: where it is, what was bought, the texts, the team and the next step. `roomy`: it has the whole width, so it goes in two columns. */
+export function OrderDetail({ order, buyer, roomy = false, onChanged }: { order: AdminOrder; buyer?: Buyer; roomy?: boolean; onChanged: () => void }) {
   const [busy, setBusy] = useState('')
   const [note, setNote] = useState(order.admin_note ?? '')
   const [more, setMore] = useState(false)
@@ -328,7 +328,7 @@ export function OrderDetail({ order, buyer, onChanged }: { order: AdminOrder; bu
   }
 
   return (
-    <article aria-label={`Pedido #${order.number} de ${name}`} className="acv-card p-4">
+    <article aria-label={`Pedido #${order.number} de ${name}`} className={`acv-card p-4 ${roomy ? 'lg:p-6' : ''}`}>
       <div className="flex items-start justify-between gap-3">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-piedra">
           <span>#{order.number} · {formatDate(order.created_at, true)}</span>
@@ -378,6 +378,8 @@ export function OrderDetail({ order, buyer, onChanged }: { order: AdminOrder; bu
       ))}
       {order.payment_check === 'rejected' && <p className="mt-3 text-xs font-semibold text-rosa-deep">✗ Transferencia no acreditada: se quitó el acceso</p>}
 
+      <div className={roomy ? 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6 lg:grid-rows-[auto_1fr]' : ''}>
+      <div>
       <ul className="mt-3 space-y-1.5 rounded-2xl bg-papel px-3.5 py-3 text-[13px]">
         {order.order_items.map((item) => (
           <li key={item.id}>
@@ -404,11 +406,16 @@ export function OrderDetail({ order, buyer, onChanged }: { order: AdminOrder; bu
           ))}
         </ul>
       )}
+      </div>
+      {/* The work: beside what was bought and the next step when there is room. */}
+      <div className={roomy ? 'empty:hidden lg:col-start-2 lg:row-span-2 lg:row-start-1' : ''}>
       {service && order.status !== 'cancelled' && order.status !== 'pending_payment' && <CanvaLink order={order} />}
       <ClientFormRow order={order} firstName={firstName} onChanged={onChanged} />
       <TeamRow order={order} tasks={order.team_tasks ?? []} drafts={order.cv_drafts ?? []} builds={order.cv_builds ?? []} firstName={firstName} clientName={clientName} onChanged={onChanged} />
       <LinkedInRow order={order} drafts={order.linkedin_drafts ?? []} firstName={firstName} onChanged={onChanged} />
 
+      </div>
+      <div>
       {/* One main action (the next step), one WhatsApp button (with the message for this step) and the rest under "Más opciones". */}
       {(order.status === 'pending_payment' || order.status === 'payment_review') && !order.receipt_path && <p className="mt-4 text-sm text-piedra">Sin comprobante todavía.</p>}
       {/* Every action button has the same size: two per row, so cards line up whatever the step. */}
@@ -468,6 +475,8 @@ export function OrderDetail({ order, buyer, onChanged }: { order: AdminOrder; bu
         </div>
       )}
       {flash.node && <div className="mt-3">{flash.node}</div>}
+      </div>
+      </div>
     </article>
   )
 }
