@@ -70,7 +70,7 @@
 @keyframes acv-live { 50% { box-shadow: 0 0 0 6px rgb(26 154 77 / 0.18) } }
 
 /* The open order beside the list: a thin bar, and its windows go over the menu and the bars. */
-.acv-detail { scrollbar-width: thin; scrollbar-color: var(--acv-petalo) transparent; }
+.acv-detail, .acv-thin-bar { scrollbar-width: thin; scrollbar-color: var(--acv-petalo) transparent; }
 .acv-detail:has([role='dialog']) { z-index: 60; }
 
 /* At night the backdrop of the windows is dark, not fuchsia. */

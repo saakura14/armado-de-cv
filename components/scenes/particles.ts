@@ -40,7 +40,7 @@ export class ParticleField {
   }
 
   private fill() {
-    const count = Math.min(170, Math.round((this.width * this.height * this.density * (this.width >= WIDE ? 2.2 : 1)) / 100000))
+    const count = Math.min(85, Math.round((this.width * this.height * this.density * (this.width >= WIDE ? 2.2 : 1)) / 100000))
     this.particles = Array.from({ length: count }, (_, index) => this.create(index, Math.random() * this.width, Math.random() * this.height))
   }
 
@@ -54,7 +54,7 @@ export class ParticleField {
     for (let index = 0; index < count; index++) {
       const angle = Math.random() * 6.28, speed = 1 + Math.random() * 3.5
       const particle = this.create(index, x, y)
-      this.particles.push({ ...particle, kind: particle.kind === 'star' ? 'spark' : particle.kind, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 1, life: 150 })
+      this.particles.push({ ...particle, kind: particle.kind === 'star' ? 'spark' : particle.kind, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 1, life: 80 })
     }
   }
 
@@ -68,7 +68,7 @@ export class ParticleField {
     for (const particle of this.particles) {
       const distance = Math.hypot(particle.x - x, particle.y - y)
       if (distance >= WIND_REACH) continue
-      const force = (1 - distance / WIND_REACH) * 0.35
+      const force = (1 - distance / WIND_REACH) * 0.2
       particle.vx += dx * force * 0.3 + ((particle.x - x) / (distance + 1)) * force
       particle.vy += dy * force * 0.3 + ((particle.y - y) / (distance + 1)) * force
     }
