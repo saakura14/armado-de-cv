@@ -6,6 +6,7 @@
 .acv-scene[data-character='kenshin'] { --sky: linear-gradient(#ffb7a0, #ffdcc8 55%, #fff1dc); --page: linear-gradient(#ffeae4, #fdf2e4); }
 .acv-scene[data-character='snake'] { --sky: linear-gradient(#a9cbbb, #d7ebde 60%, #eef6ea); --page: linear-gradient(#e0efe5, #f1f6ea); }
 .acv-scene[data-character='ezio'] { --sky: linear-gradient(#f0b988, #f8dcb4 55%, #fbeed6); --page: linear-gradient(#f8ead8, #f8f1e2); }
+.acv-scene[data-character='musgo'] { --sky: linear-gradient(#8fd0cc, #d3ecd2 55%, #fff0cf); --page: linear-gradient(#e2f3ef, #faf4e2); }
 /* At night: the same places under the moon. */
 :root[data-theme='dark'] .acv-scene[data-character='sakura'] { --sky: linear-gradient(#1b1236, #4d2255 55%, #93406d); --page: linear-gradient(#1f1020, #1a1018); }
 :root[data-theme='dark'] .acv-scene[data-character='inuyasha'] { --sky: linear-gradient(#0f0b22, #35193c 50%, #83462f); --page: linear-gradient(#170f20, #1c1216); }
@@ -13,6 +14,7 @@
 :root[data-theme='dark'] .acv-scene[data-character='kenshin'] { --sky: linear-gradient(#160a1c, #45162c 55%, #8a3636); --page: linear-gradient(#1d0c12, #180c0e); }
 :root[data-theme='dark'] .acv-scene[data-character='snake'] { --sky: linear-gradient(#030d08, #0b2a1a 55%, #1f5239); --page: linear-gradient(#06140c, #07130c); }
 :root[data-theme='dark'] .acv-scene[data-character='ezio'] { --sky: linear-gradient(#12101f, #3a2036 55%, #8d4b34); --page: linear-gradient(#17131a, #151112); }
+:root[data-theme='dark'] .acv-scene[data-character='musgo'] { --sky: linear-gradient(#071a26, #113c44 55%, #2f6a58); --page: linear-gradient(#081618, #0d1614); }
 .acv-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 :root[data-theme='dark'] .acv-scene svg { filter: brightness(0.62) saturate(0.95); }
 /* These two are night landscapes already. */
@@ -29,6 +31,8 @@
 .acv-scene-hero[data-character='kenshin'] { --hero: 125 20 38; --hero-edge: 170 34 50; }
 .acv-scene-hero[data-character='snake'] { --hero: 12 52 31; --hero-edge: 22 84 52; }
 .acv-scene-hero[data-character='ezio'] { --hero: 58 28 28; --hero-edge: 120 40 34; }
+/* Vale's panel keeps its fuchsia with Musgo; the team's turns teal. */
+.acv-team .acv-scene-hero[data-character='musgo'] { --hero: 13 62 66; --hero-edge: 24 104 102; }
 .acv-scene-hero::after {
   content: '';
   position: absolute;

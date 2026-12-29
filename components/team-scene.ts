@@ -1,4 +1,5 @@
 import type { Kind } from '@/components/scenes/particles'
+import { MUSGO_SCENE } from '@/components/scenes/musgo'
 import { blobs, city } from '@/components/scenes/draw'
 
 import type { CharacterId } from '@/components/team-cheer'
@@ -33,12 +34,13 @@ export const TEAM_SCENES: Record<CharacterId, { art: string; kinds: Kind[] }> = 
   ezio: {
     kinds: ['autumn', 'autumn', 'feather'],
     art: `<circle cx="420" cy="118" r="44" fill="#fff0c9"/><path d="M0 200Q130 150 280 186T560 168T900 160V300H0z" fill="#c99a83"/><path d="M0 218Q180 184 380 208T900 190V300H0z" fill="#b27f6c"/>
-      ${city(9, 238, ['#d8a57f', '#caa083', '#e0b48d'], '#8a4a35', '#a8452f')}
-      <g><path d="M548 92h34v170h-34z" fill="#efd9bd"/><path d="M544 88h42v8h-42zM548 128h34v4h-34zM548 168h34v4h-34z" fill="#a8452f"/><path d="M558 102h14v20h-14zM558 140h14v20h-14z" fill="#7a3b2c"/><path d="M544 88l21-24 21 24z" fill="#a8452f"/></g>
-      <g><path d="M622 176h132v90h-132z" fill="#efd9bd"/><path d="M618 172h140v8h-140z" fill="#c98a63"/><path d="M628 172C628 112 662 82 688 78C714 82 748 112 748 172z" fill="#b84a30"/><path d="M688 78V172M660 92Q648 124 648 172M716 92Q728 124 728 172" stroke="#f3e2c9" stroke-width="3" fill="none"/><path d="M680 60h16v20h-16z" fill="#efd9bd"/><path d="M676 62l12-16 12 16z" fill="#a8452f"/><path d="M688 46v-12M683 38h10" stroke="#7a3b2c" stroke-width="2.5"/><circle cx="650" cy="206" r="9" fill="#7a3b2c"/><circle cx="688" cy="206" r="9" fill="#7a3b2c"/><circle cx="726" cy="206" r="9" fill="#7a3b2c"/></g>
+      ${city(9, 272, ['#d8a57f', '#caa083', '#e0b48d'], '#8a4a35', '#c07a5c')}
+      <g transform="translate(120 60) scale(.8)"><path d="M548 92h34v170h-34z" fill="#efd9bd"/><path d="M544 88h42v8h-42zM548 128h34v4h-34zM548 168h34v4h-34z" fill="#a8452f"/><path d="M558 102h14v20h-14zM558 140h14v20h-14z" fill="#7a3b2c"/><path d="M544 88l21-24 21 24z" fill="#a8452f"/></g>
+      <g transform="translate(120 60) scale(.8)"><path d="M622 176h132v90h-132z" fill="#efd9bd"/><path d="M618 172h140v8h-140z" fill="#c98a63"/><path d="M628 172C628 112 662 82 688 78C714 82 748 112 748 172z" fill="#b84a30"/><path d="M688 78V172M660 92Q648 124 648 172M716 92Q728 124 728 172" stroke="#f3e2c9" stroke-width="3" fill="none"/><path d="M680 60h16v20h-16z" fill="#efd9bd"/><path d="M676 62l12-16 12 16z" fill="#a8452f"/><path d="M688 46v-12M683 38h10" stroke="#7a3b2c" stroke-width="2.5"/><circle cx="650" cy="206" r="9" fill="#7a3b2c"/><circle cx="688" cy="206" r="9" fill="#7a3b2c"/><circle cx="726" cy="206" r="9" fill="#7a3b2c"/></g>
       <path d="M0 270V250h70v-12h60v16h90v-10h80v14h110v-12h90v12h120v-8h80v10h110v-12h90V300H0z" fill="#7d3526"/>
       <path d="M0 284Q260 270 520 280T900 274V300H0z" fill="#5a2a20"/>
       <g><path d="M770 276q-6-26 18-32q16-16 36-4q22-4 26 14q14 8 6 22z" fill="#e2b04a"/><path d="M782 262l12-12M802 268l8-22M826 268l4-20M842 266l-8-12" stroke="#b98427" stroke-width="2.5"/><path d="M764 274h98v9h-98z" fill="#6b4226"/><circle cx="788" cy="287" r="10" fill="none" stroke="#4a2c18" stroke-width="4"/><circle cx="838" cy="287" r="10" fill="none" stroke="#4a2c18" stroke-width="4"/></g>
       <path d="M470 62c-12-9-26-11-40-6c12 2 20 7 28 13c-8 0-14 2-18 6c10-2 18-2 26 0l4 6 4-6c8-2 16-2 26 0c-4-4-10-6-18-6c8-6 16-11 28-13c-14-5-28-3-40 6z" fill="#5a2a20"/>`,
   },
+  musgo: MUSGO_SCENE,
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, CalendarClock, CheckCircle2, ChevronRight, ListTodo, Lock, MessageCircle, PlayCircle, Trophy, Wallet, X } from 'lucide-react'
+import { PaymentKinds } from '@/components/payment-history'
 import { TaskRow, TaskTexts, TaskWorkspace } from '@/components/team-task-card'
 import { progressShare } from '@/components/admin/task-progress'
 import { PageScene, celebrate } from '@/components/scenes/scene'
@@ -151,7 +152,7 @@ function MonthCards({ months, currentKey }: { months: MonthReport[]; currentKey:
               {month.key === currentKey ? <span className="rounded-full bg-papel px-2.5 py-0.5 font-display text-[11px] font-bold text-piedra">En curso</span>
                 : month.record ? <span className="rounded-full bg-rosa px-2.5 py-0.5 font-display text-[11px] font-bold text-white">🏆 Tu mejor mes</span> : null}
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-2 @lg:grid-cols-4">
+            <div className="mt-2 grid grid-cols-2 gap-2 @lg:grid-cols-4 @5xl:grid-cols-2">
               {figures.map((figure) => (
                 <div key={figure.label} className="rounded-2xl bg-petalo-wash/50 px-3 py-2">
                   <p className="font-display text-[11px] font-bold uppercase tracking-wider text-piedra">{figure.label}</p>
@@ -469,15 +470,8 @@ export function TeamView({ member, tasks, payments, locked = [], preview, header
 
             {monthPayments.length > 0 && (
               <section className={cardClass} aria-labelledby="payments-title">
-                <h2 id="payments-title" className="font-display text-base font-bold text-ciruela">Tus cobros de {monthName}</h2>
-                <ul className="mt-2 space-y-2 text-sm">
-                  {monthPayments.map((payment) => (
-                    <li key={payment.id} className="flex items-baseline justify-between gap-2 border-t border-line pt-2 first:border-0 first:pt-0">
-                      <span><b className="text-ink">{payment.kind === 'pago' ? 'Pago' : 'Adelanto'}</b> · {formatDate(`${payment.paid_on}T12:00:00-03:00`)}</span>
-                      <span className="font-display font-bold text-ciruela">{formatARS(payment.amount)}</span>
-                    </li>
-                  ))}
-                </ul>
+                <h2 id="payments-title" className="flex items-baseline justify-between gap-2 font-display text-base font-bold text-ciruela">Tus cobros de {monthName}<span>{formatARS(thisMonth?.paid ?? 0)}</span></h2>
+                <div className="mt-2"><PaymentKinds payments={monthPayments} /></div>
               </section>
             )}
             {/* Help: the step-by-step video and a direct line to Vale. */}

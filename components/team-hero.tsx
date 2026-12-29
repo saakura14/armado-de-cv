@@ -31,9 +31,9 @@ export function TeamHero({ greeting, summary, mood }: { greeting: string; summar
         </div>
       </div>
       <button key={`${id}-${jump}`} type="button" onClick={next} aria-label={`Otra frase de ${look.name}`} className={`row-span-2 h-32 self-end @2xl:h-44 ${jump ? 'animate-[acv-jump_0.7s]' : ''}`}>{look.figure}</button>
-      <div role="radiogroup" aria-label="Personaje" className="flex flex-wrap gap-1.5 self-end py-3">
+      <div role="radiogroup" aria-label="Personaje" className="flex flex-wrap gap-1 self-end py-3 @lg:gap-1.5">
         {CHARACTER_IDS.map((key) => (
-          <button key={key} type="button" role="radio" aria-checked={id === key} onClick={() => { pick(key); setLine(0) }} className={`inline-flex min-h-8 items-center whitespace-nowrap rounded-xl px-2.5 font-display text-xs font-bold transition-colors @2xl:px-3 ${id === key ? look.chip : 'bg-black/35 hover:bg-black/50'}`}>{CHARACTERS[key].name}</button>
+          <button key={key} type="button" role="radio" aria-checked={id === key} onClick={() => { pick(key); setLine(0) }} className={`inline-flex min-h-8 items-center whitespace-nowrap rounded-xl px-2 font-display text-[11px] font-bold transition-colors @lg:px-3 @lg:text-xs ${id === key ? look.chip : 'bg-black/35 hover:bg-black/50'}`}>{CHARACTERS[key].name}</button>
         ))}
       </div>
     </section>
