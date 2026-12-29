@@ -196,10 +196,11 @@ export default function AdminPage() {
 
   // The sale came from a customer's data: join them, so the answers are on the new order.
   async function saleSaved(numbers: number[]) {
-    if (saleForm && numbers.length) {
+    if (saleForm?.token && numbers.length) {
       const error = await attachForm(saleForm.token, numbers[0])
       if (error) window.alert(`La venta se guardó (#${numbers[0]}), pero los datos no se pudieron unir: ${error} Unilos desde Pedidos.`)
-      setSaleForm(null)
+      // Joined once; the phone stays as it is, so the dialog doesn't read the note again.
+      setSaleForm((form) => form && { ...form, token: '' })
     }
     setRefresh((value) => value + 1)
   }

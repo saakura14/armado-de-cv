@@ -194,7 +194,8 @@ Plazo: 4 días hábiles desde el pago (Express 1). Después de las 17 hs o en fi
 Desde el 03/10/2026, los CV en Canva los arma un integrante del equipo a partir de los textos de Vale. **El equipo nunca ve precios ni datos de contacto de los clientes**: solo nombre, pack y textos.
 
 **Flujo:**
-1. Vale manda "Pedir los datos" (WhatsApp con el link `armadodecv.com/datos/<token>`). Cuando el cliente lo envía, el pedido aparece en Hoy como **Datos recibidos** y las respuestas y el CV vienen cargados en "Textos con Claude". Con eso (o el material que le mandaron por WhatsApp) salen los textos con el Master Prompt.
+0. **Link fijo** `armadodecv.com/datos` (el mismo para todos, reemplaza al formulario de Google): el cliente elige su pack, completa los datos, sube el CV y, si quiere, el comprobante. No hace falta cargar el pedido antes. Llega a **Pedidos → Datos recibidos sin pedido**, con aviso al celular; ahí Vale toca **Unir a un pedido** (sugiere el que coincide por teléfono o nombre) o **Crear la venta** (abre "Venta por WhatsApp" con nombre, pack y teléfono, y al guardar une los datos solo). El tacho lo saca de la lista sin borrarlo. Unido, sigue igual que el formulario del pedido.
+1. O, con el pedido ya cargado, Vale manda "Pedir los datos" (WhatsApp con el link `armadodecv.com/datos/<token>`). Cuando el cliente lo envía, el pedido aparece en Hoy como **Datos recibidos** y las respuestas y el CV vienen cargados en "Textos con Claude". Con eso (o el material que le mandaron por WhatsApp) salen los textos con el Master Prompt.
 2. En Pedidos → ficha → bloque Equipo, **Vale elige en cada pack** quién lo arma (desde el 18/11 Claude ya no arma en Canva por su cuenta): **Asignar** (elige al integrante, con el CV moderno, el CV ATS y la carta si el pack la incluye, notas y fecha) o **Armarlo yo** (Claude lo arma en Canva con la plantilla de mujer o de hombre). Si el pack lleva el extra de **idiomas**, viaja también el mismo CV traducido (moderno y ATS, nunca la carta); sin esa versión no deja asignar.
 3. El pedido pago pasa solo a **En proceso** (trigger de la base) y al integrante le llega un **aviso push** "Nuevo CV asignado".
 4. El integrante abre el CV en su app, lo arma en Canva copiando los textos y toca **Terminé este CV** (con el link de Canva). A Vale le llega el aviso y el pedido aparece como "CV del equipo listo".
@@ -237,6 +238,7 @@ Desde el 03/10/2026, los CV en Canva los arma un integrante del equipo a partir 
 | Nuevo CV asignado | Integrante | Cada pack asignado (vibra y queda fijo hasta tocarlo) |
 | CV terminado | Vale | Cuando el equipo toca "Terminé este CV" |
 | Datos recibidos | Vale | Cuando el cliente envía su formulario de datos (una vez por pedido; los cambios posteriores se ven en Hoy) |
+| Datos nuevos | Vale | Cuando alguien envía el formulario del link fijo, sin pedido todavía (una vez por formulario) |
 | Mensaje nuevo | Vale o integrante | Cada mensaje del chat |
 | **Resumen del día** | Vale y cada integrante | Lunes a sábado 9 hs: a Vale lo que necesita atención; al equipo sus CVs pendientes. Si no hay nada, no se manda. |
 
@@ -350,7 +352,8 @@ Historial completo en `supabase/migrations/` (se aplica en orden; nunca se edita
 | `orders` · `order_items` | Pedidos con precios congelados. Columnas clave: `source` (`web` / `whatsapp`), `origin` (anuncio, instagram, recomendación, google, web, otro; la web marca anuncio o web y Vale corrige el resto), `seen_at`, `waiting_since`, `paused_days`, `payment_method`. |
 | `order_private` | Link de Canva del pedido (solo admin). |
 | `order_links` | Links de pedido con precio especial opcional. |
-| `client_forms` | Formulario de datos de cada pedido (uno por pedido, lo crea un trigger): `token` del link, `answers` (jsonb), `files` y `photo` (bucket `cv-sources`, carpeta `forms/<token>/`), `submitted_at` y `seen_at` (Vale lo abrió). Solo admin; el cliente entra por las funciones con el token. |
+| `client_forms` | Formulario de datos de cada pedido (uno por pedido, lo crea un trigger): `token` del link, `answers` (jsonb), `files` y `photo` (bucket `cv-sources`, carpeta `forms/<token>/`), `submitted_at` y `seen_at` (Vale lo abrió). `receipt`: comprobante subido por el link fijo. Solo admin; el cliente entra por las funciones con el token. |
+| `open_forms` | Formularios del link fijo (`armadodecv.com/datos`), sin pedido hasta que Vale los une: `token`, `pack`, respuestas, archivos, `receipt`, `order_id` (al unirlo), `archived_at` (sacado de la lista) y `notified_at`. Los abiertos y nunca usados se borran a los 2 días. Solo admin. |
 | `ebook_access` · `course_access` · `sessions` | Accesos y sesiones 1 a 1. |
 | `payment_settings` · `card_payments` | Datos de transferencia, tarjeta (apagada) y pagos de Ualá. |
 | `faqs` · `testimonials` | Sakura y testimonios. |
@@ -380,6 +383,8 @@ Historial completo en `supabase/migrations/` (se aplica en orden; nunca se edita
 | `get_order_link` · `claim_order_link` | Todos / Cliente | Links de pedido. |
 | `client_form_get(token)` · `client_form_save(token, answers, files, photo, submit)` · `client_form_open(token)` | Todos (con el token) | Formulario de datos: leerlo, guardarlo (a medias o enviado) y si sigue abierto. Los archivos solo pueden ir a `forms/<token>/` y únicamente con el formulario abierto (política de subida en `cv-sources`). |
 | `client_form_token(order)` | Cliente (dueño del pedido) | El link del formulario en Mi cuenta. |
+| `client_form_start(pack)` | Público | Empieza un formulario del link fijo y devuelve su token (tope de 60 por hora). Abierto 30 días para enviarlo y 7 más para cambiarlo. |
+| `admin_attach_form(token, número)` | Admin | Pasa las respuestas y archivos de un formulario del link fijo a un pedido; completa el teléfono si faltaba. |
 | `admin_update_session` · `admin_review_instant_payment` | Admin | Sesiones y pagos al instante. |
 | `my_team_member_id` · `team_link_account` | Equipo | Vincula la cuenta de Google con su ficha del equipo. |
 | `team_set_task_status` | Equipo / Admin | Empezar, haciendo, terminado (guarda inicio y fin). |
@@ -738,3 +743,4 @@ Revisión del 05/10/2026 con los datos propios (visitas y embudo desde el 28/09)
 | 29/12 | **Respuestas automáticas a comentarios que preguntan** (aprobado por Vale): "LINK" y "Info / Me interesa" mandan ahora el mismo mensaje corto, con los links de DOTA, KFC y todas las búsquedas, y cierran con una pregunta (1 primer trabajo, 2 tengo CV y no me llaman, 3 ya lo tengo), porque 85 de unos 111 chats desde el lunes terminaban en la respuesta automática. Antes, "Info" mandaba precios sin el link del post. Cada post nuevo con "Comentá LINK" necesita su línea en las dos (temporada 30/12, Decathlon 4/1). Los 1 y 2 se contestan a mano. |
 | 29/12 | **Historia "Empezá enero con tu CV listo"** (aprobada por Vale, publicada el 29/12 en Instagram con botón a WhatsApp): pedidos con datos hasta el 30/12 se empiezan antes de Año Nuevo. Imagen en `public/social/historias/2026-12-29-cierre`, fuente `historia-cierre-anio.html`. |
 | 29/12 | **Respuesta automática de mensajes privados al día** (aprobada por Vale): "Links de búsquedas laborales (mensajes)" tenía una lista vieja y saltaba también con "LinkedIn", porque contiene "link". Ahora manda el mismo mensaje que los comentarios (DOTA, KFC, todas y la pregunta 1, 2 o 3) más "¿Preguntabas por LinkedIn? Decime y te cuento". El 30/12 a las 18 la tarea programada `link-temporada-30-12` suma el link de temporada en las tres respuestas. |
+| 29/12 | **Formulario de datos con link fijo** (`armadodecv.com/datos`): el mismo link para todos, sin cargar el pedido antes, para dejar de copiar y pegar desde el formulario de Google. Lo que llega aparece en Pedidos y se une a un pedido o se convierte en venta. Tabla `open_forms`; migración `20261229170000`. |

@@ -40,12 +40,13 @@ export function WhatsappSaleDialog({ initialText = '', initialPhone = '', onClos
       key: index,
       total: '',
       totalEdited: false,
-      phone: index === 0 ? initialPhone : '',
+      // Only for the note it came with, not for "Cargar otra".
+      phone: index === 0 && text === initialText ? initialPhone : '',
       // Never assumed: an old sale can still be in progress (corrections, customer delays).
       delivered: false,
       origin: '',
     })))
-  }, [text, products, extras, initialPhone])
+  }, [text, products, extras, initialText, initialPhone])
 
   function update(key: number, patch: Partial<Row>) {
     setRows((current) => current.map((row) => (row.key === key ? { ...row, ...patch } : row)))
