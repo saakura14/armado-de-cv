@@ -7,11 +7,10 @@ import { formatARS } from '@/lib/catalog'
 import { clientFormUrl, oneForm, takesForm } from '@/lib/client-form'
 import { deliveryDeadline, formatDue } from '@/lib/dashboard'
 import { useHideMoney } from '@/lib/hide-money'
-import { teamState } from '@/lib/order-stages'
-import { STEPS, hasSteps, orderHistory, stepsDone } from '@/lib/order-steps'
+import { cvWithLinkedIn, missesLinkedIn, teamState } from '@/lib/order-stages'
+import { hasSteps, orderHistory, stepsDone, stepsOf } from '@/lib/order-steps'
 import { STATUS, formatDate, pendingSessions, type Order, type OrderStatus } from '@/lib/orders'
 import { errorMessage, supabase } from '@/lib/supabase'
-import { TEAM_PACKS } from '@/lib/team'
 import type { SaleItem } from '@/lib/whatsapp-sale'
 import { TeamRow, type DraftState, type OrderTask } from './assign-task'
 import type { BuildState } from './build-cv'
@@ -19,7 +18,7 @@ import { openBusinessWhatsapp, waLink } from './business-whatsapp'
 import { celebrate } from '@/components/scenes/scene'
 import { ClientFormRow } from './client-form-row'
 import { DeadlineChip } from './dashboard-admin'
-import { LINKEDIN_PACKS, LinkedInRow, type LinkedInState } from './linkedin-draft'
+import { LinkedInRow, type LinkedInState } from './linkedin-draft'
 import { SaleItemsEditor, useSaleCatalog } from './sale-items'
 import { Button, inputClass, useFlash } from './ui'
 
@@ -174,7 +173,7 @@ function OrderSteps({ order }: { order: AdminOrder }) {
   const done = stepsDone(order)
   return (
     <ol aria-label="Avance del pedido" className="mt-3 flex">
-      {STEPS.map((step, index) => (
+      {stepsOf(order).map((step, index) => (
         <li key={step} aria-current={index === done ? 'step' : undefined} className="relative flex-1 text-center">
           {index > 0 && <span aria-hidden className={`absolute right-1/2 top-3 h-0.5 w-full ${index <= done ? 'bg-rosa' : 'bg-line'}`} />}
           <span className={`relative mx-auto flex h-6 w-6 items-center justify-center rounded-full font-display text-xs font-bold ${index < done ? 'acv-grad' : index === done ? 'border-2 border-rosa bg-white text-rosa-deep' : 'bg-arena text-piedra'}`}>{index < done ? '✓' : index + 1}</span>
@@ -235,8 +234,9 @@ export function OrderDetail({ order, buyer, roomy = false, onChanged }: { order:
     const { error } = await supabase.rpc('admin_set_linkedin_pending', { p_order: order.id, p_pending: pending })
     setBusy('')
     if (error) { flash.show('error', errorMessage(error)); return }
-    flash.show('ok', pending ? 'CV entregado: el plazo dejó de correr. El pedido queda a mano hasta que hagas el LinkedIn.' : 'LinkedIn entregado: pedido completo.')
-    celebrate(pending ? `¡${firstName} ya tiene su CV! 🎉` : `¡El pedido de ${firstName} está completo! 🎉`)
+    flash.show('ok', pending ? 'Quedó en "Falta LinkedIn", sin plazo, hasta que lo entregues.' : 'LinkedIn entregado: pedido completo.')
+    // Marked as complete by mistake: bringing it back is no party.
+    if (!pending || order.status !== 'delivered') celebrate(pending ? `¡${firstName} ya tiene su CV! 🎉` : `¡El pedido de ${firstName} está completo! 🎉`)
     onChanged()
   }
 
@@ -275,6 +275,7 @@ export function OrderDetail({ order, buyer, roomy = false, onChanged }: { order:
   const team = order.status === 'paid' || order.status === 'in_progress' ? teamState(order) : 'none'
   const status = team === 'working' ? { label: 'En proceso por el equipo', tone: 'bg-rosa text-white' }
     : team === 'done' ? { label: 'Listo del equipo', tone: 'bg-whatsapp/15 text-whatsapp' }
+    : missesLinkedIn(order) ? { label: 'Falta LinkedIn', tone: 'bg-arena text-ciruela' }
     : STATUS[order.status]
   const name = order.customer_name || buyer?.full_name || buyer?.email || 'Cliente'
   const phone = order.customer_phone || buyer?.phone || null
@@ -288,8 +289,7 @@ export function OrderDetail({ order, buyer, roomy = false, onChanged }: { order:
   const service = order.order_items.some((item) => item.products?.delivery === 'service')
   // A 1:1 session: its own product, or the Meet feedback of the vocational test.
   const session = order.order_items.some((item) => item.products?.delivery === 'session' || item.extras.some((extra) => extra.group_id === 'devolucion'))
-  // CV and LinkedIn in the same order (Premium, or a pack plus the LinkedIn profile): the CV can go first.
-  const withLinkedIn = order.order_items.some((item) => LINKEDIN_PACKS.includes(item.product_id)) && order.order_items.some((item) => TEAM_PACKS.includes(item.product_id))
+  const withLinkedIn = cvWithLinkedIn(order)
   const deadline = service && (order.status === 'paid' || order.status === 'in_progress') ? deliveryDeadline(order) : null
   const nextSession = pendingSessions(order)[0]
   // The customer's data form: its link goes in "Pedir los datos" until they send it.
@@ -306,6 +306,9 @@ export function OrderDetail({ order, buyer, roomy = false, onChanged }: { order:
         : null
       : session && (order.status === 'paid' || order.status === 'in_progress')
         ? { label: 'Coordinar la sesión', text: `¡Hola ${firstName}! Ya confirmé tu pago del pedido #${order.number} 🙌 ¿Qué días y horarios te quedan cómodos para la sesión por Google Meet?` }
+      // CV + LinkedIn: once the CV is delivered, the profile comes next.
+      : missesLinkedIn(order)
+        ? { label: 'Coordinar el LinkedIn', text: `¡Hola ${firstName}! Ya tenés tu CV 🙌 Ahora sigo con tu perfil de LinkedIn: ¿me pasás el link? Si todavía no tenés, avisame y lo armamos desde cero.` }
       // CV + session: once the CV is delivered, the session comes next.
       // Already scheduled: a reminder with the day; done (or none recorded yet): the testimonial.
       : service && session && order.status === 'delivered' && nextSession?.status === 'scheduled' && nextSession.scheduled_at
@@ -346,7 +349,7 @@ export function OrderDetail({ order, buyer, roomy = false, onChanged }: { order:
       </div>
       {hasSteps(order) && order.status !== 'cancelled' && <OrderSteps order={order} />}
       {deadline && <p className="mt-3 flex flex-wrap items-center gap-2"><DeadlineChip deadline={deadline} /><span className="text-xs text-piedra">{deadline.waiting ? `Plazo en pausa desde el ${formatDate(order.waiting_since!)}` : `Entregar el ${formatDue(deadline.due)}${deadline.express ? ' · Express' : ''}`}</span></p>}
-      {order.status === 'delivered' && order.linkedin_pending && <p className="mt-2 flex flex-wrap items-center gap-2"><span className="inline-flex items-center gap-1.5 rounded-full bg-arena px-3 py-1 font-display text-xs font-bold text-ciruela"><Link2 className="h-3.5 w-3.5" />Falta el LinkedIn</span><span className="text-xs text-piedra">CV entregado{order.delivered_at ? ` el ${formatDate(order.delivered_at)}` : ''}: el plazo ya no corre</span></p>}
+      {missesLinkedIn(order) && <p className="mt-2 flex flex-wrap items-center gap-2"><span className="inline-flex items-center gap-1.5 rounded-full bg-arena px-3 py-1 font-display text-xs font-bold text-ciruela"><Link2 className="h-3.5 w-3.5" />Falta el LinkedIn</span><span className="text-xs text-piedra">CV entregado{order.delivered_at ? ` el ${formatDate(order.delivered_at)}` : ''}: el plazo ya no corre</span></p>}
       {order.status === 'pending_payment' && <UnpaidSince createdAt={order.created_at} />}
 
       {order.payment_check === 'pending' && (
@@ -425,9 +428,9 @@ export function OrderDetail({ order, buyer, roomy = false, onChanged }: { order:
           : <Button variant="success" className={action} busy={busy === 'paid'} onClick={approveOutsideWeb}>Me llegó el pago</Button>)}
         {order.status === 'paid' && team !== 'done' && <Button className={action} busy={busy === 'in_progress'} onClick={() => setStatus('in_progress')}>Pasar a En proceso</Button>}
         {/* Finished by the team: straight to the customer, without going through En proceso. */}
-        {(order.status === 'in_progress' || (order.status === 'paid' && team === 'done')) && <Button className={action} busy={busy === 'delivered'} onClick={() => setStatus('delivered')}>{service && session ? 'Marcar CV entregado' : 'Marcar entregado'}</Button>}
-        {(order.status === 'in_progress' || team === 'done') && withLinkedIn && <Button variant="secondary" className={action} busy={busy === 'linkedin-pending'} onClick={() => setLinkedInPending(true)}>CV entregado, falta LinkedIn</Button>}
-        {order.status === 'delivered' && order.linkedin_pending && <Button variant="success" className={action} busy={busy === 'linkedin-done'} onClick={() => setLinkedInPending(false)}>LinkedIn entregado</Button>}
+        {(order.status === 'in_progress' || team === 'done') && withLinkedIn && <Button className={action} busy={busy === 'linkedin-pending'} onClick={() => setLinkedInPending(true)}>CV entregado, falta LinkedIn</Button>}
+        {(order.status === 'in_progress' || (order.status === 'paid' && team === 'done')) && <Button variant={withLinkedIn ? 'secondary' : undefined} className={action} busy={busy === 'delivered'} onClick={() => setStatus('delivered')}>{withLinkedIn ? 'CV y LinkedIn entregados' : service && session ? 'Marcar CV entregado' : 'Marcar entregado'}</Button>}
+        {missesLinkedIn(order) && <Button variant="success" className={action} busy={busy === 'linkedin-done'} onClick={() => setLinkedInPending(false)}>LinkedIn entregado</Button>}
         {order.status === 'cancelled' && <Button variant="secondary" className={action} busy={busy === 'pending_payment'} onClick={() => setStatus('pending_payment')}>Reabrir</Button>}
         {(templateLink ?? whatsapp) && (
           <a href={(templateLink ?? whatsapp)!} onClick={(event) => { openBusinessWhatsapp(event, (templateLink ?? whatsapp)!); if (template?.review) markReviewAsked() }} target="_blank" rel="noreferrer" title={template?.text ?? 'Se abre en WhatsApp Business (11 5106-0953)'} className={`${action} inline-flex items-center justify-center gap-2 rounded-xl border border-whatsapp/40 px-3 py-2 font-display text-[13px] font-bold text-whatsapp hover:bg-whatsapp hover:text-white`}>
@@ -463,6 +466,7 @@ export function OrderDetail({ order, buyer, roomy = false, onChanged }: { order:
             {deadline && (order.waiting_since
               ? <Button variant="secondary" busy={busy === 'waiting'} onClick={() => setWaiting(false)}><Hourglass className="h-4 w-4" />El cliente ya respondió</Button>
               : <Button variant="secondary" busy={busy === 'waiting'} onClick={() => setWaiting(true)}><Hourglass className="h-4 w-4" />Esperando al cliente</Button>)}
+            {order.status === 'delivered' && withLinkedIn && !order.linkedin_pending && <Button variant="secondary" busy={busy === 'linkedin-pending'} onClick={() => setLinkedInPending(true)}>Falta el LinkedIn</Button>}
             {order.status === 'delivered' && <Button variant="secondary" busy={busy === 'in_progress'} onClick={() => setStatus('in_progress')}>Volver a En proceso</Button>}
             {template && whatsapp && <a href={whatsapp} onClick={(event) => openBusinessWhatsapp(event, whatsapp)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-line bg-white px-4 py-2 font-display text-[13px] font-bold text-ciruela"><WhatsAppIcon className="h-4 w-4" />Escribir sin mensaje</a>}
             {/* Fallback when the device opens the personal WhatsApp: copy and paste it in WhatsApp Business. */}

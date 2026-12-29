@@ -1,10 +1,12 @@
 import { oneForm } from './client-form'
 import type { Order } from './orders'
-import { teamState } from './order-stages'
+import { cvWithLinkedIn, missesLinkedIn, teamState } from './order-stages'
 import { LINKEDIN_PACKS, TEAM_PACKS, formatMinutes, workMinutes } from './team'
 
 /** The way of a CV order, from the payment to the customer's hands. */
-export const STEPS = ['Pago', 'Datos', 'Textos', 'Armado', 'Entrega'] as const
+const STEPS = ['Pago', 'Datos', 'Textos', 'Armado', 'Entrega']
+/** With LinkedIn in the order there is one more step after the CV. */
+export const stepsOf = (order: Order) => (cvWithLinkedIn(order) ? [...STEPS, 'LinkedIn'] : STEPS)
 
 type Member = { name: string }
 /** What the admin selects next to each order to know where it is. */
@@ -25,7 +27,7 @@ export const hasSteps = (order: Order) => order.order_items.some((item) => TEAM_
 
 /** How many of the steps are done (the next one is the one in course). */
 export function stepsDone(order: Followed) {
-  if (order.status === 'delivered') return STEPS.length
+  if (order.status === 'delivered') return missesLinkedIn(order) ? STEPS.length : stepsOf(order).length
   if (order.status !== 'paid' && order.status !== 'in_progress') return 0
   const tasks = order.team_tasks ?? [], builds = order.cv_builds ?? []
   const drafts = [...(order.cv_drafts ?? []), ...(order.linkedin_drafts ?? [])]
@@ -36,7 +38,7 @@ export function stepsDone(order: Followed) {
 }
 
 /** From 0 to 100, for the ring with the initials. */
-export const stepShare = (order: Followed) => (hasSteps(order) ? (stepsDone(order) / STEPS.length) * 100 : order.status === 'delivered' ? 100 : order.paid_at ? 50 : 0)
+export const stepShare = (order: Followed) => (hasSteps(order) ? (stepsDone(order) / stepsOf(order).length) * 100 : order.status === 'delivered' ? 100 : order.paid_at ? 50 : 0)
 
 /** What happened with the order, in the order it happened. */
 export function orderHistory(order: Followed): { label: string; at: string }[] {
@@ -55,7 +57,7 @@ export function orderHistory(order: Followed): { label: string; at: string }[] {
       ]
     }),
     { label: 'Esperando al cliente', at: order.waiting_since },
-    { label: 'Entregado', at: order.status === 'delivered' ? order.delivered_at : null },
+    { label: missesLinkedIn(order) ? 'CV entregado (falta el LinkedIn)' : 'Entregado', at: order.status === 'delivered' ? order.delivered_at : null },
     { label: 'Le pediste su opinión', at: order.review_asked_at },
   ]
   return steps.filter((step): step is { label: string; at: string } => Boolean(step.at))

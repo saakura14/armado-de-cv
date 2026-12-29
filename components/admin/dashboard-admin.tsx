@@ -98,7 +98,7 @@ export function DashboardAdmin({ firstName, onOpen, onNewSale }: { firstName: st
   const load = useCallback(async () => {
     setLoading(true)
     const [open, paid, traffic, sessions, steps, created, delivered, unpaid, fresh, forms, reports, reviews] = await Promise.all([
-      supabase.from('orders').select(`${ORDER_SELECT}, team_tasks(order_item_id, status, started_at, finished_at, team_members(name)), cv_drafts(order_item_id, status), cv_builds(order_item_id, status), client_forms(token, submitted_at, seen_at, updated_at)`).or('status.in.(payment_review,paid,in_progress),payment_check.eq.pending').order('created_at'),
+      supabase.from('orders').select(`${ORDER_SELECT}, team_tasks(order_item_id, status, started_at, finished_at, team_members(name)), cv_drafts(order_item_id, status), cv_builds(order_item_id, status), client_forms(token, submitted_at, seen_at, updated_at)`).or('status.in.(payment_review,paid,in_progress),payment_check.eq.pending,and(status.eq.delivered,linkedin_pending.is.true)').order('created_at'),
       supabase.from('orders').select(SALE_SELECT).not('paid_at', 'is', null).neq('status', 'cancelled').lt('number', 90000),
       supabase.from('site_visits').select('day, path, visits, views').order('day'),
       countSessionsToSchedule(),
@@ -112,8 +112,8 @@ export function DashboardAdmin({ firstName, onOpen, onNewSale }: { firstName: st
       // Data sent by the fixed link, still without an order.
       supabase.from('open_forms').select('token, pack, answers, receipt').is('order_id', null).is('archived_at', null).not('submitted_at', 'is', null).order('submitted_at'),
       supabase.from('team_messages').select('id, report, team_members(name), team_tasks(client_name)').not('report', 'is', null).is('fixed_at', null).order('created_at'),
-      // Delivered between 3 and 21 days ago: they already used it, and they still remember.
-      supabase.from('orders').select('number, customer_name').eq('status', 'delivered').is('review_asked_at', null).lt('number', 90000).not('customer_phone', 'is', null)
+      // Delivered between 3 and 21 days ago (LinkedIn included): they already used it, and they still remember.
+      supabase.from('orders').select('number, customer_name').eq('status', 'delivered').eq('linkedin_pending', false).is('review_asked_at', null).lt('number', 90000).not('customer_phone', 'is', null)
         .gte('delivered_at', new Date(Date.now() - 21 * 864e5).toISOString()).lte('delivered_at', new Date(Date.now() - 3 * 864e5).toISOString()).order('delivered_at', { ascending: false }),
     ])
     const failed = open.error ?? paid.error ?? traffic.error

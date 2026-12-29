@@ -46,6 +46,7 @@ function orderItem(order: Followed): Omit<TodayItem, 'id' | 'target' | 'hot'> | 
       if (oneForm(order.client_forms)?.submitted_at) return { icon: 'textos', title: `Hacer los textos de ${name}`, detail: 'Ya mandó sus datos', action: 'Hacer textos' }
       return { icon: 'datos', title: `Pedirle los datos a ${name}`, detail: 'Pagó y falta su información', action: 'Pedir datos' }
     }
+    case 'linkedin': return { icon: 'seguir', title: `Hacer el LinkedIn de ${name}`, detail: 'Ya tiene su CV', action: 'Abrir' }
     default: return null
   }
 }
@@ -59,7 +60,7 @@ export function todayList({ orders, forms, reports, unpaid, sessions, reviews }:
   for (const order of orders as Followed[]) {
     const item = orderItem(order)
     if (!item) continue
-    const deadline = item.icon === 'pago' ? null : deliveryDeadline(order)
+    const deadline = item.icon === 'pago' || order.status === 'delivered' ? null : deliveryDeadline(order)
     const hot = deadline !== null && deadline.remaining <= 0
     const due = !deadline ? '' : deadline.remaining < 0 ? 'Atrasado' : deadline.remaining === 0 ? 'Vence hoy' : deadline.remaining === 1 ? nextDueText(deadline.due) : ''
     list.push({ ...item, id: order.id, hot, detail: [due, item.detail].filter(Boolean).join(' · '), target: { kind: 'order', number: order.number }, rank: item.icon === 'pago' ? 2 : urgency(deadline) })
