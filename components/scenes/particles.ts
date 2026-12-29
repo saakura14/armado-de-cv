@@ -40,7 +40,7 @@ export class ParticleField {
   }
 
   private fill() {
-    const count = Math.min(170, Math.round((this.width * this.height * this.density * (this.width >= WIDE ? 2.2 : 1)) / 100000))
+    const count = Math.min(85, Math.round((this.width * this.height * this.density * (this.width >= WIDE ? 2.2 : 1)) / 100000))
     this.particles = Array.from({ length: count }, (_, index) => this.create(index, Math.random() * this.width, Math.random() * this.height))
   }
 

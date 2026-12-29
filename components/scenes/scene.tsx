@@ -91,7 +91,7 @@ export const PageScene = memo(function PageScene({ id, art, kinds, boxed = false
     <div aria-hidden className={`pointer-events-none inset-0 -z-10 ${boxed ? 'absolute' : 'fixed'}`}>
       <div className={boxed ? 'sticky top-0 h-[calc(100dvh-4.5rem)] max-h-full' : 'absolute inset-0'}>
         <div data-character={id} className="acv-scene acv-scene-page absolute inset-0 overflow-hidden" dangerouslySetInnerHTML={{ __html: pageArt(art) }} />
-        <Particles kinds={kinds} density={4.3} onDark={dark} />
+        <Particles kinds={kinds} density={2.15} onDark={dark} />
       </div>
     </div>
   )
@@ -102,7 +102,7 @@ export const HeroScene = memo(function HeroScene({ id, art, kinds }: Scene) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
       <div data-character={id} className="acv-scene acv-scene-hero absolute inset-0" dangerouslySetInnerHTML={{ __html: heroArt(art) }} />
-      <Particles kinds={kinds} density={11} onDark />
+      <Particles kinds={kinds} density={5.5} onDark />
     </div>
   )
 })
