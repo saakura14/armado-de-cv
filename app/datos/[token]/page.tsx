@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { Camera, Check, FileText, Loader2, Receipt, Upload } from 'lucide-react'
-import { DataForm, PrivacyNote, UploadSlot, formCard } from '@/components/data-form'
+import { DataForm, PrivacyNote, TermsCheck, UploadSlot, formCard } from '@/components/data-form'
 import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import { whatsappUrl } from '@/lib/catalog'
 import { FORM_CV_ACCEPT, FORM_MAX_BYTES, LAST_FORM_KEY, formNeeds, looseNeeds, missingAnswers, takesForm, type Answers } from '@/lib/client-form'
-import { ORIGINAL, usePublishedSetup } from '@/lib/form-setup'
+import { ORIGINAL, termsText, usePublishedSetup } from '@/lib/form-setup'
 import { notifyClientForm } from '@/lib/push'
 import { errorMessage, supabase } from '@/lib/supabase'
 
@@ -22,6 +22,8 @@ type FormData = {
   photo: string | null
   receipt: string | null
   submitted_at: string | null
+  /** The conditions they accepted when they sent it. */
+  terms_text: string | null
   /** From the fixed link and still without an order. */
   loose: boolean
   open: boolean
@@ -51,6 +53,7 @@ export default function ClientFormPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [tried, setTried] = useState(false)
+  const [ticked, setTicked] = useState<boolean | null>(null)
   const draftKey = `datos-cv-${token}`
   const loaded = useRef(false)
 
@@ -80,15 +83,20 @@ export default function ClientFormPage() {
   const needs = useMemo(() => (form?.loose ? looseNeeds(form.items[0]?.product_id) : formNeeds((form?.items ?? []).map((item) => item.product_id))), [form])
   const missing = missingAnswers(answers, needs, setup ?? ORIGINAL)
 
+  const terms = termsText(setup ?? ORIGINAL)
+  // Sent before with these same conditions: they are already accepted.
+  const accepted = ticked ?? form?.terms_text === terms
+
   const save = useCallback(async (submit: boolean, next?: { files?: string[]; photo?: string | null; receipt?: string | null }) => {
     const { data, error: failure } = await supabase.rpc('client_form_save', {
       p_token: token, p_answers: answers, p_files: next?.files ?? files, p_photo: next && 'photo' in next ? next.photo ?? null : photo, p_submit: submit,
       p_receipt: next && 'receipt' in next ? next.receipt ?? null : receipt,
+      p_terms: submit ? terms : null,
     })
     if (failure) { setError(errorMessage(failure)); return false }
-    setForm((current) => (current ? { ...current, submitted_at: (data as string | null) ?? current.submitted_at } : current))
+    setForm((current) => (current ? { ...current, submitted_at: (data as string | null) ?? current.submitted_at, terms_text: submit ? terms : current.terms_text } : current))
     return true
-  }, [token, answers, files, photo, receipt])
+  }, [token, answers, files, photo, receipt, terms])
 
   async function upload(list: FileList | null, as: 'cv' | 'photo' | 'receipt') {
     const chosen = Array.from(list ?? [])
@@ -139,6 +147,7 @@ export default function ClientFormPage() {
     event.preventDefault()
     setTried(true); setError(''); setNotice('')
     if (missing.length) { setError(`Te falta completar: ${missing.map((question) => question.label.replace(/\?$/, '').replace(/^¿/, '')).join(', ')}.`); return }
+    if (!accepted) { setError('Para enviar tus datos, marcá que leíste y aceptás las condiciones.'); return }
     setBusy('send')
     const ok = await save(true)
     setBusy('')
@@ -217,6 +226,7 @@ export default function ClientFormPage() {
         />
 
         <div className={formCard}>
+          <div className="mb-4"><TermsCheck setup={setup} checked={accepted} invalid={tried && !accepted} onChange={setTicked} /></div>
           {error && <p role="alert" className="mb-4 rounded-xl bg-petalo-wash px-3 py-2 text-sm font-semibold text-rosa-deep">{error}</p>}
           {notice && <p role="status" className="mb-4 rounded-xl bg-whatsapp/10 px-3 py-2 text-sm font-semibold text-whatsapp">{notice}</p>}
           <div className="grid gap-2 sm:grid-cols-[1fr_1.4fr]">

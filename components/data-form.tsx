@@ -1,10 +1,10 @@
 'use client'
 
-import { ArrowRight, Loader2, ShieldCheck, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Check, Loader2, ShieldCheck, X, type LucideIcon } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import { whatsappUrl } from '@/lib/catalog'
 import { FORM_PACKS, formFileLabel, questionsFor, type Answers } from '@/lib/client-form'
-import { SECTIONS, type BlockId, type FormNeeds, type FormSetup, type Question, type QuestionId } from '@/lib/form-setup'
+import { SECTIONS, pointsOf, type BlockId, type FormNeeds, type FormSetup, type Question, type QuestionId } from '@/lib/form-setup'
 
 /*
  * What the customer sees on armadodecv.com/datos. The pages (app/datos) and the preview of Panel → Formulario draw it
@@ -107,7 +107,18 @@ function BlockHeading({ setup, id, small = false }: { setup: FormSetup; id: Bloc
   )
 }
 
-/** The form itself: greeting, CV they already have, questions by section, photo and receipt. */
+/** The box to accept the conditions, before sending. */
+export function TermsCheck({ setup, checked = false, invalid = false, onChange }: { setup: FormSetup; checked?: boolean; invalid?: boolean; onChange?: (checked: boolean) => void }) {
+  const { title, text } = setup.blocks.condiciones
+  return (
+    <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 text-sm leading-relaxed text-ink ${invalid ? 'border-rosa bg-petalo-wash' : 'border-line'}`}>
+      <input type="checkbox" checked={checked} onChange={(event) => onChange?.(event.target.checked)} aria-invalid={invalid} className="mt-1 h-4 w-4 shrink-0 accent-rosa" />
+      <span>Leí y acepto {pointsOf(text).length > 0 && <>las condiciones de &quot;{title}&quot; y </>}los <a href="/terminos" target="_blank" className="font-semibold text-rosa-deep underline">términos del servicio</a>.<span className="text-rosa"> *</span></span>
+    </label>
+  )
+}
+
+/** The form itself: greeting, conditions, CV they already have, questions by section, photo and receipt. */
 export function DataForm({ setup, needs, eyebrow, firstName, answers, missing = [], loose, uploads, onAnswer, onFirstJob }: {
   setup: FormSetup
   needs: FormNeeds
@@ -123,6 +134,7 @@ export function DataForm({ setup, needs, eyebrow, firstName, answers, missing = 
   onFirstJob?: (value: boolean) => void
 }) {
   const questions = questionsFor(needs, setup)
+  const conditions = pointsOf(setup.blocks.condiciones.text)
   return (
     <>
       <div data-block="bienvenida" className="rounded-[28px] bg-ciruela p-6 text-white sm:p-8">
@@ -130,6 +142,15 @@ export function DataForm({ setup, needs, eyebrow, firstName, answers, missing = 
         <p className="mt-2 font-script text-5xl leading-none text-petalo">{firstName ? `¡Hola, ${firstName}!` : '¡Hola!'}</p>
         {setup.blocks.bienvenida.text && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-white/85">{setup.blocks.bienvenida.text}</p>}
       </div>
+
+      {conditions.length > 0 && (
+        <div data-block="condiciones" className={formCard}>
+          <p className="font-display text-lg font-bold text-ciruela">{setup.blocks.condiciones.title}</p>
+          <ul className="mt-3 space-y-2">
+            {conditions.map((point, index) => <li key={index} className="flex gap-2.5 text-sm leading-relaxed text-ink"><Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-rosa" /><span>{point}</span></li>)}
+          </ul>
+        </div>
+      )}
 
       {/* The base CV first: with it, many answers can be short. */}
       {needs.cv && <div data-block="cv" className={formCard}><BlockHeading setup={setup} id="cv" />{uploads.cv}</div>}

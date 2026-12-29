@@ -27,7 +27,7 @@ export type Question = {
   hidden?: boolean
 }
 
-export type BlockId = 'inicio' | 'bienvenida' | 'cv' | SectionId | 'foto' | 'comprobante'
+export type BlockId = 'inicio' | 'bienvenida' | 'condiciones' | 'cv' | SectionId | 'foto' | 'comprobante'
 export type Block = { title: string; text: string }
 
 export type FormSetup = {
@@ -46,6 +46,18 @@ export const ORIGINAL: FormSetup = {
   blocks: {
     inicio: { title: 'Tus datos para el CV', text: 'Completá tus datos y subí tu CV actual, si tenés. Te lleva unos 10 minutos y con eso ya puedo empezar.' },
     bienvenida: { title: '¡Hola!', text: 'Estos son los datos que necesito para armar tu pedido. Te lleva unos 10 minutos: contame con detalle, que después yo elijo qué va y cómo se escribe. Lo que escribas queda guardado en este celu, y podés tocar "Guardar y seguir después" para terminarlo en otro momento.' },
+    // One point per line. What was on screen is kept with each acceptance (termsText).
+    condiciones: {
+      title: 'Antes de empezar',
+      text: [
+        'El trabajo empieza con el pago total y todos tus datos completos.',
+        'La demora es de 3 a 4 días hábiles. Si contratás después de las 17 hs, empiezo el día hábil siguiente por la tarde.',
+        'Atiendo de lunes a viernes de 8 a 18 hs. Cuanto antes me respondas, antes lo tenés.',
+        'Es 1 pack por persona y por rubro.',
+        'Te paso el boceto para que lo revisemos juntos. Desde la entrega tenés 24 hs para pedir cambios sin costo; después, cada cambio sale $5.000.',
+        '¿Lo necesitás dentro de las 24 hs hábiles? Tiene un extra de $15.000 y se avisa antes de empezar.',
+      ].join('\n'),
+    },
     cv: { title: '¿Tenés un CV actual?', text: 'Subilo para que lo evalúe: PDF, Word o fotos. Si no tenés, no pasa nada, completá las preguntas de abajo.' },
     contacto: { title: 'Tus datos de contacto', text: 'Van en el encabezado del CV.' },
     perfil: { title: 'Qué buscás', text: 'Con esto armo tu perfil y elijo las palabras clave para los filtros ATS.' },
@@ -113,6 +125,16 @@ export function readSetup(saved: Partial<FormSetup> | null | undefined): FormSet
     packs: Object.fromEntries(Object.entries(ORIGINAL.packs).map(([id, text]) => [id, saved?.packs?.[id] ?? text])),
     questions: SECTIONS.flatMap((section) => questions.map((question) => tidy(question, originals.get(question.id))).filter((question) => question.section === section)),
   }
+}
+
+/** The points of a text, one per line. */
+export const pointsOf = (text: string) => text.split('\n').map((line) => line.replace(/^\s*[-•·*]\s*/, '').trim()).filter(Boolean)
+
+/** What they accept when they tick the box, as it was on their screen. */
+export function termsText(setup: FormSetup) {
+  const { title, text } = setup.blocks.condiciones
+  const points = pointsOf(text)
+  return [...(points.length ? [title, ...points.map((point) => `- ${point}`)] : []), 'Términos y condiciones de armadodecv.com/terminos'].join('\n')
 }
 
 export const sameSetup = (a: FormSetup, b: FormSetup) => JSON.stringify(readSetup(a)) === JSON.stringify(readSetup(b))
