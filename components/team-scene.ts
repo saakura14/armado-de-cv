@@ -1,5 +1,4 @@
 import type { Kind } from '@/components/scenes/particles'
-import { MUSGO_SCENE } from '@/components/scenes/musgo'
 import { blobs, city } from '@/components/scenes/draw'
 
 import type { CharacterId } from '@/components/team-cheer'
@@ -42,5 +41,4 @@ export const TEAM_SCENES: Record<CharacterId, { art: string; kinds: Kind[] }> = 
       <g><path d="M770 276q-6-26 18-32q16-16 36-4q22-4 26 14q14 8 6 22z" fill="#e2b04a"/><path d="M782 262l12-12M802 268l8-22M826 268l4-20M842 266l-8-12" stroke="#b98427" stroke-width="2.5"/><path d="M764 274h98v9h-98z" fill="#6b4226"/><circle cx="788" cy="287" r="10" fill="none" stroke="#4a2c18" stroke-width="4"/><circle cx="838" cy="287" r="10" fill="none" stroke="#4a2c18" stroke-width="4"/></g>
       <path d="M470 62c-12-9-26-11-40-6c12 2 20 7 28 13c-8 0-14 2-18 6c10-2 18-2 26 0l4 6 4-6c8-2 16-2 26 0c-4-4-10-6-18-6c8-6 16-11 28-13c-14-5-28-3-40 6z" fill="#5a2a20"/>`,
   },
-  musgo: MUSGO_SCENE,
 }
