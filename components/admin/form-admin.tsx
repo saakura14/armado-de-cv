@@ -122,7 +122,7 @@ export function FormAdmin() {
 
       <Segmented label="Qué mostrar" options={[{ id: 'editar', label: 'Editar' }, { id: 'ver', label: 'Vista previa' }]} value={view} onChange={setView} className="!flex lg:!hidden" />
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start lg:gap-4">
+      <div className="lg:grid lg:grid-cols-[minmax(320px,0.58fr)_minmax(0,1fr)] lg:items-start lg:gap-4">
         <div className={`space-y-2 ${view === 'editar' ? '' : 'hidden lg:block'}`}>
           {PARTS.map(({ id, label }) => {
             const opened = part === id
@@ -139,7 +139,7 @@ export function FormAdmin() {
                   <div className="space-y-4 border-t border-line p-4">
                     {id === 'inicio' && <>
                       {blockFields('inicio')}
-                      <div className="grid gap-2.5 sm:grid-cols-2">
+                      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
                         {FORM_PACKS.map((pack) => <Field key={pack.id} label={pack.name}><input value={draft.packs[pack.id]} onChange={(event) => { setFocus('inicio'); change({ ...draft, packs: { ...draft.packs, [pack.id]: event.target.value } }) }} maxLength={120} className={inputClass} /></Field>)}
                       </div>
                     </>}
@@ -246,9 +246,11 @@ function Questions({ section, setup, published, onFocus, onChange }: { section: 
   )
 }
 
-/** The page as a customer sees it, with the draft; it goes to what is being edited. */
+type Screen = 'compu' | 'celu'
+/** The page as a customer sees it, at its real size and with the draft; it goes to what is being edited. */
 function Preview({ setup, focus, className }: { setup: FormSetup; focus: string; className: string }) {
   const [pack, setPack] = useState('cv-simple')
+  const [screen, setScreen] = useState<Screen>('compu')
   const box = useRef<HTMLDivElement>(null)
   const start = focus === 'inicio'
   const name = FORM_PACKS.find((item) => item.id === pack)!.name
@@ -256,17 +258,20 @@ function Preview({ setup, focus, className }: { setup: FormSetup; focus: string;
   useEffect(() => {
     const target = box.current?.querySelector<HTMLElement>(`[data-block="${focus}"]`)
     if (box.current && target) box.current.scrollTo({ top: target.getBoundingClientRect().top - box.current.getBoundingClientRect().top + box.current.scrollTop - 12, behavior: 'smooth' })
-  }, [focus, pack])
+  }, [focus, pack, screen])
 
   return (
     <aside aria-label="Vista previa" className={`lg:sticky lg:top-4 ${className}`}>
-      <label className="mb-2 flex items-center gap-2 text-xs font-semibold text-piedra">Así lo ve quien eligió
+      <div className="mb-2 flex items-center gap-2">
+      <label className="flex min-w-0 flex-1 items-center gap-2 text-xs font-semibold text-piedra">Así lo ve quien eligió
         <select value={pack} onChange={(event) => setPack(event.target.value)} className="h-8 min-w-0 flex-1 rounded-xl border border-line bg-white px-2 font-display text-xs font-bold text-ink outline-none focus:border-rosa">
           {FORM_PACKS.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
       </label>
-      <div ref={box} className="acv-site h-[calc(100dvh-11rem)] overflow-y-auto overscroll-contain rounded-[28px] border-4 border-[#33202a] bg-blanco lg:h-[calc(100dvh-5rem)]">
-        <div inert className="space-y-4 bg-arena/40 p-3">
+      <Segmented label="Tamaño" options={[{ id: 'compu', label: 'Compu' }, { id: 'celu', label: 'Celu' }]} value={screen} onChange={setScreen} className="!hidden lg:!inline-flex" />
+      </div>
+      <div ref={box} className={`acv-site acv-thin-bar h-[calc(100dvh-11rem)] overflow-y-auto overscroll-contain rounded-[28px] border-4 border-[#33202a] bg-blanco lg:h-[calc(100dvh-5rem)] ${screen === 'celu' ? 'lg:mx-auto lg:max-w-[400px]' : ''}`}>
+        <div inert className={`min-h-full bg-arena/40 p-3 ${screen === 'celu' ? '' : 'lg:px-6 lg:py-8'}`}><div className="mx-auto max-w-2xl space-y-4">
           {start ? <PackPicker setup={setup} /> : <>
             <DataForm setup={setup} needs={looseNeeds(pack === 'no-se' ? null : pack)} eyebrow={pack === 'no-se' ? 'Tus datos' : `Tus datos · ${name}`} firstName="" answers={{}} loose
               uploads={{
@@ -276,7 +281,7 @@ function Preview({ setup, focus, className }: { setup: FormSetup; focus: string;
               }} />
             <div className={formCard}><TermsCheck setup={setup} /></div>
           </>}
-        </div>
+        </div></div>
       </div>
     </aside>
   )

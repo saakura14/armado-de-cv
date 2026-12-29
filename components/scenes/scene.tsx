@@ -68,8 +68,8 @@ function Particles({ kinds, density, onDark }: { kinds: Kind[]; density: number;
       return x >= 0 && y >= 0 && x <= box.width && y <= box.height ? { x, y } : null
     }
     const onMove = (event: PointerEvent) => { const point = place(event); if (point) field.wind(point.x, point.y, event.movementX, event.movementY) }
-    const onTap = (event: PointerEvent) => { const point = place(event); if (point) field.burst(point.x, point.y, 8) }
-    const onCelebrate = () => field.party(18)
+    const onTap = (event: PointerEvent) => { const point = place(event); if (point) field.burst(point.x, point.y, 3) }
+    const onCelebrate = () => field.party(9)
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerdown', onTap, { passive: true })
     window.addEventListener('acv-celebrate', onCelebrate)
