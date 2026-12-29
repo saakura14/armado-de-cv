@@ -11,6 +11,8 @@ export type ClientForm = {
   answers: Answers
   files: string[]
   photo: string | null
+  /** The payment receipt, when they came from the fixed link (armadodecv.com/datos). */
+  receipt?: string | null
   submitted_at: string | null
   seen_at?: string | null
   updated_at?: string | null
@@ -28,6 +30,22 @@ export function formNeeds(productIds: string[]): FormNeeds {
     linkedin: productIds.some((id) => LINKEDIN_PACKS.includes(id)),
   }
 }
+
+/** What they can pick on the fixed link (client_form_start only takes these ids; "no-se" is a form without a pack). */
+export const FORM_PACKS = [
+  { id: 'cv-primer-empleo', name: 'Pack Primer Empleo', text: 'Tu primer CV' },
+  { id: 'cv-simple', name: 'Pack Simple', text: 'CV moderno + CV ATS' },
+  { id: 'cv-medium', name: 'Pack Medium', text: 'CV moderno + CV ATS + carta de presentación' },
+  { id: 'cv-premium', name: 'Pack Premium', text: 'CV moderno + CV ATS + carta + perfil de LinkedIn' },
+  { id: 'linkedin', name: 'Perfil de LinkedIn', text: 'Solo tu perfil de LinkedIn' },
+  { id: 'no-se', name: 'Todavía no sé', text: 'Dejame tus datos y lo vemos por mensaje' },
+]
+
+/** The form started from the fixed link on this device, to go on with it later. */
+export const LAST_FORM_KEY = 'datos-cv-empezado'
+
+/** A form of the fixed link: without a pack yet, the usual CV questions. */
+export const looseNeeds = (pack: string | null | undefined): FormNeeds => (pack ? formNeeds([pack]) : { cv: true, modern: true, letter: false, linkedin: false })
 
 /** Orders that get the form: the ones Vale writes texts for (CV packs and the LinkedIn profile). */
 export const takesForm = (productIds: string[]) => {
@@ -113,6 +131,9 @@ export const hasContent = (form: Pick<ClientForm, 'answers' | 'files' | 'photo'>
 /** Sent and not opened by Vale since (a new submission after she looked counts again). */
 export const unseenForm = (form: Pick<ClientForm, 'submitted_at' | 'seen_at'> | null | undefined) =>
   Boolean(form?.submitted_at && (!form.seen_at || form.seen_at < form.submitted_at))
+
+/** The one link for everybody, without an order (short, to paste in any chat). */
+export const FIXED_FORM_URL = 'https://armadodecv.com/datos'
 
 export const clientFormUrl = (token: string) => `${SITE_URL}/datos/${token}`
 

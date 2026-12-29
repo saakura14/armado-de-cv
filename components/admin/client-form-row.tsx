@@ -1,12 +1,46 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Camera, Check, ClipboardList, Copy, ExternalLink, FileText, Link2, X } from 'lucide-react'
-import { clientFormUrl, formFileLabel, formNeeds, formTarget, formatAnswers, oneForm, questionsFor, takesForm, unseenForm, type ClientForm } from '@/lib/client-form'
+import { Camera, Check, ClipboardList, Copy, ExternalLink, FileText, Link2, Receipt, X } from 'lucide-react'
+import { clientFormUrl, formFileLabel, formNeeds, formTarget, formatAnswers, oneForm, questionsFor, takesForm, unseenForm, type ClientForm, type FormNeeds } from '@/lib/client-form'
 import { formatDate, type Order } from '@/lib/orders'
 import { sourceLabel } from '@/lib/source-files'
 import { errorMessage, supabase } from '@/lib/supabase'
 import { Button, useBackdropClose, useFlash } from './ui'
+
+type FormContentData = Pick<ClientForm, 'answers' | 'files' | 'photo' | 'receipt'>
+
+/** The customer's files and answers, as Vale reads them (on an order's form and on the ones still without an order). */
+export function FormContent({ form, needs, onOpen }: { form: FormContentData; needs: FormNeeds; onOpen: (path: string) => void }) {
+  const answered = questionsFor(needs).filter((question) => form.answers[question.id]?.trim())
+  return (
+    <>
+      {(form.files.length > 0 || form.photo || form.receipt) && (
+        <ul className="space-y-1.5">
+          {form.files.map((path) => (
+            <li key={path}><button type="button" onClick={() => onOpen(path)} className="flex w-full items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-left text-sm hover:bg-papel"><span className="flex min-w-0 items-center gap-1.5"><FileText className="h-4 w-4 shrink-0 text-rosa" /><span className="truncate">{path.includes('/whatsapp/') ? `${sourceLabel(path)} · de WhatsApp` : formFileLabel(path)}</span></span><ExternalLink className="h-4 w-4 shrink-0 text-piedra" /></button></li>
+          ))}
+          {form.photo && <li><button type="button" onClick={() => onOpen(form.photo!)} className="flex w-full items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-left text-sm hover:bg-papel"><span className="flex min-w-0 items-center gap-1.5"><Camera className="h-4 w-4 shrink-0 text-rosa" /><span className="truncate">Foto para el CV · {formFileLabel(form.photo)}</span></span><ExternalLink className="h-4 w-4 shrink-0 text-piedra" /></button></li>}
+          {form.receipt && <li><button type="button" onClick={() => onOpen(form.receipt!)} className="flex w-full items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-left text-sm hover:bg-papel"><span className="flex min-w-0 items-center gap-1.5"><Receipt className="h-4 w-4 shrink-0 text-rosa" /><span className="truncate">Comprobante de pago · {formFileLabel(form.receipt)}</span></span><ExternalLink className="h-4 w-4 shrink-0 text-piedra" /></button></li>}
+        </ul>
+      )}
+      {form.answers.first_job && <p className="text-sm font-semibold text-ink">Busca su primer empleo.</p>}
+      {answered.map((question) => (
+        <section key={question.id}>
+          <h3 className="font-display text-xs font-bold uppercase tracking-wider text-piedra">{question.label}</h3>
+          <p className="mt-1 select-text whitespace-pre-wrap rounded-2xl border border-line bg-white px-4 py-3 text-sm leading-relaxed text-ink">{form.answers[question.id]}</p>
+        </section>
+      ))}
+      {!answered.length && !form.files.length && <p className="text-sm text-piedra">Todavía no completó nada.</p>}
+    </>
+  )
+}
+
+/** Everything they answered, as text to copy. */
+export function formText(form: FormContentData, needs: FormNeeds) {
+  const target = formTarget(form.answers)
+  return [target ? `PUESTO OBJETIVO\n${target}` : '', formatAnswers(form.answers, needs)].filter(Boolean).join('\n\n')
+}
 
 /** What the customer answered in their form (armadodecv.com/datos/…), to read it, open the files and copy it all. */
 function ClientFormDialog({ order, firstName, onClose, onSeen }: { order: Order; firstName: string; onClose: () => void; onSeen: () => void }) {
@@ -20,7 +54,7 @@ function ClientFormDialog({ order, firstName, onClose, onSeen }: { order: Order;
   seen.current = onSeen
 
   useEffect(() => {
-    supabase.from('client_forms').select('token, answers, files, photo, submitted_at, seen_at, updated_at').eq('order_id', order.id).maybeSingle().then(async ({ data }) => {
+    supabase.from('client_forms').select('token, answers, files, photo, receipt, submitted_at, seen_at, updated_at').eq('order_id', order.id).maybeSingle().then(async ({ data }) => {
       const row = data as ClientForm | null
       setForm(row)
       // Opening it is reading it: it leaves "Hoy" until the customer sends it again.
@@ -43,9 +77,7 @@ function ClientFormDialog({ order, firstName, onClose, onSeen }: { order: Order;
 
   function copyAll() {
     if (!form) return
-    const target = formTarget(form.answers)
-    const text = [target ? `PUESTO OBJETIVO\n${target}` : '', formatAnswers(form.answers, needs)].filter(Boolean).join('\n\n')
-    navigator.clipboard.writeText(text).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500) }, () => flash.show('error', 'No se pudo copiar.'))
+    navigator.clipboard.writeText(formText(form, needs)).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500) }, () => flash.show('error', 'No se pudo copiar.'))
   }
 
   const answered = form ? questionsFor(needs).filter((question) => form.answers[question.id]?.trim()) : []
@@ -62,22 +94,7 @@ function ClientFormDialog({ order, firstName, onClose, onSeen }: { order: Order;
         <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7">
           {form === undefined && <p className="text-sm text-piedra">Cargando…</p>}
           {form && <p className="rounded-2xl bg-papel px-4 py-3 text-sm text-ink">Estas respuestas y el CV que subió vienen cargados solos en <b>Textos con Claude</b> (si todavía no los pediste para este pack).</p>}
-          {form && (form.files.length > 0 || form.photo) && (
-            <ul className="space-y-1.5">
-              {form.files.map((path) => (
-                <li key={path}><button type="button" onClick={() => open(path)} className="flex w-full items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-left text-sm hover:bg-papel"><span className="flex min-w-0 items-center gap-1.5"><FileText className="h-4 w-4 shrink-0 text-rosa" /><span className="truncate">{path.includes('/whatsapp/') ? `${sourceLabel(path)} · de WhatsApp` : formFileLabel(path)}</span></span><ExternalLink className="h-4 w-4 shrink-0 text-piedra" /></button></li>
-              ))}
-              {form.photo && <li><button type="button" onClick={() => open(form.photo!)} className="flex w-full items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-left text-sm hover:bg-papel"><span className="flex min-w-0 items-center gap-1.5"><Camera className="h-4 w-4 shrink-0 text-rosa" /><span className="truncate">Foto para el CV · {formFileLabel(form.photo)}</span></span><ExternalLink className="h-4 w-4 shrink-0 text-piedra" /></button></li>}
-            </ul>
-          )}
-          {form?.answers.first_job && <p className="text-sm font-semibold text-ink">Busca su primer empleo.</p>}
-          {answered.map((question) => (
-            <section key={question.id}>
-              <h3 className="font-display text-xs font-bold uppercase tracking-wider text-piedra">{question.label}</h3>
-              <p className="mt-1 select-text whitespace-pre-wrap rounded-2xl border border-line bg-white px-4 py-3 text-sm leading-relaxed text-ink">{form!.answers[question.id]}</p>
-            </section>
-          ))}
-          {form && !answered.length && !form.files.length && <p className="text-sm text-piedra">Todavía no completó nada.</p>}
+          {form && <FormContent form={form} needs={needs} onOpen={open} />}
         </div>
         <div className="border-t border-line bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 sm:px-7 sm:pb-5">
           {flash.node && <div className="mb-2">{flash.node}</div>}
