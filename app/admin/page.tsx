@@ -10,6 +10,7 @@ import { ThemeToggle } from '@/components/theme-toggle'
 import { AdminTeamChat } from '@/components/team-chat'
 import { WhatsappSaleDialog } from '@/components/admin/whatsapp-sale-dialog'
 import { SharedFilesDialog } from '@/components/admin/shared-files'
+import { attachForm, type FormSale } from '@/components/admin/open-forms'
 import { UpdateBanner } from '@/components/admin/update-banner'
 import { MetaAlert } from '@/components/admin/meta-alert'
 import { AuthPanel } from '@/components/auth-panel'
@@ -67,6 +68,8 @@ export default function AdminPage() {
   const [incoming, setIncoming] = useState<{ number: number; name: string; total: number } | null>(null)
   // WhatsApp sale form: opened by the button, the app shortcut (?venta=1) or by sharing a WhatsApp note to the app (?text=...).
   const [sale, setSale] = useState<string | null>(null)
+  // A sale made from the data a customer sent by the fixed link: once saved, the data goes to that order.
+  const [saleForm, setSaleForm] = useState<FormSale | null>(null)
   // Files shared to the app from WhatsApp (a CV, photos, voice notes): which order they go to. The text that came with them.
   const [sharedFiles, setSharedFiles] = useState<string | null>(null)
   // Files shared before the app's service worker was ready: they didn't arrive and have to be shared again.
@@ -105,7 +108,7 @@ export default function AdminPage() {
     history.pushState({ acv: 'tab', tab: first }, '', `/admin#${first}`)
     const onPop = (event: PopStateEvent) => {
       const state = event.state as { acv?: string; tab?: string } | null
-      setMore(false); setAccount(false); setSale(null)
+      setMore(false); setAccount(false); setSale(null); setSaleForm(null)
       if (state?.acv === 'tab' && isTab(state.tab)) { setTab(state.tab); return }
       if (state?.acv === 'overlay') return
       if (standalone()) {
@@ -124,9 +127,11 @@ export default function AdminPage() {
       supabase.from('orders').select('id', { count: 'exact', head: true })
         .or('seen_at.is.null,status.eq.payment_review,payment_check.eq.pending').neq('status', 'cancelled').lt('number', 90000),
       countSessionsToSchedule(),
+      // Data sent by the fixed link that is not in an order yet (badge on Pedidos).
+      supabase.from('open_forms').select('token', { count: 'exact', head: true }).is('order_id', null).is('archived_at', null).not('submitted_at', 'is', null),
       // Team chat messages not read yet, and reported mistakes not answered yet (badge on Equipo).
       supabase.from('team_messages').select('id', { count: 'exact', head: true }).eq('sender', 'member').or('read_at.is.null,and(report.not.is.null,fixed_at.is.null)'),
-    ]).then(([orders, sessions, team]) => setCounts({ orders: orders.count ?? 0, sessions, team: team.count ?? 0 }))
+    ]).then(([orders, sessions, forms, team]) => setCounts({ orders: (orders.count ?? 0) + (forms.count ?? 0), sessions, team: team.count ?? 0 }))
   }, [])
 
   useEffect(() => { if (isAdmin) recount() }, [isAdmin, tab, refresh, recount])
@@ -144,6 +149,7 @@ export default function AdminPage() {
           navigator.vibrate?.(200)
         }
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'open_forms' }, () => { window.clearTimeout(timer); timer = window.setTimeout(recount, 800) })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'sessions' }, () => { window.clearTimeout(timer); timer = window.setTimeout(recount, 800) })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'team_messages' }, () => { window.clearTimeout(timer); timer = window.setTimeout(recount, 800) })
       .subscribe()
@@ -185,7 +191,17 @@ export default function AdminPage() {
   }
   function closeOverlay() {
     if (history.state?.acv === 'overlay') history.back()
-    else { setMore(false); setAccount(false); setSale(null) }
+    else { setMore(false); setAccount(false); setSale(null); setSaleForm(null) }
+  }
+
+  // The sale came from a customer's data: join them, so the answers are on the new order.
+  async function saleSaved(numbers: number[]) {
+    if (saleForm && numbers.length) {
+      const error = await attachForm(saleForm.token, numbers[0])
+      if (error) window.alert(`La venta se guardó (#${numbers[0]}), pero los datos no se pudieron unir: ${error} Unilos desde Pedidos.`)
+      setSaleForm(null)
+    }
+    setRefresh((value) => value + 1)
   }
 
   async function signOut() {
@@ -241,7 +257,7 @@ export default function AdminPage() {
               <DashboardAdmin firstName={profile?.full_name?.trim().split(/\s+/)[0] || 'Vale'} onOpen={openFromHome} />
             </div>
           )}
-          {tab === 'pedidos' && <OrdersAdmin key={`${ordersView?.filter}-${ordersView?.search}`} initialFilter={ordersView?.filter} initialSearch={ordersView?.search} />}
+          {tab === 'pedidos' && <OrdersAdmin key={`${ordersView?.filter}-${ordersView?.search}`} initialFilter={ordersView?.filter} initialSearch={ordersView?.search} onNewSale={(form) => openOverlay(() => { setSaleForm(form); setSale(form.text) })} />}
           {tab === 'sesiones' && <SessionsAdmin />}
           {tab === 'analisis' && <AnalysisAdmin />}
           {tab === 'ahorro' && <SavingsAdmin />}
@@ -318,7 +334,7 @@ export default function AdminPage() {
 
       {incoming && <IncomingOrder order={incoming} onOpen={() => { setIncoming(null); select('pedidos', { filter: 'activos', search: '' }) }} onClose={() => setIncoming(null)} />}
       <UpdateBanner />
-      {sale !== null && <WhatsappSaleDialog initialText={sale} onClose={closeOverlay} onSaved={() => setRefresh((value) => value + 1)} />}
+      {sale !== null && <WhatsappSaleDialog initialText={sale} initialPhone={saleForm?.phone} onClose={closeOverlay} onSaved={saleSaved} />}
       {sharedFiles !== null && isAdmin && <SharedFilesDialog text={sharedFiles} onClose={() => setSharedFiles(null)} onDone={(number) => { setSharedFiles(null); select('pedidos', { filter: 'todos', search: `#${number}` }) }} />}
       {lostShare && (
         <div role="alert" className="fixed inset-x-4 top-4 z-50 mx-auto flex max-w-md items-start gap-3 rounded-2xl bg-ciruela px-4 py-3 text-sm text-white shadow-2xl">

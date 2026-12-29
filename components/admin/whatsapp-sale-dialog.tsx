@@ -17,7 +17,7 @@ const daysAgo = (date: string) => (Date.now() - new Date(`${date}T12:00:00-03:00
 const label = 'text-xs font-semibold uppercase tracking-wider text-piedra'
 
 /** Paste one or many WhatsApp notes ("Nombre / Pack + adicionales + fecha"), check what was understood and save them as paid sales. */
-export function WhatsappSaleDialog({ initialText = '', onClose, onSaved }: { initialText?: string; onClose: () => void; onSaved: () => void }) {
+export function WhatsappSaleDialog({ initialText = '', initialPhone = '', onClose, onSaved }: { initialText?: string; /** From a customer's data form. */ initialPhone?: string; onClose: () => void; /** The order numbers just saved. */ onSaved: (numbers: number[]) => void }) {
   const { products, extras, totalOf: catalogTotal } = useSaleCatalog()
   const [text, setText] = useState(initialText)
   const [rows, setRows] = useState<Row[]>([])
@@ -40,12 +40,12 @@ export function WhatsappSaleDialog({ initialText = '', onClose, onSaved }: { ini
       key: index,
       total: '',
       totalEdited: false,
-      phone: '',
+      phone: index === 0 ? initialPhone : '',
       // Never assumed: an old sale can still be in progress (corrections, customer delays).
       delivered: false,
       origin: '',
     })))
-  }, [text, products, extras])
+  }, [text, products, extras, initialPhone])
 
   function update(key: number, patch: Partial<Row>) {
     setRows((current) => current.map((row) => (row.key === key ? { ...row, ...patch } : row)))
@@ -68,7 +68,7 @@ export function WhatsappSaleDialog({ initialText = '', onClose, onSaved }: { ini
         setError(`${row.name}: ${errorMessage(rpcError)}${numbers.length ? ` (las anteriores ya se guardaron: #${numbers.join(', #')})` : ''}`)
         setRows((current) => current.slice(numbers.length))
         setBusy(false)
-        if (numbers.length) onSaved()
+        if (numbers.length) onSaved(numbers)
         return
       }
       numbers.push(Number(data))
@@ -77,7 +77,7 @@ export function WhatsappSaleDialog({ initialText = '', onClose, onSaved }: { ini
     }
     setBusy(false)
     setSaved(numbers)
-    onSaved()
+    onSaved(numbers)
   }
 
   const grandTotal = rows.reduce((sum, row) => sum + totalOf(row), 0)

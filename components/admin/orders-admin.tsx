@@ -19,6 +19,7 @@ import { LINKEDIN_PACKS, LinkedInRow, type LinkedInState } from './linkedin-draf
 import { TEAM_PACKS } from '@/lib/team'
 import { clientFormUrl, oneForm, takesForm } from '@/lib/client-form'
 import { ClientFormRow } from './client-form-row'
+import { OpenForms, type FormSale } from './open-forms'
 
 // The admin also sees every Ualá checkout opened for the order (buyers can't read that table).
 type AdminOrder = Order & { card_payments?: { uala_order_id: string; status: string; amount: number }[]; order_links?: { created_at: string }[]; order_private?: { canva_url: string | null } | { canva_url: string | null }[] | null; team_tasks?: OrderTask[]; cv_drafts?: DraftState[]; cv_builds?: BuildState[]; linkedin_drafts?: LinkedInState[] }
@@ -499,7 +500,7 @@ const filterSelect = 'h-10 rounded-full border border-line bg-white px-3 font-di
  * Orders as a board of work stages. `initialFilter` / `initialSearch` come from the home
  * (a status counter, or "Ver" on one order as "#7"); older view names are mapped to the stages.
  */
-export function OrdersAdmin({ initialFilter = 'hoy', initialSearch = '' }: { initialFilter?: Filter; initialSearch?: string }) {
+export function OrdersAdmin({ initialFilter = 'hoy', initialSearch = '', onNewSale }: { initialFilter?: Filter; initialSearch?: string; onNewSale: (sale: FormSale) => void }) {
   const [stage, setStage] = useState<Stage>(toStage(initialFilter))
   const [kind, setKind] = useState<Kind | 'todos'>('todos')
   const [channel, setChannel] = useState<'todos' | 'web' | 'whatsapp'>(initialFilter === 'whatsapp' ? 'whatsapp' : 'todos')
@@ -641,6 +642,8 @@ export function OrdersAdmin({ initialFilter = 'hoy', initialSearch = '' }: { ini
         <button type="button" onClick={() => setLinkOpen(true)} className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-ciruela px-4 font-display text-sm font-bold text-white hover:bg-rosa sm:flex-none"><Link2 className="h-4 w-4" />Link de pedido</button>
         <button type="button" onClick={load} className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line bg-white font-display text-sm font-bold text-piedra hover:text-ciruela sm:w-auto sm:px-4" aria-label="Actualizar"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /><span className="hidden sm:inline">Actualizar</span></button>
       </div>
+
+      {!searching && <OpenForms onNewSale={onNewSale} onAttached={(number) => { setSearch(`#${number}`); load() }} />}
 
       {searching ? (
         <button type="button" onClick={() => setSearch('')} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-rosa-deep hover:underline">{exact ? `Mostrando el pedido ${search.trim()}` : `${matches.length} ${matches.length === 1 ? 'pedido encontrado' : 'pedidos encontrados'} en todas las etapas`} · Volver al tablero</button>

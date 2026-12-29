@@ -39,7 +39,19 @@ Deno.serve(async (request) => {
     const { data: form } = await admin.from('client_forms')
       .select('order_id, submitted_at, orders(number, customer_name, order_items(product_name))')
       .eq('token', body.token).maybeSingle()
-    if (!form?.submitted_at) return json(404, { error: 'Formulario no encontrado' })
+    if (!form) {
+      // From the fixed link (armadodecv.com/datos), still without an order: once per form, taken by whoever marks it first.
+      const { data: open } = await admin.from('open_forms').update({ notified_at: new Date().toISOString() })
+        .eq('token', body.token).is('notified_at', null).is('order_id', null)
+        .gte('submitted_at', new Date(Date.now() - FRESH_MINUTES * 60 * 1000).toISOString())
+        .select('answers, receipt, products(name)').maybeSingle()
+      if (!open) return json(200, { sent: 0, skipped: 'ya avisado o viejo' })
+      const pack = (Array.isArray(open.products) ? open.products[0] : open.products) as { name: string } | null
+      const who = String((open.answers as { full_name?: string }).full_name ?? '').trim().slice(0, 80) || 'Alguien'
+      message = { title: `📋 Datos nuevos · ${who}`, body: `${pack ? pack.name : 'Todavía no sabe qué pack'}${open.receipt ? ' · con comprobante' : ''}. Unilos a un pedido o creá la venta.`, url: '/admin#pedidos', tag: `form-${body.token}` }
+      return send(admin, message, recipients, null, 'client_form')
+    }
+    if (!form.submitted_at) return json(404, { error: 'Formulario no encontrado' })
     const order = (Array.isArray(form.orders) ? form.orders[0] : form.orders) as { number: number; customer_name: string | null; order_items: { product_name: string }[] } | null
     if (!order) return json(404, { error: 'Pedido no encontrado' })
     if (order.number >= 90000) return json(200, { sent: 0, skipped: 'prueba' })
