@@ -171,7 +171,6 @@ function DraftDialog({ order, item, firstName, status, onClose, onSaved, onAppro
   // Nothing asked yet and the customer filled in their form: it comes loaded.
   const [fromForm, setFromForm] = useState(false)
   // A string, so the board reloading (a new order object) doesn't load the form again over her edits.
-  const productIds = order.order_items.map((row) => row.product_id).join(',')
   const [modern, setModern] = useState('')
   const [ats, setAts] = useState('')
   const [letter, setLetter] = useState('')
@@ -197,7 +196,7 @@ function DraftDialog({ order, item, firstName, status, onClose, onSaved, onAppro
         // Custom work: what she wrote in the sale (e.g. "Arreglo cv moderno") is the first thing Claude reads.
         const custom = item.product_id === CUSTOM_WORK && item.detail ? `Trabajo personalizado: ${item.detail}` : ''
         if (custom) setTarget(custom)
-        const form = await formMaterial(order.id, productIds.split(','))
+        const form = await formMaterial(order.id)
         if (form) {
           setSource(form.source); setTarget([custom, form.target].filter(Boolean).join('\n')); setFiles(form.files); setFromForm(true)
           // She is reading what the customer sent: it leaves "Datos recibidos" in Hoy (a new submission brings it back).
@@ -206,7 +205,7 @@ function DraftDialog({ order, item, firstName, status, onClose, onSaved, onAppro
       }
       setLoaded(true)
     })
-  }, [item.id, status, order.id, productIds])
+  }, [item.id, status, order.id])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose() }

@@ -2,12 +2,17 @@
 // draft and what is published (table form_versions).
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import { LINKEDIN_PACKS, PACKS_WITH_LETTER } from './team'
 
-/** What the order needs: a CV pack (with or without the modern design and the letter) and/or the LinkedIn profile. */
-export type FormNeeds = { cv: boolean; modern: boolean; letter: boolean; linkedin: boolean }
+/** The packs a question can be for (their names are in FORM_PACKS). */
+export const ASKED_PACKS = ['cv-primer-empleo', 'cv-simple', 'cv-medium', 'cv-premium', 'linkedin']
+export const FIRST_JOB_PACK = 'cv-primer-empleo'
+
+/** What the order needs: its packs, and if they bring a CV and the modern design (the only one with a photo). */
+export type FormNeeds = { packs: string[]; cv: boolean; modern: boolean }
 
 export type SectionId = 'contacto' | 'perfil' | 'experiencia' | 'pack'
-type OriginalId = 'full_name' | 'phone' | 'email' | 'city' | 'target' | 'about' | 'experience' | 'education' | 'courses' | 'languages' | 'tools' | 'strengths' | 'letter_for' | 'linkedin_url' | 'linkedin_goal' | 'extra'
+type OriginalId = 'full_name' | 'phone' | 'email' | 'city' | 'target' | 'about' | 'experience' | 'education' | 'courses' | 'languages' | 'tools' | 'strengths' | 'style' | 'letter_for' | 'linkedin_url' | 'linkedin_goal' | 'extra'
 /** The questions Vale adds are "own_…". */
 export type QuestionId = OriginalId | `own_${string}`
 
@@ -21,8 +26,8 @@ export type Question = {
   short?: boolean
   inputMode?: 'tel' | 'email' | 'url'
   required?: boolean
-  /** Only for orders that need it. */
-  when?: keyof FormNeeds
+  /** The packs that get it; without a list, all of them. */
+  packs?: string[]
   /** Taken out of the form (what was already answered is still read in the panel). */
   hidden?: boolean
 }
@@ -59,9 +64,9 @@ export const ORIGINAL: FormSetup = {
       ].join('\n'),
     },
     cv: { title: '¿Tenés un CV actual?', text: 'Subilo para que lo evalúe: PDF, Word o fotos. Si no tenés, no pasa nada, completá las preguntas de abajo.' },
-    contacto: { title: 'Tus datos de contacto', text: 'Van en el encabezado del CV.' },
-    perfil: { title: 'Qué buscás', text: 'Con esto armo tu perfil y elijo las palabras clave para los filtros ATS.' },
-    experiencia: { title: 'Tu recorrido', text: 'Contame todo con detalle: después yo elijo qué va y cómo se escribe. Si ya me subís tu CV actual, completá solo lo que no esté ahí o lo que cambió.' },
+    contacto: { title: 'Tus datos de contacto', text: 'Para armar tu pedido y escribirte.' },
+    perfil: { title: 'Qué buscás', text: 'Con esto armo tu perfil y elijo las palabras clave que buscan las empresas.' },
+    experiencia: { title: 'Tu recorrido', text: 'Contame todo con detalle: después yo elijo qué va y cómo se escribe. Si me pasás un CV que ya tengas, completá solo lo que no esté ahí o lo que cambió.' },
     pack: { title: 'Para tu pack', text: '' },
     foto: { title: 'Foto para el CV (opcional)', text: 'De frente, con buena luz, fondo liso y ropa como para una entrevista. Si no querés foto en el CV, contámelo arriba.' },
     comprobante: { title: '¿Ya pagaste? (opcional)', text: 'Subí el comprobante de la transferencia. Si ya me lo mandaste por el chat, no hace falta.' },
@@ -79,7 +84,7 @@ export const ORIGINAL: FormSetup = {
     { id: 'phone', section: 'contacto', label: 'Teléfono', short: true, inputMode: 'tel', required: true },
     { id: 'email', section: 'contacto', label: 'Email', short: true, inputMode: 'email', required: true },
     { id: 'city', section: 'contacto', label: 'Localidad', placeholder: 'Ej.: San Martín, Buenos Aires', short: true, required: true },
-    { id: 'target', section: 'perfil', label: '¿Para qué puesto o rubro querés el CV?', help: 'Si apuntás a un público en particular o es general. Ej.: IT, abogacía, comunicación, cadenas de comida, primer empleo. Si tenés un aviso que te interesa, pegá el link.', required: true },
+    { id: 'target', section: 'perfil', label: '¿A qué puesto o rubro apuntás?', help: 'Si apuntás a un público en particular o es general. Ej.: IT, abogacía, comunicación, cadenas de comida, primer empleo. Si tenés un aviso que te interesa, pegá el link.', required: true },
     { id: 'about', section: 'perfil', label: 'Una breve descripción sobre vos', help: 'Cómo sos trabajando, qué te gusta hacer y qué te diferencia.' },
     { id: 'strengths', section: 'perfil', label: 'Tus fortalezas', help: '¿Por qué alguien debería contratarte?' },
     { id: 'experience', section: 'experiencia', label: 'Experiencia laboral', help: 'Por cada trabajo: empresa, puesto, desde y hasta (mes y año), qué hacías y algún logro. Valen también changas, trabajos por tu cuenta, pasantías y voluntariado.', placeholder: 'Ej.: Supermercado Día · Cajera · mar 2022 a hoy · Cobro, cierre de caja, atención al cliente. Me eligieron para capacitar a las chicas nuevas.' },
@@ -87,10 +92,11 @@ export const ORIGINAL: FormSetup = {
     { id: 'courses', section: 'experiencia', label: 'Cursos y certificaciones', help: 'Nombre del curso, dónde lo hiciste y el año.' },
     { id: 'languages', section: 'experiencia', label: 'Idiomas', help: 'Y tu nivel: básico, intermedio, avanzado o nativo.' },
     { id: 'tools', section: 'experiencia', label: 'Herramientas informáticas', help: 'Excel, Word, sistemas de gestión, programas de diseño, redes sociales… y qué tan bien los manejás.' },
-    { id: 'letter_for', section: 'pack', when: 'letter', label: 'Carta de presentación: ¿para quién es?', help: 'Si es para una empresa o búsqueda puntual, contame cuál (o pegá el aviso). Si no, la armo general para tu rubro.' },
-    { id: 'linkedin_url', section: 'pack', when: 'linkedin', label: 'Link de tu perfil de LinkedIn (si ya tenés)', short: true, inputMode: 'url', placeholder: 'linkedin.com/in/…' },
-    { id: 'linkedin_goal', section: 'pack', when: 'linkedin', label: 'LinkedIn: ¿qué te gustaría que te ofrezcan los reclutadores?', help: 'Puestos, modalidad (presencial, híbrido, remoto) y zona.' },
-    { id: 'extra', section: 'pack', label: '¿Algo más que quieras contarme?', help: 'Lo que no entró arriba: licencia de conducir, disponibilidad horaria, si no querés foto en el CV, colores que te gustan…' },
+    { id: 'style', section: 'pack', packs: ['cv-simple', 'cv-medium', 'cv-premium'], label: 'CV moderno: ¿hay colores que te gusten?', help: 'Si no tenés preferencia, elijo yo los que van con tu rubro.', short: true },
+    { id: 'letter_for', section: 'pack', packs: PACKS_WITH_LETTER, label: 'Carta de presentación: ¿para quién es?', help: 'Si es para una empresa o búsqueda puntual, contame cuál (o pegá el aviso). Si no, la armo general para tu rubro.' },
+    { id: 'linkedin_url', section: 'pack', packs: LINKEDIN_PACKS, label: 'Link de tu perfil de LinkedIn (si ya tenés)', short: true, inputMode: 'url', placeholder: 'linkedin.com/in/…' },
+    { id: 'linkedin_goal', section: 'pack', packs: LINKEDIN_PACKS, label: 'LinkedIn: ¿qué te gustaría que te ofrezcan los reclutadores?', help: 'Puestos, modalidad (presencial, híbrido, remoto) y zona.' },
+    { id: 'extra', section: 'pack', label: '¿Algo más que quieras contarme?', help: 'Lo que no entró arriba: licencia de conducir, disponibilidad horaria…' },
   ],
 }
 
@@ -98,6 +104,8 @@ export const ORIGINAL: FormSetup = {
 function tidy(question: Question, original?: Question): Question {
   const base = original ?? question
   const locked = LOCKED.includes(question.id)
+  // Always the whole list: a version saved before there were packs per question takes the original's.
+  const packs = locked ? ASKED_PACKS : question.packs ?? original?.packs ?? ASKED_PACKS
   return {
     id: question.id,
     section: base.section,
@@ -107,7 +115,7 @@ function tidy(question: Question, original?: Question): Question {
     short: base.short || undefined,
     inputMode: base.inputMode,
     required: locked || question.required || undefined,
-    when: base.when,
+    packs: ASKED_PACKS.filter((pack) => packs.includes(pack)),
     hidden: (!locked && question.hidden) || undefined,
   }
 }

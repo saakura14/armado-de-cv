@@ -44,7 +44,6 @@ function LinkedInDialog({ order, item, firstName, status, onClose, onSaved }: { 
   const [copied, setCopied] = useState(-1)
   const [busy, setBusy] = useState(false)
   const flash = useFlash()
-  const productIds = order.order_items.map((row) => row.product_id).join(',')
 
   // Loads again when Claude changes the status. Without a LinkedIn draft yet, it starts from the CV material of the order.
   useEffect(() => {
@@ -59,13 +58,13 @@ function LinkedInDialog({ order, item, firstName, status, onClose, onSaved }: { 
         if (cv) { setSource((cv.source_text as string) ?? ''); setTarget((cv.target_job as string | null) ?? ''); setFiles((cv.files as string[] | null) ?? []) }
         else {
           // No CV material (LinkedIn alone, or the CV already went to the team): the customer's form, if they filled it in.
-          const form = await formMaterial(order.id, productIds.split(','))
+          const form = await formMaterial(order.id)
           if (form) { setSource(form.source); setTarget(form.target); setFiles(form.files) }
         }
       }
       setLoaded(true)
     })()
-  }, [item.id, order.id, status, productIds])
+  }, [item.id, order.id, status])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose() }

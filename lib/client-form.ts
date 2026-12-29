@@ -1,9 +1,9 @@
 // "Tus datos para el CV" (armadodecv.com/datos/<token>): the questions of Vale's old Google form, shared by the
 // customer's page and the panel, and the text that goes to "Textos con Claude".
 import { SITE_URL } from './catalog'
-import { publishedSetup, type FormNeeds, type FormSetup, type Question, type QuestionId } from './form-setup'
+import { ASKED_PACKS, publishedSetup, type FormNeeds, type FormSetup, type Question, type QuestionId } from './form-setup'
 import { supabase } from './supabase'
-import { ATS_ONLY_PACKS, LINKEDIN_PACKS, PACKS_WITH_LETTER, TEAM_PACKS } from './team'
+import { ATS_ONLY_PACKS, CUSTOM_WORK, TEAM_PACKS } from './team'
 
 export type Answers = Partial<Record<QuestionId, string>> & { first_job?: boolean }
 
@@ -25,41 +25,37 @@ export type ClientForm = {
 export function formNeeds(productIds: string[]): FormNeeds {
   const cvPacks = productIds.filter((id) => TEAM_PACKS.includes(id))
   return {
+    // Custom work is asked the same as the simple pack.
+    packs: productIds.map((id) => (id === CUSTOM_WORK ? 'cv-simple' : id)).filter((id) => ASKED_PACKS.includes(id)),
     cv: cvPacks.length > 0,
     modern: cvPacks.some((id) => !ATS_ONLY_PACKS.includes(id)),
-    letter: productIds.some((id) => PACKS_WITH_LETTER.includes(id)),
-    linkedin: productIds.some((id) => LINKEDIN_PACKS.includes(id)),
   }
 }
 
 /** What they can pick on the fixed link (client_form_start only takes these ids; "no-se" is a form without a pack). What each one says is in lib/form-setup.ts. */
 export const FORM_PACKS = [
-  { id: 'cv-primer-empleo', name: 'Pack Primer Empleo' },
-  { id: 'cv-simple', name: 'Pack Simple' },
-  { id: 'cv-medium', name: 'Pack Medium' },
-  { id: 'cv-premium', name: 'Pack Premium' },
-  { id: 'linkedin', name: 'Perfil de LinkedIn' },
-  { id: 'no-se', name: 'Todavía no sé' },
+  { id: 'cv-primer-empleo', name: 'Pack Primer Empleo', short: 'Primer Empleo' },
+  { id: 'cv-simple', name: 'Pack Simple', short: 'Simple' },
+  { id: 'cv-medium', name: 'Pack Medium', short: 'Medium' },
+  { id: 'cv-premium', name: 'Pack Premium', short: 'Premium' },
+  { id: 'linkedin', name: 'Perfil de LinkedIn', short: 'LinkedIn' },
+  { id: 'no-se', name: 'Todavía no sé', short: 'No sé' },
 ]
 
 /** The form started from the fixed link on this device, to go on with it later. */
 export const LAST_FORM_KEY = 'datos-cv-empezado'
 
-/** A form of the fixed link: without a pack yet, the usual CV questions. */
-export const looseNeeds = (pack: string | null | undefined): FormNeeds => (pack ? formNeeds([pack]) : { cv: true, modern: true, letter: false, linkedin: false })
+/** A form of the fixed link: without a pack yet, the questions of the simple one. */
+export const looseNeeds = (pack: string | null | undefined): FormNeeds => formNeeds([pack || 'cv-simple'])
 
 /** Orders that get the form: the ones Vale writes texts for (CV packs and the LinkedIn profile). */
-export const takesForm = (productIds: string[]) => {
-  const needs = formNeeds(productIds)
-  return needs.cv || needs.linkedin
-}
+export const takesForm = (productIds: string[]) => formNeeds(productIds).packs.length > 0
 
 /** What is asked for these needs. */
-export const questionsFor = (needs: FormNeeds, setup: FormSetup) => setup.questions.filter((question) => !question.hidden && (!question.when || needs[question.when]))
+export const questionsFor = (needs: FormNeeds, setup: FormSetup) => setup.questions.filter((question) => !question.hidden && (!question.packs || question.packs.some((pack) => needs.packs.includes(pack))))
 
-/** What they answered, to read it: also the questions that were taken out of the form later. */
-export const answeredQuestions = (answers: Answers, needs: FormNeeds, setup: FormSetup) =>
-  setup.questions.filter((question) => (!question.when || needs[question.when]) && filled(answers[question.id]))
+/** What they answered, to read it: also the questions that were taken out of the form, or of their pack, later. */
+export const answeredQuestions = (answers: Answers, setup: FormSetup) => setup.questions.filter((question) => filled(answers[question.id]))
 
 const filled = (value: string | undefined) => Boolean(value?.trim())
 
@@ -72,11 +68,11 @@ export function missingAnswers(answers: Answers, needs: FormNeeds, setup: FormSe
 }
 
 /** The answers as Claude and Vale read them: one block per question, in the form's order. */
-export function formatAnswers(answers: Answers, needs: FormNeeds, setup: FormSetup): string {
-  const blocks = setup.questions.filter((question) => !question.when || needs[question.when]).flatMap((question) => {
+export function formatAnswers(answers: Answers, setup: FormSetup): string {
+  const blocks = setup.questions.flatMap((question) => {
     if (question.id === 'target') return []
     const value = answers[question.id]?.trim() ?? ''
-    const text = question.id === 'experience' && answers.first_job ? [value, 'Busca su primer empleo (sin experiencia laboral formal).'].filter(Boolean).join('\n') : value
+    const text = question.id === 'experience' && answers.first_job ? (value ? `${value}\nBusca su primer empleo.` : 'Busca su primer empleo (sin experiencia laboral formal).') : value
     return text ? [`${question.label.replace(/\s*\(si ya tenés\)$/, '')}:\n${text}`] : []
   })
   return blocks.length ? `RESPUESTAS DEL FORMULARIO DEL CLIENTE\n\n${blocks.join('\n\n')}` : ''
@@ -117,11 +113,11 @@ export const FORM_MAX_BYTES = 15 * 1024 * 1024
  * The customer's form as material for "Textos con Claude" (CV and LinkedIn): the answers as text, the target job and
  * the CV they uploaded. null when they haven't written anything yet. The photo stays out (it is for the design).
  */
-export async function formMaterial(orderId: string, productIds: string[]): Promise<{ source: string; target: string; files: string[] } | null> {
+export async function formMaterial(orderId: string): Promise<{ source: string; target: string; files: string[] } | null> {
   const [{ data }, setup] = await Promise.all([supabase.from('client_forms').select('answers, files').eq('order_id', orderId).maybeSingle(), publishedSetup()])
   const form = data as Pick<ClientForm, 'answers' | 'files'> | null
   if (!form) return null
-  const source = formatAnswers(form.answers ?? {}, formNeeds(productIds), setup)
+  const source = formatAnswers(form.answers ?? {}, setup)
   const files = form.files ?? []
   return source || files.length ? { source, target: formTarget(form.answers ?? {}), files } : null
 }

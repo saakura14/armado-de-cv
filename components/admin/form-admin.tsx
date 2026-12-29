@@ -4,17 +4,18 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Camera, Check, ChevronDown, Copy, ExternalLink, Eye, EyeOff, FileText, Loader2, Pencil, Plus, Receipt, RotateCcw, Trash2, Upload } from 'lucide-react'
 import { DataForm, PackPicker, TermsCheck, UploadSlot, formCard } from '@/components/data-form'
 import { FIXED_FORM_URL, FORM_PACKS, looseNeeds } from '@/lib/client-form'
-import { LOCKED, ORIGINAL, SECTIONS, isOwn, readSetup, sameSetup, type Block, type BlockId, type FormNeeds, type FormSetup, type Question, type QuestionId, type SectionId } from '@/lib/form-setup'
+import { ASKED_PACKS, FIRST_JOB_PACK, LOCKED, ORIGINAL, SECTIONS, isOwn, readSetup, sameSetup, type Block, type BlockId, type FormSetup, type Question, type QuestionId, type SectionId } from '@/lib/form-setup'
 import { errorMessage, supabase } from '@/lib/supabase'
 import { Button, Field, Segmented, inputClass, useFlash } from './ui'
 
 const SAVE_DELAY = 900
-const WHEN: { id: keyof FormNeeds | ''; label: string }[] = [
-  { id: '', label: 'A todos' },
-  { id: 'cv', label: 'Solo si compró un CV' },
-  { id: 'letter', label: 'Solo si lleva carta' },
-  { id: 'linkedin', label: 'Solo si lleva LinkedIn' },
-]
+const shortName = (pack: string) => FORM_PACKS.find((item) => item.id === pack)?.short ?? pack
+/** Who gets a question, in few words; nothing when it is for every pack. */
+function askedTo(packs: string[]) {
+  const out = ASKED_PACKS.filter((pack) => !packs.includes(pack))
+  if (!out.length) return ''
+  return out.length === 1 ? `todos menos ${shortName(out[0])}` : `solo ${packs.map(shortName).join(', ')}`
+}
 const SECTION_NAME: Record<SectionId, string> = { contacto: 'Contacto', perfil: 'Qué busca', experiencia: 'Recorrido', pack: 'Según el pack' }
 
 type Part = 'inicio' | 'bienvenida' | 'condiciones' | SectionId | 'archivos'
@@ -143,9 +144,9 @@ export function FormAdmin() {
                         {FORM_PACKS.map((pack) => <Field key={pack.id} label={pack.name}><input value={draft.packs[pack.id]} onChange={(event) => { setFocus('inicio'); change({ ...draft, packs: { ...draft.packs, [pack.id]: event.target.value } }) }} maxLength={120} className={inputClass} /></Field>)}
                       </div>
                     </>}
-                    {id === 'bienvenida' && <>{blockFields('bienvenida', 'Saludo (arriba dice "¡Hola!" y el nombre)')}{blockFields('cv', 'Si ya tiene un CV')}</>}
+                    {id === 'bienvenida' && <>{blockFields('bienvenida', 'Saludo (arriba dice "¡Hola!" y el nombre)')}{blockFields('cv', 'Si ya tiene un CV')}<p className="text-xs leading-relaxed text-piedra">El CV actual se pide en todos los packs de CV. A quien compra solo LinkedIn no le aparece.</p></>}
                     {id === 'condiciones' && <>{blockFields('condiciones')}<p className="text-xs leading-relaxed text-piedra">Para enviar sus datos tienen que marcar que las aceptan, junto con los términos de la web. En cada pedido queda la fecha y el texto que aceptaron, aunque después lo cambies.</p></>}
-                    {id === 'archivos' && <>{blockFields('foto', 'Foto para el CV')}{blockFields('comprobante', 'Comprobante de pago')}</>}
+                    {id === 'archivos' && <>{blockFields('foto', 'Foto para el CV')}<p className="text-xs leading-relaxed text-piedra">La foto se pide solo en los packs con CV moderno: Simple, Medium y Premium. En Primer Empleo y LinkedIn no aparece.</p>{blockFields('comprobante', 'Comprobante de pago')}</>}
                     {section && <>
                       {blockFields(section)}
                       <Questions section={section} setup={draft} published={published} onFocus={setFocus} onChange={(questions) => change({ ...draft, questions })} />
@@ -202,7 +203,7 @@ function Questions({ section, setup, published, onFocus, onChange }: { section: 
           const open = openId === question.id
           const locked = LOCKED.includes(question.id)
           const own = isOwn(question.id)
-          const when = WHEN.find((item) => item.id === question.when)
+          const packs = question.packs ?? ASKED_PACKS
           return (
             <li key={question.id} className={`rounded-xl border bg-white ${open ? 'border-rosa' : 'border-line'}`}>
               <div className="flex items-center gap-1 py-1.5 pl-1 pr-2">
@@ -212,7 +213,7 @@ function Questions({ section, setup, published, onFocus, onChange }: { section: 
                 </span>
                 <button type="button" onClick={() => { setOpenId(open ? null : question.id); onFocus(question.id) }} aria-expanded={open} className="min-w-0 flex-1 px-1 text-left">
                   <span className={`block text-sm font-semibold leading-tight ${question.hidden ? 'text-piedra line-through' : 'text-ink'}`}>{question.label || 'Pregunta nueva'}</span>
-                  <span className="text-xs text-piedra">{[question.hidden ? 'No se pregunta' : question.id === 'experience' ? 'Obligatoria, salvo primer empleo' : question.required ? 'Obligatoria' : 'Opcional', when?.id ? when.label.toLowerCase() : '', own ? 'tuya' : ''].filter(Boolean).join(' · ')}</span>
+                  <span className="text-xs text-piedra">{[question.hidden ? 'No se pregunta' : question.id === 'experience' ? 'Obligatoria, salvo primer empleo' : question.required ? 'Obligatoria' : 'Opcional', askedTo(packs), own ? 'tuya' : ''].filter(Boolean).join(' · ')}</span>
                 </button>
                 {!locked && <button type="button" onClick={() => edit(question.id, { hidden: !question.hidden })} className={small} aria-label={question.hidden ? `Volver a preguntar ${question.label}` : `No preguntar ${question.label}`} title={question.hidden ? 'Volver a preguntar' : 'No preguntar'}>{question.hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>}
                 <button type="button" onClick={() => { setOpenId(open ? null : question.id); onFocus(question.id) }} className={small} aria-label={`Editar ${question.label}`} title="Editar"><Pencil className="h-4 w-4" /></button>
@@ -222,12 +223,8 @@ function Questions({ section, setup, published, onFocus, onChange }: { section: 
                   <Field label="Pregunta"><input autoFocus={!question.label} value={question.label} onChange={(event) => edit(question.id, { label: event.target.value })} maxLength={160} className={inputClass} /></Field>
                   <Field label="Aclaración (abajo de la pregunta)"><textarea value={question.help ?? ''} onChange={(event) => edit(question.id, { help: event.target.value })} rows={2} maxLength={600} className={inputClass} /></Field>
                   <Field label="Ejemplo (en gris, dentro del casillero)"><input value={question.placeholder ?? ''} onChange={(event) => edit(question.id, { placeholder: event.target.value })} maxLength={300} className={inputClass} /></Field>
-                  {own && (
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <Field label="Respuesta"><select value={question.short ? 'corta' : 'larga'} onChange={(event) => edit(question.id, { short: event.target.value === 'corta' })} className={inputClass}><option value="larga">Larga (cuadro)</option><option value="corta">Corta (un renglón)</option></select></Field>
-                      <Field label="A quién"><select value={question.when ?? ''} onChange={(event) => edit(question.id, { when: (event.target.value || undefined) as Question['when'] })} className={inputClass}>{WHEN.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></Field>
-                    </div>
-                  )}
+                  {own && <Field label="Respuesta"><select value={question.short ? 'corta' : 'larga'} onChange={(event) => edit(question.id, { short: event.target.value === 'corta' })} className={inputClass}><option value="larga">Larga (cuadro)</option><option value="corta">Corta (un renglón)</option></select></Field>}
+                  {!locked && <PackChips packs={packs} onChange={(next) => edit(question.id, { packs: next })} />}
                   <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-ink">
                     {locked ? <p className="text-xs text-piedra">Siempre se pregunta: con esto el panel reconoce de quién es cada pedido.</p>
                       : question.id === 'experience' ? <p className="text-xs text-piedra">Es obligatoria, salvo que marque que busca su primer empleo.</p>
@@ -246,6 +243,26 @@ function Questions({ section, setup, published, onFocus, onChange }: { section: 
   )
 }
 
+/** Which packs get a question; at least one (to stop asking it there is the eye). */
+function PackChips({ packs, onChange }: { packs: string[]; onChange: (packs: string[]) => void }) {
+  return (
+    <div role="group" aria-label="En qué packs se pide">
+      <p className="text-sm font-semibold text-ink">En qué packs se pide</p>
+      <div className="mt-1.5 flex flex-wrap gap-1.5">
+        {ASKED_PACKS.map((pack) => {
+          const on = packs.includes(pack)
+          return (
+            <button key={pack} type="button" aria-pressed={on} disabled={on && packs.length === 1} onClick={() => onChange(ASKED_PACKS.filter((id) => (id === pack ? !on : packs.includes(id))))} className={`inline-flex min-h-8 items-center gap-1 rounded-full border px-3 font-display text-xs font-bold transition-colors ${on ? 'border-rosa bg-petalo-wash text-rosa-deep' : 'border-line bg-white text-piedra hover:text-ink'}`}>
+              {on && <Check aria-hidden className="h-3.5 w-3.5" />}{shortName(pack)}
+            </button>
+          )
+        })}
+      </div>
+      <p className="mt-1.5 text-xs text-piedra">Quien elige "Todavía no sé" ve lo mismo que en el Simple.</p>
+    </div>
+  )
+}
+
 type Screen = 'compu' | 'celu'
 /** The page as a customer sees it, at its real size and with the draft; it goes to what is being edited. */
 function Preview({ setup, focus, className }: { setup: FormSetup; focus: string; className: string }) {
@@ -254,6 +271,14 @@ function Preview({ setup, focus, className }: { setup: FormSetup; focus: string;
   const box = useRef<HTMLDivElement>(null)
   const start = focus === 'inicio'
   const name = FORM_PACKS.find((item) => item.id === pack)!.name
+  const latest = useRef(setup)
+  latest.current = setup
+
+  // Opening something this pack doesn't get: the preview goes to one that does.
+  useEffect(() => {
+    const packs = focus === 'foto' ? ['cv-simple', 'cv-medium', 'cv-premium'] : focus === 'cv' ? ASKED_PACKS.filter((id) => id !== 'linkedin') : latest.current.questions.find((question) => question.id === focus)?.packs
+    if (packs?.length) setPack((current) => (packs.includes(current === 'no-se' ? 'cv-simple' : current) ? current : packs[0]))
+  }, [focus])
 
   useEffect(() => {
     const target = box.current?.querySelector<HTMLElement>(`[data-block="${focus}"]`)
@@ -273,7 +298,7 @@ function Preview({ setup, focus, className }: { setup: FormSetup; focus: string;
       <div ref={box} className={`acv-site acv-thin-bar h-[calc(100dvh-11rem)] overflow-y-auto overscroll-contain rounded-[28px] border-4 border-[#33202a] bg-blanco lg:h-[calc(100dvh-5rem)] ${screen === 'celu' ? 'lg:mx-auto lg:max-w-[400px]' : ''}`}>
         <div inert className={`min-h-full bg-arena/40 p-3 ${screen === 'celu' ? '' : 'lg:px-6 lg:py-8'}`}><div className="mx-auto max-w-2xl space-y-4">
           {start ? <PackPicker setup={setup} /> : <>
-            <DataForm setup={setup} needs={looseNeeds(pack === 'no-se' ? null : pack)} eyebrow={pack === 'no-se' ? 'Tus datos' : `Tus datos · ${name}`} firstName="" answers={{}} loose
+            <DataForm setup={setup} needs={looseNeeds(pack === 'no-se' ? null : pack)} eyebrow={pack === 'no-se' ? 'Tus datos' : `Tus datos · ${name}`} firstName="" answers={{ first_job: pack === FIRST_JOB_PACK }} loose
               uploads={{
                 cv: <UploadSlot icon={FileText} button={Upload} files={[]} label="Subir mi CV" multiple />,
                 photo: <UploadSlot icon={Camera} files={[]} label="Subir mi foto" />,

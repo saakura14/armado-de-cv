@@ -7,7 +7,7 @@ import { DataForm, PrivacyNote, TermsCheck, UploadSlot, formCard } from '@/compo
 import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import { whatsappUrl } from '@/lib/catalog'
 import { FORM_CV_ACCEPT, FORM_MAX_BYTES, LAST_FORM_KEY, formNeeds, looseNeeds, missingAnswers, takesForm, type Answers } from '@/lib/client-form'
-import { ORIGINAL, termsText, usePublishedSetup } from '@/lib/form-setup'
+import { FIRST_JOB_PACK, ORIGINAL, termsText, usePublishedSetup } from '@/lib/form-setup'
 import { notifyClientForm } from '@/lib/push'
 import { errorMessage, supabase } from '@/lib/supabase'
 
@@ -32,6 +32,7 @@ type FormData = {
 // Phones sometimes send Word files without a type; the bucket needs one.
 const TYPES: Record<string, string> = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }
 const typeOf = (file: File) => file.type || TYPES[file.name.split('.').pop()?.toLowerCase() ?? ''] || undefined
+const needsOf = (form: FormData) => (form.loose ? looseNeeds(form.items[0]?.product_id) : formNeeds(form.items.map((item) => item.product_id)))
 const safeName = (name: string) => name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '_').slice(-80)
 
 /**
@@ -66,7 +67,9 @@ export default function ClientFormPage() {
       let draft: Answers | null = null
       try { draft = JSON.parse(window.localStorage.getItem(draftKey) ?? 'null') as Answers | null } catch { draft = null }
       const saved = row.answers ?? {}
-      setAnswers({ full_name: row.customer_name ?? '', phone: row.customer_phone ?? '', ...saved, ...(row.submitted_at ? {} : draft ?? {}) })
+      // The first job pack starts with that box ticked: experience is only asked to those who have some.
+      const firstJob = !row.submitted_at && needsOf(row).packs.includes(FIRST_JOB_PACK)
+      setAnswers({ full_name: row.customer_name ?? '', phone: row.customer_phone ?? '', ...(firstJob ? { first_job: true } : {}), ...saved, ...(row.submitted_at ? {} : draft ?? {}) })
       setFiles(row.files ?? [])
       setPhoto(row.photo)
       setReceipt(row.receipt)
@@ -80,7 +83,7 @@ export default function ClientFormPage() {
     try { window.localStorage.setItem(draftKey, JSON.stringify(answers)) } catch { /* private mode: nothing to keep */ }
   }, [answers, draftKey])
 
-  const needs = useMemo(() => (form?.loose ? looseNeeds(form.items[0]?.product_id) : formNeeds((form?.items ?? []).map((item) => item.product_id))), [form])
+  const needs = useMemo(() => (form ? needsOf(form) : formNeeds([])), [form])
   const missing = missingAnswers(answers, needs, setup ?? ORIGINAL)
 
   const terms = termsText(setup ?? ORIGINAL)
