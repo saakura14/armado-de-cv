@@ -229,7 +229,7 @@ function CopyBlock({ storageKey, label, text, whole = false, focus = false, hidd
   }
 
   const copyAll = (
-    <button type="button" onClick={() => copy(whole ? text : pieces.map((piece) => piece.text).join('\n\n'), ['all'])} className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-3.5 font-display text-xs font-bold ${copied.includes('all') ? 'bg-whatsapp text-white' : 'bg-ciruela text-white hover:bg-rosa'}`}>
+    <button type="button" onClick={() => copy(whole ? text : pieces.map((piece) => piece.text).join('\n\n'), ['all'])} className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 font-display text-xs font-bold ${copied.includes('all') ? 'bg-whatsapp text-white' : 'bg-ciruela text-white hover:bg-rosa'}`}>
       {copied.includes('all') ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{whole ? 'Copiar la carta' : 'Todo'}
     </button>
   )
@@ -249,7 +249,7 @@ function CopyBlock({ storageKey, label, text, whole = false, focus = false, hidd
           {/* Side by side when there is room; under the title, sharing the width, in a narrow box (phone, two columns). */}
           <div className={`grid gap-2 ${!whole && next >= 0 ? 'grid-cols-2' : 'grid-cols-1'} @md:flex @md:shrink-0`}>
             {!whole && next >= 0 && (
-              <button type="button" onClick={copyNext} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-rosa px-3.5 font-display text-xs font-bold text-white hover:bg-rosa-deep">
+              <button type="button" onClick={copyNext} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-rosa px-3.5 font-display text-xs font-bold text-white hover:bg-rosa-deep">
                 <SkipForward className="h-4 w-4" />{doneCount ? 'Copiar siguiente' : 'Copiar el 1°'}
               </button>
             )}
@@ -262,9 +262,9 @@ function CopyBlock({ storageKey, label, text, whole = false, focus = false, hidd
         <div className={focus ? '' : 'px-2 py-2 sm:px-3'}>
           {/* How tapping the text works: copy the line, or mark by hand just the part needed. */}
           <div className="flex flex-wrap items-center gap-2 px-1.5 pb-2">
-            <div role="radiogroup" aria-label="Al tocar el texto" className="inline-flex rounded-full bg-papel p-0.5">
+            <div role="radiogroup" aria-label="Al tocar el texto" className="inline-flex rounded-xl bg-papel p-0.5">
               {([['tocar', 'Tocar copia el renglón'], ['marcar', 'Seleccionar texto']] as const).map(([id, text]) => (
-                <button key={id} type="button" role="radio" aria-checked={mode === id} onClick={() => setMode(id)} className={`rounded-full px-3 py-1 font-display text-[11px] font-bold ${mode === id ? 'bg-ciruela text-white' : 'text-piedra'}`}>{text}</button>
+                <button key={id} type="button" role="radio" aria-checked={mode === id} onClick={() => setMode(id)} className={`rounded-lg px-3 py-1 font-display text-[11px] font-bold ${mode === id ? 'bg-ciruela text-white' : 'text-piedra'}`}>{text}</button>
               ))}
             </div>
             <p className="text-[11px] leading-snug text-piedra">{mode === 'tocar' ? 'O el botón del bloque para el párrafo entero.' : 'Seleccioná solo la parte que necesites y tocá "Copiar lo seleccionado".'}{!whole && ' Los títulos en gris no se copian: ya están en la plantilla.'}</p>
@@ -308,11 +308,11 @@ function CopyBlock({ storageKey, label, text, whole = false, focus = false, hidd
           <div className="mx-auto flex max-w-3xl items-center gap-2">
             {copyAll}
             {!whole && next >= 0 ? (
-              <button type="button" onClick={copyNext} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-rosa px-4 font-display text-sm font-bold text-white hover:bg-rosa-deep">
+              <button type="button" onClick={copyNext} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-rosa px-4 font-display text-sm font-bold text-white hover:bg-rosa-deep">
                 <SkipForward className="h-5 w-5" />{doneCount ? `Copiar siguiente (${doneCount + 1} de ${pieces.length})` : 'Copiar el 1° bloque'}
               </button>
             ) : nextStep ? (
-              <button type="button" onClick={nextStep.go} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-whatsapp px-4 font-display text-sm font-bold text-white">
+              <button type="button" onClick={nextStep.go} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-whatsapp px-4 font-display text-sm font-bold text-white">
                 {nextStep.label}<ArrowRight className="h-5 w-5" />
               </button>
             ) : <span className="flex-1" />}
@@ -324,12 +324,12 @@ function CopyBlock({ storageKey, label, text, whole = false, focus = false, hidd
         // pointerdown is cancelled so a click with the mouse doesn't erase the selection before copying it.
         <div className={`fixed inset-x-4 ${floating} z-[60] mx-auto flex max-w-md items-center gap-2`}>
           <button type="button" onPointerDown={(event) => event.preventDefault()} onClick={copyMarked}
-            className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-rosa px-4 py-3 font-display text-sm font-bold text-white shadow-lg">
+            className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-rosa px-4 py-3 font-display text-sm font-bold text-white shadow-lg">
             <Copy className="h-4 w-4 shrink-0" /><span className="truncate">{onReport ? 'Copiar' : 'Copiar lo seleccionado'}: «{marked.replace(/\s+/g, ' ').trim().slice(0, 30)}{marked.trim().length > 30 ? '…' : ''}»</span>
           </button>
           {onReport && (
             <button type="button" onPointerDown={(event) => event.preventDefault()} onClick={() => { const value = marked; setMarked(''); window.getSelection()?.removeAllRanges(); onReport(value) }}
-              className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#ffe9c2] px-4 py-3 font-display text-sm font-bold text-[#5c3700] shadow-lg">
+              className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#ffe9c2] px-4 py-3 font-display text-sm font-bold text-[#5c3700] shadow-lg">
               <AlertTriangle className="h-4 w-4" />Error
             </button>
           )}
@@ -412,11 +412,11 @@ export function TaskWorkspace({ task, actions, status, onClose, onAsk, onReport,
             <p className="truncate text-[15px] font-bold text-ink">{task.pack_name} · {task.client_name}</p>
           </div>
           {onReport && (
-            <button type="button" onClick={() => onReport(tab, '')} aria-label="Reportar un error" title="Reportar un error" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#ffe9c2] px-3 font-display text-xs font-bold text-[#5c3700] hover:brightness-95">
+            <button type="button" onClick={() => onReport(tab, '')} aria-label="Reportar un error" title="Reportar un error" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#ffe9c2] px-3 font-display text-xs font-bold text-[#5c3700] hover:brightness-95">
               <AlertTriangle className="h-4 w-4" /><span><span className="hidden sm:inline">Reportar </span><span className="capitalize sm:lowercase">error</span></span>
             </button>
           )}
-          <a href="https://www.canva.com/" target="_blank" rel="noreferrer" className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 font-display text-xs font-bold text-ciruela hover:border-ciruela">Canva<ExternalLink className="h-3.5 w-3.5" /></a>
+          <a href="https://www.canva.com/" target="_blank" rel="noreferrer" className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 font-display text-xs font-bold text-ciruela hover:border-ciruela">Canva<ExternalLink className="h-3.5 w-3.5" /></a>
         </div>
         <div role="tablist" className="mx-auto flex max-w-3xl gap-1.5 overflow-x-auto px-3 pb-2">
           {sections.map((section) => {
@@ -424,7 +424,7 @@ export function TaskWorkspace({ task, actions, status, onClose, onAsk, onReport,
             const complete = total > 0 && done >= total
             return (
               <button key={section.id} type="button" role="tab" aria-selected={tab === section.id} onClick={() => goTo(section.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 font-display text-sm font-bold ${tab === section.id ? 'bg-ciruela text-white' : 'bg-white text-piedra hover:text-ciruela'}`}>
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-display text-sm font-bold ${tab === section.id ? 'bg-ciruela text-white' : 'bg-white text-piedra hover:text-ciruela'}`}>
                 {complete && <Check className="h-4 w-4 text-whatsapp" />}{section.label}{!section.whole && total > 0 && !complete ? <span className="text-xs font-semibold opacity-75">{done}/{total}</span> : null}
               </button>
             )

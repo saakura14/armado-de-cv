@@ -1,50 +1,29 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { CheerCard, type Character } from '@/components/cheer-card'
 import { formatARS } from '@/lib/catalog'
+import { useSaved } from '@/lib/use-saved'
 
-type Mood = { pending: number; today: number; month: number; count: number; size: number }
-export type CharacterId = 'kenshin' | 'snake' | 'ezio' | 'neon'
+export type CharacterId = 'kenshin' | 'snake' | 'ezio'
+/** His numbers, for the phrases: CVs to do, finished today, earned this month and how close the next payment is. */
+export type Mood = { pending: number; today: number; month: number; count: number; size: number }
 
-/**
- * "Ciudad Neón", a theme for a few days (Vale's idea, for the buzz of the big open-world crime game launched in
- * November 2026): sunset, palm trees, wanted stars and loot, all drawn and written here, without the game's name,
- * characters, logo or art. It turns on once for him on its first day and goes away by itself after NEON_UNTIL,
- * giving him back the character he had before. Change the date to extend it.
- */
-const NEON_UNTIL = 20261130
 const STORAGE_KEY = 'acv-cheer-character'
-function neonOn() { const now = new Date(); return now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate() <= NEON_UNTIL }
-function syncNeon() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (neonOn() && !localStorage.getItem('acv-neon-seen')) {
-      localStorage.setItem('acv-neon-seen', '1')
-      if (saved && saved !== 'neon') localStorage.setItem('acv-cheer-before-neon', saved)
-      localStorage.setItem(STORAGE_KEY, 'neon')
-    } else if (!neonOn() && saved === 'neon') {
-      localStorage.setItem(STORAGE_KEY, localStorage.getItem('acv-cheer-before-neon') ?? 'kenshin')
-    }
-  } catch { /* private mode */ }
-}
-/** Kenshin took Freddie's place (28/12): whoever had Freddie picked, or no one yet, starts with Kenshin. */
-function syncKenshin() {
-  try {
-    for (const key of [STORAGE_KEY, 'acv-cheer-before-neon']) if (localStorage.getItem(key) === 'freddie') localStorage.setItem(key, 'kenshin')
-  } catch { /* private mode */ }
-}
-// Before any card reads the saved character.
-if (typeof window !== 'undefined') { syncKenshin(); syncNeon() }
 
 /**
  * A character he likes cheers him up with phrases in its own style (written here, no song lyrics). The drawings are
- * original silhouettes, not photos or game art. Colors are fixed so the card looks the same in light and dark.
+ * original silhouettes, not photos or game art. Their colors are fixed, so they look the same in light and dark.
  */
-const CHARACTERS: Record<CharacterId, Character<Mood>> = {
+export const CHARACTERS: Record<CharacterId, {
+  name: string; card: string; accent: string; chip: string; bubble: string
+  /** Optional texture over the background (scanlines). */
+  overlay?: string
+  figure: React.ReactNode
+  lines: (mood: Mood) => string[]
+}> = {
   kenshin: {
     name: '⚔️ Kenshin', figure: <Figure id="kenshin" />, card: 'bg-[radial-gradient(120%_90%_at_20%_0%,#8f1f2f_0%,#4a1220_50%,#1f0a10_100%)]',
-    accent: 'text-[#ffc2b0]', bar: 'bg-[linear-gradient(90deg,#ffd1dc,#ff8f7a,#ff4f4f)]', chip: 'bg-[#ffe1e6] text-[#5a0f1c]', bubble: 'bg-[#fff4ef] text-[#4a1220]',
+    accent: 'text-[#ffc2b0]', chip: 'bg-[#ffe1e6] text-[#5a0f1c]', bubble: 'bg-[#fff4ef] text-[#4a1220]',
     lines: ({ pending, today, month }) => [
       'Espada sin filo, textos con filo: así se arma un buen CV. ⚔️',
       '¿Oro? ¿Ya terminaste otro? Este servidor no te vio ni desenvainar. 😳',
@@ -56,7 +35,7 @@ const CHARACTERS: Record<CharacterId, Character<Mood>> = {
   },
   snake: {
     name: '❗ Snake', figure: <Figure id="snake" />, overlay: 'bg-[repeating-linear-gradient(0deg,rgba(125,255,168,0.06)_0_1px,transparent_1px_3px)]', card: 'bg-[linear-gradient(180deg,#0d1f14_0%,#07130c_100%)]',
-    accent: 'text-[#7dffa8]', bar: 'bg-[linear-gradient(90deg,#3ddc84,#b6ff6a)]', chip: 'bg-[#7dffa8] text-[#07130c]', bubble: 'bg-[#0f2d1b] text-[#c9ffd9] ring-1 ring-[#7dffa8]/50 font-mono',
+    accent: 'text-[#7dffa8]', chip: 'bg-[#7dffa8] text-[#07130c]', bubble: 'bg-[#0f2d1b] text-[#c9ffd9] ring-1 ring-[#7dffa8]/50 font-mono',
     lines: ({ pending, today, month }) => [
       '¿Te hice esperar, eh? Vamos con el próximo CV.',
       '📡 Codec: Vale reporta que vas excelente. Cambio.',
@@ -68,7 +47,7 @@ const CHARACTERS: Record<CharacterId, Character<Mood>> = {
   },
   ezio: {
     name: '🦅 Ezio', figure: <Figure id="ezio" />, card: 'bg-[linear-gradient(160deg,#2b2b2e_0%,#151517_60%,#3a0d0d_100%)]',
-    accent: 'text-[#ff5a4e]', bar: 'bg-[linear-gradient(90deg,#e8e4da,#ff5a4e)]', chip: 'bg-[#e8e4da] text-[#151517]', bubble: 'bg-[#f1ece2] text-[#151517]',
+    accent: 'text-[#ff5a4e]', chip: 'bg-[#e8e4da] text-[#151517]', bubble: 'bg-[#f1ece2] text-[#151517]',
     lines: ({ pending, today, month, count, size }) => [
       'Nada es verdad, todo está permitido... menos un CV con errores. 🦅',
       pending ? `Subí al punto de vista: ${pending} ${pending === 1 ? 'CV' : 'CVs'} a la vista.` : 'Desde el punto de vista no se ve ningún CV pendiente. Descansá, hermano.',
@@ -78,54 +57,11 @@ const CHARACTERS: Record<CharacterId, Character<Mood>> = {
       month ? `Florines del mes: ${formatARS(month)}. La Hermandad está orgullosa. 💰` : 'De techo en techo, CV a CV.',
     ],
   },
-  neon: {
-    name: '🌴 Ciudad Neón', figure: <Figure id="neon" />, card: 'bg-[linear-gradient(170deg,#2a0f45_0%,#7a1f6a_58%,#ff7a59_100%)]',
-    accent: 'text-[#5ef2e8]', bar: 'bg-[linear-gradient(90deg,#5ef2e8,#ff7ac6,#ffb36b)]', chip: 'bg-[#5ef2e8] text-[#1a0b2e]', bubble: 'bg-[#fff1f8] text-[#2a0f45]',
-    lines: ({ pending, today, month }) => [
-      'Medio mundo esperó años por su juego. Este CV no hace esperar a nadie: sale hoy. 🌴',
-      pending ? `Nivel de búsqueda ${'★'.repeat(Math.min(pending, 5))}: hay ${pending} ${pending === 1 ? 'CV que te busca' : 'CVs que te buscan'}.` : 'Cero estrellas: nadie te busca. Andá a mirar el atardecer. 🌅',
-      'Subí la radio, bajá la capota y dale al próximo CV. 📻',
-      today ? `Golpes del día: ${today}. La banda te aplaude, socio. 💸` : 'El plan está armado. Falta el primer golpe del día. 🗺️',
-      month ? `Botín del mes: ${formatARS(month)}. Y todo en blanco, eh. 😎` : 'Cada CV suma al botín. ¡A la calle!',
-      'En esta ciudad todos tienen un plan. El tuyo: un CV impecable. 🌆',
-    ],
-  },
 }
+export const CHARACTER_IDS = Object.keys(CHARACTERS) as CharacterId[]
 
-/** Only the characters on today: Ciudad Neón goes first while it lasts and disappears after its date. */
-function activeCharacters() {
-  const { neon, ...rest } = CHARACTERS
-  return (neonOn() ? { neon, ...rest } : rest) as Record<CharacterId, Character<Mood>>
-}
-// Built once, so the card doesn't get a new list on every render.
-const ACTIVE_CHARACTERS = activeCharacters()
-
-/** Original silhouettes: a red-haired swordsman under the moon, a soldier with a bandana in his box, a hooded assassin, a guy in a flowered shirt at sunset. */
+/** Original silhouettes: a red-haired swordsman under the moon, a soldier with a bandana in his box, a hooded assassin. */
 function Figure({ id }: { id: CharacterId }) {
-  if (id === 'neon') return (
-    <svg viewBox="0 0 120 140" className="h-full w-full" aria-hidden>
-      {/* Sunset and a palm tree */}
-      <circle cx="64" cy="70" r="40" fill="#ffb36b" opacity="0.35" />
-      <path d="M12 140 q8 -42 -2 -78" stroke="#12061f" strokeWidth="4" fill="none" />
-      <path d="M10 62 q-14 -4 -22 6 M10 62 q-6 -14 -20 -14 M10 62 q8 -14 22 -12 M10 62 q14 0 20 12" stroke="#12061f" strokeWidth="4" fill="none" strokeLinecap="round" />
-      {/* Wanted stars */}
-      <text x="64" y="20" textAnchor="middle" fontSize="15" fill="#ffd166" fontFamily="system-ui" letterSpacing="2">★★★</text>
-      {/* Head: slicked hair, neon sunglasses, a grin */}
-      <circle cx="64" cy="48" r="11" fill="#d9a77f" />
-      <path d="M53 46 q0 -14 12 -13 q11 1 10 11 q-4 -6 -11 -6 q-7 0 -11 8 z" fill="#1d1418" />
-      <path d="M55 46 h8 v3 q-4 4 -8 0 z M66 46 h8 v3 q-4 4 -8 0 z" fill="#5ef2e8" />
-      <path d="M63 47 h3" stroke="#12061f" strokeWidth="1.4" />
-      <path d="M59 54 q5 3 10 0" stroke="#4a2a1c" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-      {/* Arm up with the phone, flowered shirt, white trousers */}
-      <path d="M82 70 l10 -16" stroke="#ff7ac6" strokeWidth="8" strokeLinecap="round" />
-      <rect x="89" y="36" width="9" height="15" rx="2" fill="#12061f" stroke="#5ef2e8" strokeWidth="1.5" />
-      <path d="M44 62 h40 l4 42 h-48 z" fill="#ff7ac6" />
-      <path d="M58 62 l6 13 l6 -13" fill="#d9a77f" />
-      <circle cx="51" cy="74" r="2.5" fill="#ffd166" /><circle cx="78" cy="80" r="2.5" fill="#ffd166" /><circle cx="54" cy="94" r="2.5" fill="#5ef2e8" /><circle cx="76" cy="96" r="2.5" fill="#ffd166" />
-      <path d="M44 72 l-8 22" stroke="#ff7ac6" strokeWidth="8" strokeLinecap="round" />
-      <path d="M44 104 h40 l-4 32 h-11 l-5 -24 l-5 24 h-11 z" fill="#f4f1ea" />
-    </svg>
-  )
   if (id === 'kenshin') return (
     <svg viewBox="0 0 120 140" className="h-full w-full" aria-hidden>
       {/* Full moon and a few petals */}
@@ -190,25 +126,16 @@ function Figure({ id }: { id: CharacterId }) {
   )
 }
 
-/** His favorite characters cheer him up: a phrase that changes, what he made this month and how close the next payment is. */
-export function TeamCheer(mood: Mood) {
-  return (
-    <CheerCard characters={ACTIVE_CHARACTERS} storageKey={STORAGE_KEY} mood={mood}
-      meter={{ label: 'Este mes juntaste', value: formatARS(mood.month), side: <>Cobro: <b className="text-white">{mood.count}/{mood.size}</b></>, progress: mood.count / Math.max(mood.size, 1), progressLabel: 'Próximo cobro' }} />
-  )
-}
-
 const CELEBRATION: Record<CharacterId, { title: string; text: (count: number) => string }> = {
   kenshin: { title: '¡Oro! ¡Lo lograste!', text: (count) => `¡${count} CVs, cada uno de un corte limpio! Este servidor se inclina ante tu espada. El cobro te espera en el dojo. ⚔️🌸` },
   snake: { title: 'MISIÓN CUMPLIDA ★', text: (count) => `${count} objetivos completados sin que nadie te detecte. Rango: leyenda. ¿Te hice esperar, eh? Extracción con el cobro asegurada. 📦` },
   ezio: { title: 'Sincronización 100%', text: (count) => `${count} CVs completados. La Hermandad celebra tu trabajo: ¡salto de fe hacia tu cobro! 🦅` },
-  neon: { title: '¡GOLPE MAESTRO!', text: (count) => `${count} CVs y ni una sirena. El botín del cobro ya es tuyo, socio. 🌴💸` },
 }
 const CONFETTI = ['#f6c945', '#ff4f7b', '#7dffa8', '#6fb6ff', '#ffffff', '#ff8a3d']
 
 /** Full screen party when he completes the CVs of a payment: his character jumps, confetti falls and it congratulates him. */
 export function TeamCelebration({ count, onClose }: { count: number; onClose: () => void }) {
-  const id = useCheerCharacter()
+  const [id] = useCheerCharacter()
   const look = CHARACTERS[id]
   const words = CELEBRATION[id]
   return (
@@ -228,16 +155,11 @@ export function TeamCelebration({ count, onClose }: { count: number; onClose: ()
   )
 }
 
-/** The character he picked on the cheering card (Kenshin until he picks one). Follows the change right away. */
+/** The character he picked on the greeting (Kenshin until he picks one). Everything that uses it changes right away. */
 export function useCheerCharacter() {
-  const [id, setId] = useState<CharacterId>('kenshin')
-  useEffect(() => {
-    function read() { try { const saved = localStorage.getItem(STORAGE_KEY); if (saved && saved in ACTIVE_CHARACTERS) setId(saved as CharacterId) } catch { /* private mode */ } }
-    read()
-    window.addEventListener('acv-character', read)
-    return () => window.removeEventListener('acv-character', read)
-  }, [])
-  return id
+  const [saved, save] = useSaved(STORAGE_KEY, 'acv-character')
+  const id: CharacterId = CHARACTER_IDS.find((item) => item === saved) ?? 'kenshin'
+  return [id, save as (id: CharacterId) => void] as const
 }
 
 /** An urgent CV, in the style of his character: the alert over Snake's head, the hidden blade, Kenshin's duel. */
@@ -245,10 +167,9 @@ const URGENT_MARK: Record<CharacterId, { icon: string; label: string }> = {
   snake: { icon: '❗', label: '¡Alerta!' },
   ezio: { icon: '🗡️', label: 'Objetivo prioritario' },
   kenshin: { icon: '⚔️', label: 'Duelo de hoy' },
-  neon: { icon: '🚨', label: 'Te buscan' },
 }
 export function UrgentMark({ compact = false, short = false }: { compact?: boolean; short?: boolean }) {
-  const id = useCheerCharacter()
+  const [id] = useCheerCharacter()
   const mark = URGENT_MARK[id]
   // Snake's "!" pops up when it appears, like when a guard spots him.
   const pop = id === 'snake' ? ' inline-block animate-[alert-pop_0.7s_ease-out_2]' : ''
@@ -279,28 +200,20 @@ const DONE_LINES: Record<CharacterId, string[]> = {
     'La Hermandad está orgullosa. Los Templarios te miran: no les des el gusto de un atraso.',
     'Otro objetivo menos. Si el próximo no sale a tiempo, te toca subir a todas las atalayas de Florencia. A pie. 🦅',
   ],
-  neon: [
-    'Trabajo limpio. Si el próximo se atrasa, te toca manejar el auto de escape… en bici. 🚲',
-    'Impecable, socio. Un CV tarde y las estrellas aparecen arriba de TU cabeza. ⭐',
-    'Golpe perfecto. Atrasate con el próximo y lavás todos los autos de la banda. 🧽',
-    'Buenísimo. Si el siguiente se demora, tu próximo auto de escape es un carrito de supermercado. 🛒',
-    'Otro botín a la bolsa. Un atraso y te dejo de copiloto con la misma canción en loop todo el viaje. 📻',
-  ],
 }
 
-const BURST: Record<CharacterId, string> = { snake: '★', ezio: '🍂', kenshin: '🌸', neon: '💸' }
+const BURST: Record<CharacterId, string> = { snake: '★', ezio: '🍂', kenshin: '🌸' }
 
 /** What his character asks when he is about to report a mistake in a text, and what it says once it was sent. */
 const REPORT_LINES: Record<CharacterId, { ask: string; sent: string[] }> = {
   kenshin: { ask: '¿Oro? ¿Algo no está bien en este texto? Contale a Vale y sigan el camino.', sent: ['Buen ojo. Ni un espadachín lo hubiera visto tan rápido. 🌸', 'Reportado de un solo corte. Este servidor confía en tu vista. ⚔️'] },
   snake: { ask: '📡 Codec abierto. Describí la anomalía, la base escucha.', sent: ['❗ Anomalía transmitida. Buen trabajo de reconocimiento. 📡', 'Codec: la base recibió el reporte. Seguí en silencio. 📦'] },
   ezio: { ask: 'La vista de águila encontró algo. ¿Qué viste, hermano?', sent: ['Nada se le escapa a tu vista de águila. La Hermandad ya está avisada. 🦅', 'Paloma mensajera en camino. Buen ojo, hermano. 🕊️'] },
-  neon: { ask: '¿Algo raro en el plan? Pasale el dato a Vale.', sent: ['Dato entregado, socio. Con ese ojo no nos agarra nadie. 😎'] },
 }
 
 /** On top of the report form: his character asking what he found. */
 export function ReportAsk() {
-  const id = useCheerCharacter()
+  const [id] = useCheerCharacter()
   const look = CHARACTERS[id]
   return (
     <div className={`relative flex items-end gap-2 overflow-hidden pl-4 pr-14 pt-3 text-white ${look.card}`}>
@@ -313,7 +226,7 @@ export function ReportAsk() {
 
 /** The message when he finishes a CV (or reports a mistake): his character's colors, a phrase of its own and how it went (his time, the next one). */
 export function FinishCheer({ text, moment = 'done' }: { text: string; moment?: 'done' | 'report' }) {
-  const id = useCheerCharacter()
+  const [id] = useCheerCharacter()
   const look = CHARACTERS[id]
   const [pick] = useState(() => Math.floor(Math.random() * 1000))
   const lines = moment === 'report' ? REPORT_LINES[id].sent : DONE_LINES[id]
@@ -334,38 +247,28 @@ export function FinishCheer({ text, moment = 'done' }: { text: string; moment?: 
   )
 }
 
-/** While Ciudad Neón lasts: the message on the "new version" banner of his panel. */
-export function neonUpdateMessage() {
-  return neonOn() ? '🌴🎮 Hay una versión nueva del panel, con guiño a GTA 6. ¡Actualizá y mirá!' : undefined
-}
-
-/** Once per device, the first time he opens the panel after a change: what's new, and trying the new character. Change NEWS_KEY for the next news. */
-const NEWS_KEY = 'acv-news-kenshin'
+/** Once per device, the first time he opens the panel after a change: what's new. Change NEWS_KEY for the next news. */
+const NEWS_KEY = 'acv-news-paisajes'
 export function PanelNews() {
   const [open, setOpen] = useState(false)
   useEffect(() => { try { if (!localStorage.getItem(NEWS_KEY)) setOpen(true) } catch { /* private mode */ } }, [])
-  const current = useCheerCharacter()
+  const [id] = useCheerCharacter()
   if (!open) return null
-  const look = CHARACTERS.kenshin
-  function close(pick: boolean) {
-    setOpen(false)
-    try { localStorage.setItem(NEWS_KEY, '1'); if (pick) localStorage.setItem(STORAGE_KEY, 'kenshin') } catch { /* private mode */ }
-    if (pick) window.dispatchEvent(new Event('acv-character'))
-  }
+  const look = CHARACTERS[id]
+  function close() { setOpen(false); try { localStorage.setItem(NEWS_KEY, '1') } catch { /* private mode */ } }
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#1f0a10]/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Novedades del panel">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Novedades del panel">
       <div className={`relative max-h-full w-full max-w-sm animate-[goal-in_0.5s_ease-out] overflow-y-auto rounded-3xl p-5 text-center text-white shadow-2xl ${look.card}`}>
         <p className={`font-display text-xs font-extrabold uppercase tracking-[0.25em] ${look.accent}`}>Novedades del panel</p>
-        <p className="mt-1 font-display text-2xl font-extrabold">⚔️ Llegó Kenshin</p>
-        <div className="mx-auto mt-2 h-36 w-28 animate-[cheer-bounce_1.6s_ease-in-out_infinite] motion-reduce:animate-none">{look.figure}</div>
+        <p className="mt-1 font-display text-2xl font-extrabold">Tu panel, renovado</p>
+        <div className="mx-auto mt-2 h-32 w-28 animate-[cheer-bounce_1.6s_ease-in-out_infinite] motion-reduce:animate-none">{look.figure}</div>
         <ul className={`mt-3 space-y-2 rounded-2xl px-4 py-3 text-left text-sm font-semibold leading-snug ${look.bubble}`}>
-          <li>🌸 Reemplaza a Freddie, con su propio fondo y sus frases.</li>
-          <li>⚠️ ¿Encontraste un error en un CV? Ahora hay un botón <b>Reportar error</b>: le llega a Vale y te avisa cuando está corregido.</li>
+          <li>🏯 Cada personaje tiene su propio paisaje y sus colores: Kenshin, Snake y Ezio. Se cambia arriba, en el saludo.</li>
+          <li>🍃 El fondo se mueve con el dedo. Si te distrae, lo frenás con el botón de pausa.</li>
+          <li>🌙 Con el modo oscuro, el paisaje se hace de noche.</li>
+          <li>⚠️ ¿Un error en un CV? Usá <b>Reportar error</b>: le llega a Vale.</li>
         </ul>
-        <div className="mt-4 grid gap-2">
-          <button type="button" onClick={() => close(true)} className={`rounded-full px-6 py-3 font-display text-base font-extrabold shadow-lg ${look.chip}`}>{current === 'kenshin' ? '¡Vamos! ⚔️' : 'Elegir a Kenshin'}</button>
-          {current !== 'kenshin' && <button type="button" onClick={() => close(false)} className="rounded-full bg-white/10 px-6 py-2.5 font-display text-sm font-bold text-white hover:bg-white/20">Me quedo con {CHARACTERS[current].name}</button>}
-        </div>
+        <button type="button" onClick={close} className={`mt-4 w-full rounded-xl px-6 py-3 font-display text-base font-extrabold shadow-lg ${look.chip}`}>¡Vamos!</button>
       </div>
     </div>
   )

@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSaved } from '@/lib/use-saved'
 
 export type CharacterId = 'sakura' | 'inuyasha' | 'serena'
 /** Her sales of today and of this month (only how many: no money and no goals). */
@@ -60,40 +61,11 @@ export const CHARACTERS: Record<CharacterId, {
 }
 export const CHARACTER_IDS = Object.keys(CHARACTERS) as CharacterId[]
 
-/** A choice remembered on this device and shared by everything on the screen that uses it. */
-function useSaved(key: string, event: string) {
-  const [value, setValue] = useState<string | null>(null)
-  useEffect(() => {
-    const read = () => { try { setValue(localStorage.getItem(key)) } catch { /* private mode */ } }
-    read()
-    window.addEventListener(event, read)
-    return () => window.removeEventListener(event, read)
-  }, [key, event])
-  const save = useCallback((next: string) => {
-    try { localStorage.setItem(key, next) } catch { /* private mode */ }
-    setValue(next)
-    window.dispatchEvent(new Event(event))
-  }, [key, event])
-  return [value, save] as const
-}
-
 export function useCharacter() {
   const [saved, save] = useSaved(KEY, 'acv-character')
   const id: CharacterId = CHARACTER_IDS.find((item) => item === saved) ?? 'sakura'
   return [id, save as (id: CharacterId) => void] as const
 }
-
-/** Whether the background moves: on by default, unless the device asks for less motion. */
-export function useMotion() {
-  const [saved, save] = useSaved('acv-panel-motion', 'acv-motion')
-  const [reduced, setReduced] = useState(false)
-  useEffect(() => { setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches) }, [])
-  const moving = saved ? saved === 'on' : !reduced
-  return [moving, () => save(moving ? 'off' : 'on')] as const
-}
-
-/** Something went forward (an order delivered, a payment in): the background and the character celebrate it. */
-export const celebrate = (text: string) => { window.dispatchEvent(new CustomEvent('acv-celebrate', { detail: text })) }
 
 /** The last celebration of the last seconds, for the character to say it. */
 export function useCelebration() {

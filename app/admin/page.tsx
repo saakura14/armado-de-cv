@@ -25,7 +25,7 @@ import { EbooksAdmin } from '@/components/admin/ebooks-admin'
 import { FaqsAdmin } from '@/components/admin/faqs-admin'
 import { FormAdmin } from '@/components/admin/form-admin'
 import { OrdersAdmin, type Filter } from '@/components/admin/orders-admin'
-import { PageScene } from '@/components/admin/scene'
+import { PanelScene } from '@/components/admin/scene'
 import { PaymentAdmin } from '@/components/admin/payment-admin'
 import { ProductsAdmin } from '@/components/admin/products-admin'
 import { SessionsAdmin } from '@/components/admin/sessions-admin'
@@ -237,7 +237,7 @@ export default function AdminPage() {
 
   return (
     <div className="acv-admin relative isolate min-h-dvh lg:flex">
-      <PageScene />
+      <PanelScene />
 
       {/* Computer: every section on the left, by area */}
       <aside className="sticky top-0 z-40 hidden h-dvh w-52 shrink-0 flex-col gap-4 overflow-y-auto border-r border-line bg-white px-3 py-4 lg:flex">

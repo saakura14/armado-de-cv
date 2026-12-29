@@ -1,6 +1,4 @@
-import type { CharacterId } from './characters'
-
-type Kind = 'petal' | 'leaf' | 'firefly' | 'star' | 'spark'
+export type Kind = 'petal' | 'leaf' | 'firefly' | 'star' | 'spark' | 'snow' | 'signal' | 'autumn' | 'feather'
 type Particle = {
   kind: Kind; x: number; y: number; size: number; angle: number
   /** Its own rhythm, so they don't move all together. */
@@ -11,16 +9,13 @@ type Particle = {
   life: number
 }
 
-const KINDS: Record<CharacterId, Kind[]> = {
-  sakura: ['petal'],
-  inuyasha: ['leaf', 'firefly', 'firefly'],
-  serena: ['star', 'star', 'star', 'spark'],
-}
+/** Leaves of the forest, and dry ones of the sunset. */
+const LEAVES = { leaf: ['#d9903b', '#6fa35c'], autumn: ['#c8502b', '#e2a03f'] }
 const WIND_REACH = 110
 /** From here on it is a computer: more of them and a bit larger, since the cards cover most of the landscape. */
 const WIDE = 900
 
-/** What floats over a landscape: petals, leaves and fireflies, or stars. It draws on a canvas and answers to the pointer. */
+/** What floats over a landscape: petals, leaves, stars, snow... (`kinds`, one after the other). It draws on a canvas and answers to the pointer. */
 export class ParticleField {
   private particles: Particle[] = []
   private comet: { x: number; y: number; life: number } | null = null
@@ -28,7 +23,7 @@ export class ParticleField {
   private height = 0
   private time = 0
 
-  constructor(private canvas: HTMLCanvasElement, private character: CharacterId, private density: number, private onDark: boolean) {}
+  constructor(private canvas: HTMLCanvasElement, private kinds: Kind[], private density: number, private onDark: boolean) {}
 
   /** Follows the size of its box; false while it isn't on screen. */
   private fit() {
@@ -50,7 +45,7 @@ export class ParticleField {
   }
 
   private create(index: number, x: number, y: number): Particle {
-    const kinds = KINDS[this.character]
+    const { kinds } = this
     return { kind: kinds[index % kinds.length], x, y, size: (0.7 + Math.random() * 0.8) * (this.width >= WIDE ? 1.3 : 1), angle: Math.random() * 6.28, phase: Math.random() * 6.28, vx: 0, vy: 0, life: Infinity }
   }
 
@@ -90,7 +85,7 @@ export class ParticleField {
       this.particles = this.particles.filter((particle) => particle.life > 0)
     }
     for (const particle of this.particles) this.draw(context, particle)
-    if (this.character === 'serena') this.shootingStar(context, moving)
+    if (this.kinds.includes('star')) this.shootingStar(context, moving)
   }
 
   private move(particle: Particle) {
@@ -101,11 +96,19 @@ export class ParticleField {
     particle.vy *= 0.94
     particle.x += particle.vx
     particle.y += particle.vy
-    if (particle.kind === 'petal' || particle.kind === 'leaf') {
+    if (particle.kind === 'petal' || particle.kind === 'leaf' || particle.kind === 'autumn') {
       particle.y += 0.55 * particle.size
       particle.x += -0.35 + breeze + Math.sin(time / 38 + particle.phase) * 0.55
       particle.angle += 0.02 * particle.size
-    } else if (particle.kind === 'firefly') {
+    } else if (particle.kind === 'snow') {
+      particle.y += 0.7 * particle.size
+      particle.x += breeze * 0.7 + Math.sin(time / 55 + particle.phase) * 0.3
+    } else if (particle.kind === 'feather') {
+      // It swings from side to side while it comes down.
+      particle.y += 0.4 * particle.size
+      particle.x += Math.cos(time / 45 + particle.phase) * 1.1
+      particle.angle = Math.sin(time / 45 + particle.phase) * 0.7 + 1.2
+    } else if (particle.kind === 'firefly' || particle.kind === 'signal') {
       particle.x += Math.cos(time / 60 + particle.phase) * 0.45
       particle.y += Math.sin(time / 47 + particle.phase * 2) * 0.4
     } else if (particle.kind === 'spark') {
@@ -136,16 +139,42 @@ export class ParticleField {
       context.lineTo(1.5, -7)
       context.bezierCurveTo(6, -7, 8, 2, 0, 7)
       context.fill()
-    } else if (kind === 'leaf') {
+    } else if (kind === 'leaf' || kind === 'autumn') {
       context.rotate(angle)
       context.scale(size, size * (0.5 + 0.5 * turn(50)))
       context.globalAlpha = 0.9 * fade
-      context.fillStyle = phase > 3 ? '#d9903b' : '#6fa35c'
+      context.fillStyle = LEAVES[kind][phase > 3 ? 0 : 1]
       context.beginPath()
       context.moveTo(0, 9)
       context.quadraticCurveTo(-7, 0, 0, -9)
       context.quadraticCurveTo(7, 0, 0, 9)
       context.fill()
+    } else if (kind === 'snow') {
+      context.globalAlpha = 0.9 * fade
+      context.fillStyle = this.onDark ? '#ffffff' : '#a9cdb8'
+      context.beginPath()
+      context.arc(0, 0, 2.6 * size, 0, 7)
+      context.fill()
+    } else if (kind === 'signal') {
+      context.globalAlpha = (0.25 + 0.75 * turn(40)) * fade
+      context.fillStyle = this.onDark ? '#7dffa8' : '#2f9b5f'
+      context.fillRect(-2 * size, -2 * size, 4 * size, 4 * size)
+    } else if (kind === 'feather') {
+      context.rotate(angle)
+      context.scale(size, size)
+      context.globalAlpha = 0.9 * fade
+      context.fillStyle = this.onDark ? '#f3e6d0' : '#a98a6e'
+      context.beginPath()
+      context.moveTo(0, 12)
+      context.quadraticCurveTo(-6, 0, 1, -12)
+      context.quadraticCurveTo(6, -2, 0, 12)
+      context.fill()
+      context.strokeStyle = '#7a5a44'
+      context.lineWidth = 0.8
+      context.beginPath()
+      context.moveTo(0, 15)
+      context.lineTo(0.5, -8)
+      context.stroke()
     } else if (kind === 'firefly') {
       const glow = (0.35 + 0.65 * turn(55)) * fade
       for (const [radius, alpha, color] of [[7, glow * 0.35, '#ffe27a'], [2.2, glow, this.onDark ? '#fff3b0' : '#e9b83a']] as const) {

@@ -122,7 +122,7 @@ export function ReportSheet({ task, section, quote: initialQuote, preview, membe
           {error && <p role="alert" className="rounded-xl bg-petalo-wash px-3 py-2 text-sm font-semibold text-rosa-deep">{error}</p>}
         </div>
         <div className="border-t border-line px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">
-          <button type="button" onClick={send} disabled={!ready || busy} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-rosa px-4 font-display text-sm font-bold text-white hover:bg-rosa-deep disabled:opacity-40">
+          <button type="button" onClick={send} disabled={!ready || busy} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-rosa px-4 font-display text-sm font-bold text-white hover:bg-rosa-deep disabled:opacity-40">
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-4 w-4" />}Avisarle a Vale
           </button>
           {!ready && <p className="mt-1.5 text-center text-xs text-piedra">{kind ? 'Poné la parte que está mal o contá qué viste.' : 'Elegí qué pasa.'}</p>}
