@@ -200,7 +200,7 @@ function TaskTools({ task, onChanged }: { task: TeamTask; onChanged: () => void 
     if (error) flash.show('error', errorMessage(error)); else onChanged()
   }
   async function unassign() {
-    if (!window.confirm(`¿Sacarle el CV del pedido #${task.order_number}? Lo vas a poder asignar de nuevo desde Pedidos.`)) return
+    if (!window.confirm(`¿Sacarle el CV del pedido #${task.order_number}? Los textos vuelven al pedido: lo podés asignar de nuevo cuando quieras.`)) return
     const { error } = await supabase.from('team_tasks').delete().eq('id', task.id)
     if (error) flash.show('error', errorMessage(error)); else onChanged()
   }

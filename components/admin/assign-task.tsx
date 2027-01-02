@@ -59,14 +59,16 @@ function AssignDialog({ order, item, clientName, onClose, onSaved }: { order: Or
 
   // Texts Claude already wrote for this pack come pre-filled (she reviews them before assigning).
   useEffect(() => {
-    supabase.from('cv_drafts').select('status, cv_modern, cv_ats, letter, has_letter, translations').eq('order_item_id', item.id).maybeSingle().then(({ data }) => {
-      const draft = data as Pick<Draft, 'status' | 'cv_modern' | 'cv_ats' | 'letter' | 'has_letter' | 'translations'> | null
+    supabase.from('cv_drafts').select('status, cv_modern, cv_ats, letter, has_letter, translations, team_notes').eq('order_item_id', item.id).maybeSingle().then(({ data }) => {
+      const draft = data as (Pick<Draft, 'status' | 'cv_modern' | 'cv_ats' | 'letter' | 'has_letter' | 'translations'> & { team_notes: string | null }) | null
       if (draft?.status !== 'listo') return
       setModern((current) => current || draft.cv_modern || '')
       setAts((current) => current || draft.cv_ats || '')
       setLetter((current) => current || draft.letter || '')
       setTranslations((current) => (current.some((row) => row.cv_ats.trim() || row.cv_modern.trim()) ? current : withLanguages(itemLanguages(item), draft.translations)))
       if (draft.letter) setHasLetter(true)
+      // The note it had, if she took it back from the team.
+      setNotes((current) => current || draft.team_notes || '')
       setFromClaude(true)
     })
   }, [item.id])
@@ -88,25 +90,22 @@ function AssignDialog({ order, item, clientName, onClose, onSaved }: { order: Or
     const member = members?.find((row) => row.id === memberId)
     if (!member) return
     setBusy(true)
-    const { data, error } = await supabase.from('team_tasks').insert({
-      member_id: member.id, order_id: order.id, order_item_id: item.id, order_number: order.number,
-      client_name: clientName, pack_name: item.product_name,
+    const texts = {
       cv_modern: atsOnly ? '' : modern.trim(), cv_ats: ats.trim(), has_letter: !atsOnly && hasLetter, letter: !atsOnly && hasLetter ? letter.trim() || null : null,
       translations: cleanTranslations(translations, atsOnly),
+    }
+    const { data, error } = await supabase.from('team_tasks').insert({
+      member_id: member.id, order_id: order.id, order_item_id: item.id, order_number: order.number,
+      client_name: clientName, pack_name: item.product_name, ...texts,
       notes: notes.trim() || null, due_on: due || null, urgent, rate: rate === '' ? member.rate : Number(rate),
     }).select('id').single()
     setBusy(false)
     if (error) { flash.show('error', /duplicate|unique/i.test(error.message) ? 'Este pack ya está asignado.' : errorMessage(error)); return }
     // The member gets a notification on their phone. The order moves to "En proceso" in the database (team_task_starts_order).
     supabase.functions.invoke('notify-admin', { body: { task_id: (data as { id: string }).id, kind: 'task_assigned' } }).then(() => undefined, () => undefined)
-    // The texts are now with the team: Claude's draft and the client's files go away (and a queued one isn't written).
-    const { data: draft } = await supabase.from('cv_drafts').select('files, feedback_files').eq('order_item_id', item.id).maybeSingle()
-    if (draft) {
-      // The customer's own form files (forms/…) stay: the LinkedIn of the same order may still need them.
-      const stored = [...(draft.files as string[]), ...((draft.feedback_files as string[] | null) ?? [])].filter((path) => !path.startsWith('forms/'))
-      if (stored.length) await supabase.storage.from('cv-sources').remove(stored)
-      await supabase.from('cv_drafts').delete().eq('order_item_id', item.id)
-    }
+    // The draft stays, with the final texts and the customer's material (a queued one isn't written): taking the CV back
+    // from the team finds it all there (the trigger team_task_texts_back also brings any correction made meanwhile).
+    await supabase.from('cv_drafts').update({ ...texts, team_notes: notes.trim() || null, status: 'listo', error: null, feedback: null }).eq('order_item_id', item.id)
     onSaved()
     onClose()
   }
@@ -554,15 +553,7 @@ function ResetDialog({ order, item, task, memberName, onClose, onDone }: { order
 
   async function reset() {
     setBusy(true)
-    const { data: draft } = await supabase.from('cv_drafts').select('files, feedback_files').eq('order_item_id', item.id).maybeSingle()
-    if (draft) {
-      const stored = [...((draft.files as string[] | null) ?? []), ...((draft.feedback_files as string[] | null) ?? [])].filter((path) => !path.startsWith('forms/'))
-      if (stored.length) await supabase.storage.from('cv-sources').remove(stored)
-      const { error } = await supabase.from('cv_drafts').delete().eq('order_item_id', item.id)
-      if (error) { setBusy(false); flash.show('error', errorMessage(error)); return }
-    }
-    const { error: buildError } = await supabase.from('cv_builds').delete().eq('order_item_id', item.id)
-    if (buildError) { setBusy(false); flash.show('error', errorMessage(buildError)); return }
+    // The task first: removing it gives its texts back to the draft, and here those have to go too.
     if (task) {
       const { data: row } = await supabase.from('team_tasks').select('client_name, notes').eq('id', task.id).maybeSingle()
       const today = new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })
@@ -574,6 +565,15 @@ function ResetDialog({ order, item, task, memberName, onClose, onDone }: { order
         : await supabase.from('team_tasks').delete().eq('id', task.id)
       if (error) { setBusy(false); flash.show('error', errorMessage(error)); return }
     }
+    const { data: draft } = await supabase.from('cv_drafts').select('files, feedback_files').eq('order_item_id', item.id).maybeSingle()
+    if (draft) {
+      const stored = [...((draft.files as string[] | null) ?? []), ...((draft.feedback_files as string[] | null) ?? [])].filter((path) => !path.startsWith('forms/'))
+      if (stored.length) await supabase.storage.from('cv-sources').remove(stored)
+      const { error } = await supabase.from('cv_drafts').delete().eq('order_item_id', item.id)
+      if (error) { setBusy(false); flash.show('error', errorMessage(error)); return }
+    }
+    const { error: buildError } = await supabase.from('cv_builds').delete().eq('order_item_id', item.id)
+    if (buildError) { setBusy(false); flash.show('error', errorMessage(buildError)); return }
     setBusy(false)
     onDone()
     onClose()
