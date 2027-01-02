@@ -17,7 +17,7 @@ export const STAGES: { id: Stage; label: string; hint: string }[] = [
   { id: 'textos', label: 'Textos para el equipo', hint: 'CVs pagados que todavía no le pasaste al equipo, primero los Express y después en orden de pedido: empezá por el primero. Los que esperan al cliente van aparte, abajo, hasta que te pase la info.' },
   { id: 'cobrar', label: 'Por cobrar', hint: 'Sin pagar, comprobantes por revisar y transferencias por verificar.' },
   { id: 'arrancar', label: 'Para arrancar', hint: 'Pagados y sin empezar. Primero los que vencen antes.' },
-  { id: 'proceso', label: 'En proceso', hint: 'Los que estás haciendo vos, ordenados por vencimiento.' },
+  { id: 'proceso', label: 'En proceso', hint: 'Primero los que estás haciendo vos y después los que está armando el equipo, por vencimiento.' },
   { id: 'revisar', label: 'Listos del equipo', hint: 'El equipo ya los terminó: revisalos y entregalos.' },
   { id: 'equipo', label: 'En el equipo', hint: 'Los está armando el equipo. Cuando los termina pasan solos a "Listos del equipo".' },
   { id: 'esperando', label: 'Esperando al cliente', hint: 'El plazo está en pausa hasta que el cliente responda.' },
@@ -172,7 +172,9 @@ export function sortForStage(stage: Stage, orders: Order[], reasons: Map<string,
     case 'prioridad': return list.sort((a, b) => Number(Boolean(a.waiting_since)) - Number(Boolean(b.waiting_since)) || dueTime(a) - dueTime(b) || Number(hasExpress(b)) - Number(hasExpress(a)) || time(a.paid_at) - time(b.paid_at))
     case 'hoy': return list.sort((a, b) => (reasons.get(a.id)?.rank ?? 9) - (reasons.get(b.id)?.rank ?? 9) || dueTime(a) - dueTime(b) || time(a.created_at) - time(b.created_at))
     case 'cobrar': return list.sort((a, b) => Number(b.status === 'payment_review' || b.payment_check === 'pending') - Number(a.status === 'payment_review' || a.payment_check === 'pending') || time(a.created_at) - time(b.created_at))
-    case 'arrancar': case 'proceso': case 'revisar': case 'equipo': return list.sort((a, b) => dueTime(a) - dueTime(b) || time(a.paid_at) - time(b.paid_at))
+    // Hers first, then the ones the team is building.
+    case 'proceso': return list.sort((a, b) => Number(teamState(a) === 'working') - Number(teamState(b) === 'working') || dueTime(a) - dueTime(b) || time(a.paid_at) - time(b.paid_at))
+    case 'arrancar': case 'revisar': case 'equipo': return list.sort((a, b) => dueTime(a) - dueTime(b) || time(a.paid_at) - time(b.paid_at))
     case 'esperando': return list.sort((a, b) => time(a.waiting_since ?? a.paid_at) - time(b.waiting_since ?? b.paid_at))
     case 'linkedin': return list.sort((a, b) => time(a.delivered_at) - time(b.delivered_at))
     case 'entregados': return list.sort((a, b) => time(b.delivered_at ?? b.paid_at) - time(a.delivered_at ?? a.paid_at))

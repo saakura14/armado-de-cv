@@ -5,7 +5,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Hourglass, Link2, RefreshCw } f
 import { formatARS } from '@/lib/catalog'
 import { deliveryDeadline, nextDueText, teamDueOn } from '@/lib/dashboard'
 import { STAGES, kindsOf, missesLinkedIn, moveTo, needsTexts, notStarted, priorityReason, sortForStage, stageOf, textsReason, toStage, todayReason, type Kind, type LegacyFilter, type Reason, type Stage } from '@/lib/order-stages'
-import { stepShare } from '@/lib/order-steps'
+import { memberName, stepShare } from '@/lib/order-steps'
 import { ORDER_SELECT, STATUS } from '@/lib/orders'
 import { errorMessage, supabase } from '@/lib/supabase'
 import { CharacterPeek } from './characters'
@@ -44,6 +44,8 @@ function OrderRow({ order, buyer, fresh, reason, open, onOpen, onDragStart }: { 
   const name = order.customer_name || buyer?.full_name || buyer?.email || 'Cliente'
   const initials = name.split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase()
   const chip = rowChip(order, reason)
+  // With the team: who is building it.
+  const builder = stageOf(order) === 'equipo' ? order.team_tasks?.find((task) => task.status !== 'terminado') : undefined
   return (
     <button type="button" draggable onDragStart={onDragStart} onClick={onOpen} aria-expanded={open}
       className={`acv-card flex w-full items-center gap-3 px-3 py-2.5 text-left transition-shadow md:cursor-grab md:active:cursor-grabbing ${open ? 'ring-2 ring-rosa' : 'hover:ring-1 hover:ring-rosa/40'}`}>
@@ -52,7 +54,7 @@ function OrderRow({ order, buyer, fresh, reason, open, onOpen, onDragStart }: { 
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5"><span className="truncate font-display text-sm font-bold text-ink">{name}</span>{fresh && <span className="shrink-0 rounded-full bg-rosa px-1.5 py-0.5 font-display text-[10px] font-bold leading-none text-white">Nuevo</span>}</span>
-        <span className="block truncate text-xs text-piedra">#{order.number} · {order.order_items.map((item) => item.product_name).join(' + ')}</span>
+        <span className="block truncate text-xs text-piedra">#{order.number} · {builder && <b className="font-semibold text-rosa-deep">{memberName(builder)} · </b>}{order.order_items.map((item) => item.product_name).join(' + ')}</span>
       </span>
       {chip.label !== 'Nuevo' && <span className={`max-w-32 shrink-0 rounded-full px-2.5 py-1 text-center font-display text-[11px] font-bold leading-tight ${chip.tone}`}>{chip.label}</span>}
       <ChevronDown aria-hidden className={`h-4 w-4 shrink-0 text-piedra transition-transform lg:-rotate-90 ${open ? 'rotate-180' : ''}`} />
@@ -181,7 +183,10 @@ export function OrdersAdmin({ initialFilter = 'hoy', initialSearch = '', onNewSa
   const byStage = useMemo(() => {
     const groups = Object.fromEntries(STAGES.map((item) => [item.id, [] as AdminOrder[]])) as Record<Stage, AdminOrder[]>
     for (const order of filtered) {
-      groups[stageOf(order)].push(order)
+      const at = stageOf(order)
+      groups[at].push(order)
+      // The ones the team is building are in progress too.
+      if (at === 'equipo') groups.proceso.push(order)
       if (reasons.get(order.id)) groups.hoy.push(order)
       if (isNew(order)) groups.nuevos.push(order)
       if (needsTexts(order)) groups.textos.push(order)
@@ -245,7 +250,9 @@ export function OrdersAdmin({ initialFilter = 'hoy', initialSearch = '', onNewSa
     const move = moveTo(order, target)
     const label = STAGES.find((item) => item.id === target)?.label ?? ''
     if (!move) {
-      if (stageOf(order) !== target) flash.show('error', `El pedido #${order.number} no se puede pasar a "${label}" arrastrándolo: hacelo desde su ficha.`)
+      // The team's are already in En proceso: nothing to move.
+      const at = stageOf(order)
+      if (at !== target && !(at === 'equipo' && target === 'proceso')) flash.show('error', `El pedido #${order.number} no se puede pasar a "${label}" arrastrándolo: hacelo desde su ficha.`)
       return
     }
     if (move.kind === 'status' && move.confirm === 'paid' && !window.confirm(`¿Ya te llegó el pago de ${formatARS(order.total)} del pedido #${order.number}?`)) return
