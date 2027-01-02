@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, BarChart3, BookOpen, ClipboardList, CreditCard, ExternalLink, FileSearch, Home, Loader2, HelpCircle, LogOut, Menu, PiggyBank, PlayCircle, Plus, ShoppingBag, Star, Tag, UserRound, Users, Video, Wallet, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, BarChart3, BookOpen, ClipboardList, CreditCard, ExternalLink, FileSearch, Home, Loader2, HelpCircle, LogOut, Megaphone, Menu, PiggyBank, PlayCircle, Plus, ShoppingBag, Star, Tag, UserRound, Users, Video, Wallet, X, type LucideIcon } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import { Avatar } from '@/components/avatar'
 import { AppSetup } from '@/components/admin/app-setup'
@@ -24,6 +24,7 @@ import { DashboardAdmin, type OpenTarget } from '@/components/admin/dashboard-ad
 import { EbooksAdmin } from '@/components/admin/ebooks-admin'
 import { FaqsAdmin } from '@/components/admin/faqs-admin'
 import { FormAdmin } from '@/components/admin/form-admin'
+import { MarketingAdmin } from '@/components/admin/marketing-admin'
 import { OrdersAdmin, type Filter } from '@/components/admin/orders-admin'
 import { PanelScene } from '@/components/admin/scene'
 import { PaymentAdmin } from '@/components/admin/payment-admin'
@@ -32,12 +33,13 @@ import { SessionsAdmin } from '@/components/admin/sessions-admin'
 import { TestimonialsAdmin } from '@/components/admin/testimonials-admin'
 import { TeamAdmin } from '@/components/admin/team-admin'
 import { formatARS } from '@/lib/catalog'
+import { todayKey } from '@/lib/marketing'
 import { setAppBadge, syncPush } from '@/lib/push'
 import { countSessionsToSchedule } from '@/lib/sessions'
 import { supabase } from '@/lib/supabase'
 import { useSession } from '@/lib/use-session'
 
-type TabId = 'inicio' | 'pedidos' | 'sesiones' | 'equipo' | 'analisis' | 'ahorro' | 'finanzas' | 'pago' | 'productos' | 'ebooks' | 'cursos' | 'testimonios' | 'formulario' | 'test-ats' | 'sakura'
+type TabId = 'inicio' | 'pedidos' | 'sesiones' | 'equipo' | 'marketing' | 'analisis' | 'ahorro' | 'finanzas' | 'pago' | 'productos' | 'ebooks' | 'cursos' | 'testimonios' | 'formulario' | 'test-ats' | 'sakura'
 type Tab = { id: TabId; label: string; short: string; icon: LucideIcon }
 // The menu, by area. `short` is used in the menus; `label` in the title of the section.
 const GROUPS: { title: string; tabs: Tab[] }[] = [
@@ -46,6 +48,7 @@ const GROUPS: { title: string; tabs: Tab[] }[] = [
     { id: 'pedidos', label: 'Pedidos', short: 'Pedidos', icon: ShoppingBag },
     { id: 'sesiones', label: 'Sesiones', short: 'Sesiones', icon: Video },
     { id: 'equipo', label: 'Equipo', short: 'Equipo', icon: Users },
+    { id: 'marketing', label: 'Marketing', short: 'Marketing', icon: Megaphone },
   ] },
   { title: 'Plata', tabs: [
     { id: 'analisis', label: 'Análisis', short: 'Análisis', icon: BarChart3 },
@@ -75,8 +78,8 @@ const standalone = () => typeof window !== 'undefined' && window.matchMedia('(di
 export default function AdminPage() {
   const { user, profile, ready, isAdmin, avatarUrl } = useSession()
   const [tab, setTab] = useState<TabId>('inicio')
-  // pedidos: new orders not seen yet + payments to check; sessions: to schedule.
-  const [counts, setCounts] = useState<{ orders: number; sessions: number; team: number }>({ orders: 0, sessions: 0, team: 0 })
+  // pedidos: new orders not seen yet + payments to check; sessions: to schedule; marketing: to decide.
+  const [counts, setCounts] = useState<{ orders: number; sessions: number; team: number; marketing: number }>({ orders: 0, sessions: 0, team: 0, marketing: 0 })
   // A web order that came in while the panel is open.
   const [incoming, setIncoming] = useState<{ number: number; name: string; total: number } | null>(null)
   // WhatsApp sale form: opened by the button, the app shortcut (?venta=1) or by sharing a WhatsApp note to the app (?text=...).
@@ -144,7 +147,10 @@ export default function AdminPage() {
       supabase.from('open_forms').select('token', { count: 'exact', head: true }).is('order_id', null).is('archived_at', null).not('submitted_at', 'is', null),
       // Team chat messages not read yet, and reported mistakes not answered yet (badge on Equipo).
       supabase.from('team_messages').select('id', { count: 'exact', head: true }).eq('sender', 'member').or('read_at.is.null,and(report.not.is.null,fixed_at.is.null)'),
-    ]).then(([orders, sessions, forms, team]) => setCounts({ orders: (orders.count ?? 0) + (forms.count ?? 0), sessions, team: team.count ?? 0 }))
+      // What the marketing agents propose and the pieces to approve (badge on Marketing).
+      supabase.from('marketing_tasks').select('id', { count: 'exact', head: true }).eq('status', 'propuesta'),
+      supabase.from('marketing_calendar').select('id', { count: 'exact', head: true }).eq('status', 'para_aprobar').gte('day', todayKey()),
+    ]).then(([orders, sessions, forms, team, proposals, pieces]) => setCounts({ orders: (orders.count ?? 0) + (forms.count ?? 0), sessions, team: team.count ?? 0, marketing: (proposals.count ?? 0) + (pieces.count ?? 0) }))
   }, [])
 
   useEffect(() => { if (isAdmin) recount() }, [isAdmin, tab, refresh, recount])
@@ -230,7 +236,7 @@ export default function AdminPage() {
   if (!user) return <section className="min-h-[80vh] bg-arena/40 px-4 py-16"><AdminLogo className="mb-8 justify-center" /><AuthPanel title="Administración" text="Área privada." /></section>
   if (!isAdmin) return <section className="mx-auto max-w-md px-4 py-20 text-center"><p className="font-script text-5xl text-rosa">Sin acceso</p><p className="mt-3 text-piedra">Esta sección es solo para administración.</p><Link href="/cuenta" className="mt-6 inline-block font-semibold text-rosa-deep underline">Ir a Mi cuenta</Link></section>
 
-  const badge = (id: TabId) => (id === 'pedidos' ? counts.orders : id === 'sesiones' ? counts.sessions : id === 'equipo' ? counts.team : 0)
+  const badge = (id: TabId) => (id === 'pedidos' ? counts.orders : id === 'sesiones' ? counts.sessions : id === 'equipo' ? counts.team : id === 'marketing' ? counts.marketing : 0)
   const current = TABS.find((item) => item.id === tab)!
   const moreBadge = TABS.filter((item) => !BAR.includes(item.id)).reduce((sum, item) => sum + badge(item.id), 0)
   const name = profile?.full_name?.trim() || user.email || ''
@@ -295,6 +301,7 @@ export default function AdminPage() {
           {tab === 'ahorro' && <SavingsAdmin />}
           {tab === 'finanzas' && <FinancesAdmin />}
           {tab === 'equipo' && <TeamAdmin />}
+          {tab === 'marketing' && <MarketingAdmin onOpenAnalysis={() => select('analisis')} onChanged={recount} />}
           {tab === 'formulario' && <FormAdmin />}
           {tab === 'test-ats' && <div className="space-y-8"><AlertsAdmin /><AtsAdmin /></div>}
           {tab === 'productos' && <ProductsAdmin />}

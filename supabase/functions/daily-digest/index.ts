@@ -1,7 +1,8 @@
 // Morning summary as a push notification (Monday to Saturday at 9, from pg_cron):
 // to Vale, what needs her today; to each team member, the CVs they have pending. Nothing is sent when there is nothing to do.
+// With { marketing: true } (every day at 9:15) it sends only the marketing report of the day, to Vale.
 // Called only by the database scheduler, with the key stored in Vault (cron_key).
-import { createClient } from 'npm:@supabase/supabase-js@2.57.4'
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.57.4'
 import webpush from 'npm:web-push@3.6.7'
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -43,17 +44,26 @@ function remainingDays(order: DeadlineOrder, now: Date) {
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
 
-Deno.serve(async (request) => {
-  if (request.method !== 'POST') return json(405, { error: 'Método no permitido' })
-  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
-  const { data: key } = await admin.rpc('cron_key')
-  if (!key || request.headers.get('x-cron-key') !== key) return json(401, { error: 'No autorizado' })
+type Message = { userIds: string[]; title: string; body: string; url: string }
 
+/** The marketing report (marketing_daily_check and the scheduled agents): the day in one line and what she has to decide. */
+async function marketingMessages(admin: SupabaseClient, today: string): Promise<Message[]> {
+  const [{ data: reports }, { count }, { data: admins }] = await Promise.all([
+    admin.from('marketing_reports').select('agent, status, headline').eq('day', today),
+    admin.from('marketing_tasks').select('id', { count: 'exact', head: true }).eq('status', 'propuesta'),
+    admin.from('profiles').select('id').eq('role', 'admin'),
+  ])
+  const of = (agent: string) => reports?.find((row) => row.agent === agent)
+  if (!reports?.length) return []
+  const body = [of('resumen')?.headline ?? of('ventas')?.headline, of('avisos')?.status !== 'bien' && of('avisos')?.headline, count && plural(count, 'propuesta para decidir.', 'propuestas para decidir.')].filter(Boolean).join(' ')
+  return [{ userIds: (admins ?? []).map((row) => row.id), title: reports.some((row) => row.status === 'urgente') ? '📣 Marketing: hay algo urgente' : '📣 Tu reporte de marketing', body, url: '/admin#marketing' }]
+}
+
+/** What Vale and the team have for today. */
+async function dayMessages(admin: SupabaseClient, now: Date, today: string): Promise<Message[]> {
   const { data: holidayRows } = await admin.from('holidays').select('day')
   holidays = new Set((holidayRows ?? []).map((row) => String(row.day)))
-  const now = new Date()
-  const today = arDay(now).day.toISOString().slice(0, 10)
-  const messages: { userIds: string[]; title: string; body: string; url: string }[] = []
+  const messages: Message[] = []
 
   // ---- Vale ----
   const [{ data: orders }, { data: readyTasks }, { data: admins }, { data: sessions }] = await Promise.all([
@@ -98,6 +108,19 @@ Deno.serve(async (request) => {
     const forToday = (tasks ?? []).filter((task) => task.due_on && task.due_on <= today).length
     messages.push({ userIds: [member.user_id!], title: `✍️ Buen día, ${member.name.split(' ')[0]}`, body: `Tenés ${plural(pending, 'CV para armar', 'CVs para armar')}${forToday ? `, ${forToday} para hoy` : ''}.`, url: '/equipo' })
   }
+  return messages
+}
+
+Deno.serve(async (request) => {
+  if (request.method !== 'POST') return json(405, { error: 'Método no permitido' })
+  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+  const { data: key } = await admin.rpc('cron_key')
+  if (!key || request.headers.get('x-cron-key') !== key) return json(401, { error: 'No autorizado' })
+
+  const now = new Date()
+  const today = arDay(now).day.toISOString().slice(0, 10)
+  const { marketing } = await request.json().catch(() => ({})) as { marketing?: boolean }
+  const messages = marketing ? await marketingMessages(admin, today) : await dayMessages(admin, now, today)
 
   // ?dry=1 shows what would be sent, without sending (to check it).
   if (new URL(request.url).searchParams.has('dry')) return json(200, { dry: true, messages: messages.map(({ title, body, url }) => ({ title, body, url })) })
