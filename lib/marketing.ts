@@ -46,7 +46,7 @@ export const PIECE_STATUS: Record<PieceStatus, { label: string; tone: string }> 
   para_aprobar: { label: 'Para aprobar', tone: 'acv-hot' },
   aprobada: { label: 'Aprobada', tone: 'bg-petalo-wash text-rosa-deep' },
   programada: { label: 'Programada', tone: 'acv-grad' },
-  publicada: { label: 'Publicada', tone: 'bg-whatsapp/10 text-whatsapp' },
+  publicada: { label: 'Publicada', tone: 'bg-whatsapp/20 text-ink' },
   descartada: { label: 'Descartada', tone: 'bg-papel text-piedra line-through' },
 }
 export const PIECE_FORMAT: Record<PieceFormat, string> = { carrusel: 'Carrusel', reel: 'Reel', historia: 'Historia', foto: 'Foto', anuncio: 'Anuncio', mail: 'Mail', otro: 'Otro' }
@@ -58,7 +58,8 @@ export const addDays = (day: string, count: number) => new Date(toDate(day).getT
 const longFormat = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
 const shortFormat = new Intl.DateTimeFormat('es-AR', { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: 'UTC' })
 export const longDay = (day: string) => longFormat.format(toDate(day))
-export const shortDay = (day: string) => shortFormat.format(toDate(day))
+// 'lun 4/1' (the browser writes '4-1').
+export const shortDay = (day: string) => shortFormat.format(toDate(day)).replace(',', '').replace('-', '/')
 export const hourOf = (at: string | null) => (at ? at.slice(0, 5) : '')
 
 /** The weeks (Monday to Sunday) a month takes up, with the days of the months beside it. */
