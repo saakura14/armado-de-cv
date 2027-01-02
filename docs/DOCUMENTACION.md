@@ -175,7 +175,7 @@ Plazo: 4 días hábiles desde el pago (Express 1). Después de las 17 hs o en fi
 
 - **App en el celu** ("Armado de CV - Admin", `public/admin.webmanifest`): encabezado propio, barra flotante abajo (Inicio, Pedidos, Venta, Sesiones, Más), botón Atrás que navega dentro del panel, número de pendientes en el ícono, aviso de versión nueva.
 - **Ocultar montos**: tapa facturación y montos (para mostrar el panel sin exponer números).
-- **Menú por áreas** (desde el 29/12): **Día a día** (Inicio, Pedidos, Sesiones, Equipo), **Plata** (Análisis, Ahorro, Finanzas, Cobros), **Tienda** (Precios, E-books, Cursos, Opiniones) y **Clientes** (Formulario, Leads, Preguntas). En la compu va a la izquierda, con "Nueva venta" arriba; en el celu, lo diario en la barra de abajo y el resto en "Más".
+- **Menú por áreas** (desde el 29/12): **Día a día** (Inicio, Pedidos, Sesiones, Equipo, Marketing), **Plata** (Análisis, Ahorro, Finanzas, Cobros), **Tienda** (Precios, E-books, Cursos, Opiniones) y **Clientes** (Formulario, Leads, Preguntas). En la compu va a la izquierda, con "Nueva venta" arriba; en el celu, lo diario en la barra de abajo y el resto en "Más".
 - **Estética**: crema y fucsia en degradé, botones chicos y parejos, solo dentro del panel (`app/admin/admin.css`); la web conserva la paleta de la marca y la pantalla del equipo usa la de cada personaje. Tiene modo oscuro propio.
 - **Ambiente según el personaje**: Vale elige en Inicio a **Sakura** (parque con cerezo y pétalos), **Inuyasha** (árbol sagrado y pozo, con hojas y luciérnagas) o **Serena** (ciudad de noche, con estrellas). El paisaje se ve fuerte en el saludo y suave detrás de todo el panel, se mueve con el mouse o el dedo y festeja cuando entra un pago o se entrega un pedido. En modo oscuro se hace de noche. El botón de pausa del saludo lo deja quieto (y arranca quieto si el dispositivo pide menos movimiento). Dibujos propios.
 - **Burbuja de chat con el equipo** en todas las secciones.
@@ -188,6 +188,7 @@ Plazo: 4 días hábiles desde el pago (Express 1). Después de las 17 hs o en fi
 | **Formulario** | Las preguntas y textos de `armadodecv.com/datos`, con la página en grande al lado, a tamaño real, tal como la ve el cliente según el pack (en compu o en celu). Se cambian títulos, aclaraciones, ejemplos, orden y qué es obligatorio; se escriben las **condiciones del servicio** (una por renglón; el cliente las acepta para poder enviar y en "Ver datos" queda la fecha y el texto que aceptó); se sacan preguntas (menos nombre y teléfono, que unen los datos con el pedido) y se suman propias. En cada pregunta se tilda **en qué packs se pide** (menos nombre y teléfono, que van siempre); quien elige "Todavía no sé" ve lo mismo que en el Simple. La foto solo aparece en los packs con CV moderno. El borrador se guarda solo y la página cambia recién con **Publicar en la página**; se puede descartar o volver al original. |
 | **Test ATS y alertas** ("Leads" en el celu) | Arriba, **Alertas de búsquedas** (desde el 07/12): cuántos se anotaron (total, esta semana, bajas, con WhatsApp), cuántos por rubro y la lista con rubros, zona, mails enviados y, si dejaron WhatsApp, "Escribirle" con el mensaje del CV listo y "Ya le escribí". Abajo, los interesados del test ATS. |
 | **Equipo** | Ver 2.7. |
+| **Marketing** (desde el 2/1) | El equipo de marketing: el resumen del día arriba; los números en vivo (ingresos de 7 días, costo por venta, límite de Meta, próxima publicación); **Para decidir** (propuestas y piezas: Aprobar o No); una tarjeta por agente (Ventas e ingresos, Anuncios y presupuesto, Contenido, Calendario, Comentarios y mensajes, Avisos) con su reporte, cómo fue la semana y **Pedirle algo**; y el **calendario** de publicaciones, donde cada pieza tiene día, hora, formato, texto y estado. Aprobar no publica ni gasta nada: la pieza final la ve Vale antes de que salga. |
 | **Packs y precios** | Productos, precios, características, destacados, activo/inactivo, extras y e-books. |
 | **E-books** · **Cursos** · **Preguntas del chat** (Sakura) · **Testimonios** · **Datos de pago** | Alta y edición de cada cosa sin tocar código. |
 
@@ -225,7 +226,7 @@ Desde el 03/10/2026, los CV en Canva los arma un integrante del equipo a partir 
 - **Sin empezar**: los CV asignados de días anteriores que siguen esperando, con **Avisarle** (muestra el mensaje, y al confirmar lo manda por el chat con aviso al celular).
 - Lo que se le debe ("Le debés") y **registrar pago o adelanto**: el pago cubre los packs impagos más viejos (`admin_team_pay`).
 - **Tiempos**: por pack, cantidad, promedio y mejor tiempo; total de hoy; "⏱ N min" en cada renglón. Los CV de menos de 8 minutos no cuentan (se marcaron sin haberlos hecho en el panel).
-- Mes a mes, historial de pagos, CVs asignados con "Marcar como terminado" y "Sacar la asignación".
+- Mes a mes, historial de pagos, CVs asignados con "Marcar como terminado" y "Sacar la asignación" (los textos vuelven al pedido, listos para asignar de nuevo).
 - Configuración del integrante (nombre, Gmail con el que entra, tarifa por pack, cada cuántos packs se paga), alta de integrantes y **"Ver como él"** en tamaño celu, tablet o compu.
 - Botón para instalar la app del equipo (Android e iPhone/iPad).
 
@@ -247,6 +248,7 @@ Desde el 03/10/2026, los CV en Canva los arma un integrante del equipo a partir 
 | Datos nuevos | Vale | Cuando alguien envía el formulario del link fijo, sin pedido todavía (una vez por formulario) |
 | Mensaje nuevo | Vale o integrante | Cada mensaje del chat |
 | **Resumen del día** | Vale y cada integrante | Lunes a sábado 9 hs: a Vale lo que necesita atención; al equipo sus CVs pendientes. Si no hay nada, no se manda. |
+| **Reporte de marketing** | Vale | Todos los días 9:15: cómo viene el día, si hay algo para mirar y cuántas propuestas esperan |
 
 Para recibirlos, cada dispositivo tiene que **activar las notificaciones** desde su panel (botón "Activar avisos").
 
@@ -382,7 +384,8 @@ Historial completo en `supabase/migrations/` (se aplica en orden; nunca se edita
 | `faqs` · `testimonials` | Sakura y testimonios. |
 | `team_members` | Integrantes: email (Gmail con el que entran), nombre, tarifa por pack, cada cuántos se paga, cuenta vinculada. |
 | `team_tasks` | Un CV asignado por renglón de pedido: textos (moderno, ATS, carta), `translations` (jsonb `[{language, cv_modern, cv_ats}]`, desde el 23/11), notas, vencimiento, urgente, estado (`asignado` / `haciendo` / `terminado`), `started_at`, `finished_at`, `progress`, link de Canva, pago que lo cubrió. `order_id` y `order_item_id` pueden ser nulos desde el 26/11: es una tarea anulada con "Reiniciar" que se paga igual. |
-| `cv_drafts` | "Textos con Claude" de cada pack: material del cliente (`source_text`, `target_job`, `files` en `cv-sources`), estado (`pedido` / `generando` / `corregir` / `listo` / `error`), textos, `translations`, pedido de corrección (`feedback`, `feedback_files`). Se borra al asignar. |
+| `cv_drafts` | "Textos con Claude" de cada pack: material del cliente (`source_text`, `target_job`, `files` en `cv-sources`), estado (`pedido` / `generando` / `corregir` / `listo` / `error`), textos, `translations`, pedido de corrección (`feedback`, `feedback_files`). `team_notes`: la nota que llevaba la asignación. No se borra al asignar: guarda los textos finales, y si se le saca el CV al equipo el trigger `team_task_texts_back` devuelve los de la tarea (con las correcciones) como `listo`. Solo lo borra **Reiniciar**. |
+| `marketing_reports` · `marketing_tasks` · `marketing_calendar` | Marketing (solo admin): reporte por día y agente (`source`: `control` del servidor o `agente`), propuestas y pedidos (`propuesta` → `aprobada` / `rechazada` → `hecha`; `pedido` → `respondido` → `hecha`) y calendario de publicaciones. Funciones: `marketing_pulse()` (números en vivo, solo admin) y `marketing_daily_check()` (escribe ventas, presupuesto, calendario y avisos; no pisa lo que escribió un agente). |
 | `cv_builds` | "Armarlo yo": pedido de armado en Canva por Claude (`gender`, `pages`, `languages`, textos, `translations`, `notes`, estado, `design_id`, `edit_url`). Plantillas en `cv_templates`. |
 | `linkedin_drafts` | "LinkedIn con Claude": material y bloques del perfil (`sections`). |
 | `ats_checks` | Interesados del test ATS: nombre, WhatsApp, mail, puntaje, `issues`, área, y el seguimiento por mail (hasta 3 mails, nunca más). |
@@ -427,6 +430,8 @@ Historial completo en `supabase/migrations/` (se aplica en orden; nunca se edita
 
 **Tarea programada (pg_cron):** `daily-digest`, lunes a sábado 12:00 UTC (9 hs de Argentina), llama a la función del mismo nombre con la clave de Vault.
 
+**Marketing, todos los días:** 7:40 `marketing-control` (pg_cron, SQL puro: corre siempre); 8:10 la tarea de Claude en la nube "Equipo de marketing" (Supabase y Metricool: carga el gasto, mide publicaciones, propone y completa los reportes); 8:43 la tarea de Claude en la compu `marketing-meta-diario` (lee en Meta saldo, límite, campañas, lo programado, comentarios y mensajes; necesita la app abierta y la sesión de Meta); 9:15 `marketing-aviso` (pg_cron) manda el aviso al celular. Ninguna publica, responde ni gasta.
+
 ### 3.4 Seguridad
 
 - **RLS activado en las 30 tablas.** Catálogo de lectura pública; cada cliente ve solo lo suyo; cada integrante del equipo ve solo sus CVs, pagos y mensajes; solo la admin escribe el resto.
@@ -445,7 +450,7 @@ Historial completo en `supabase/migrations/` (se aplica en orden; nunca se edita
 |---|---|---|
 | `ebook-download` | Sesión del cliente | Descarga el PDF con la línea "E-book adquirido por {email} - Pedido #N" en cada página. |
 | `notify-admin` | Sesión (adentro; `verify_jwt` desactivado) o token del formulario | Avisos push: `client_form` (a Vale, sin sesión: solo con el token de un formulario enviado en los últimos 15 minutos, una vez por pedido, nunca para pedidos de prueba), `new_order` y `receipt` (a Vale, solo pedidos propios y recientes, una vez por tipo), `task_assigned` (al integrante), `task_done` (a Vale), `chat` (al otro lado de la conversación) y `test`. Usa `web-push` con las claves de Vault; etiquetas para no duplicar y avisos que quedan fijos. |
-| `daily-digest` | Clave del cron (Vault) | Resumen de la mañana a Vale y a cada integrante, con los mismos plazos que el panel. |
+| `daily-digest` | Clave del cron (Vault) | Resumen de la mañana a Vale y a cada integrante, con los mismos plazos que el panel. Con `{ "marketing": true }` manda solo el reporte de marketing, a Vale. |
 | `verify-receipt` | Sesión del cliente | Lectura del comprobante con IA (apagada sin `ANTHROPIC_API_KEY`). |
 | `admin-upload` | Token de un solo uso | Sube PDFs de e-books o archivos al bucket público `social`. Borrar el token después de usarlo. |
 | `uala` | Sesión / webhook | Pago con tarjeta por Ualá Bis; vuelve a consultar cada orden en Ualá antes de aprobar. Apagado en la web. |
@@ -515,6 +520,7 @@ Las piezas de Instagram programadas en Metricool se sirven desde `public/social/
 | Ver cómo va el equipo y cuánto tarda | Panel → **Equipo** (Le debés, Tiempos, Mes a mes) |
 | Pagarle al equipo | Equipo → **Registrar pago** (cada 10 packs o adelanto) |
 | Hablar con el equipo | Burbuja de chat del panel |
+| Ver cómo viene el marketing y aprobar propuestas | Panel → **Marketing** |
 | Cambiar un precio o texto | Panel → Packs y precios (se ve en la web en ≤ 1 minuto) |
 | Agendar una sesión 1 a 1 | Panel → Sesiones |
 | Subir un e-book, pregunta de Sakura o testimonio | Panel → E-books / Sakura / Testimonios |
@@ -784,3 +790,5 @@ Revisión del 05/10/2026 con los datos propios (visitas y embudo desde el 28/09)
 | 31/12 | **Decathlon y "linck" en las respuestas automáticas** (aprobado por Vale): las dos de comentarios y la de mensajes privados suman "🏃 Decathlon: armadodecv.com/decathlon" arriba de todo, antes del posteo del 4/1. En la de mensajes sale la línea de LinkedIn para que entre (queda en 458 de 500 caracteres). Como cada respuesta a comentarios admite 10 palabras y las dos estaban completas, se creó "Links: linck y línk (comentarios)" con el mismo mensaje: al sumar una empresa nueva ahora se actualizan **cuatro**. Se volvió a activar "Palabra clave PRIMER (DM)", que contesta el botón "Es mi primer trabajo" del anuncio. |
 | 31/12 | **Comentarios ofensivos**: las respuestas automáticas solo saltan con sus palabras clave, y Meta no permite excluir palabras ni personas. En Business Suite el menú de un comentario de Instagram solo ofrece "Eliminar" (sin vuelta atrás). Las críticas sin insulto se dejan. |
 | 1/1 | **"LinkedIn" ya no dispara los links de empleo** (aprobado por Vale): en la respuesta automática de mensajes privados "Links de búsquedas laborales (mensajes)" la palabra clave "link" pasó a ser "el link", porque también saltaba con "LinkedIn". Quedan: shopping, postular, búsquedas, busquedas, el link. Quien escriba solo "link" por privado no recibe los avisos, y "el LinkedIn" todavía puede dispararla. Las de comentarios siguen igual. |
+| 2/1 | **Los textos ya no se pierden al sacar una asignación**: al asignar, el panel borraba el borrador y dejaba los textos solo en la tarea del equipo; al sacarla, se borraban con ella. Ahora el borrador y el material del cliente quedan en el pedido, y un trigger en la base (`team_task_texts_back`) devuelve los textos de la tarea, con sus correcciones y la nota, listos para asignar de nuevo. Reiniciar los sigue borrando a propósito. Migración `20270102120000_textos_no_se_pierden`. |
+| 2/1 | **Marketing** (pestaña nueva, `components/admin/marketing-admin.tsx`, `marketing-calendar.tsx` y `lib/marketing.ts`): reporte diario por agente, propuestas para aprobar, pedidos y calendario de publicaciones. Control diario en la base, dos tareas programadas de Claude y aviso a las 9:15 (ver 3.3). Migración `20270102150000_marketing_equipo`. |
